@@ -1,0 +1,52 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Commit 2293245c87835625288436bcff6f5a81374db828: 40 von 40 DOM-Tests bestanden. Die vier D29-Tests bestanden am Zielcommit und schlugen mit `finder.js` und `finder.css` aus der Basis `f3ca8bc` fehl. Zwei gezielte Gegenproben zeigen Lücken bei der Ranglistenschwelle und der Winkeldrehung.",
+  "befunde": [
+    {
+      "id": "D29-01",
+      "schwere": "mittel",
+      "titel": "Hilfetext erklärt die benannten Spitzengruppen nicht",
+      "datei": "app/finder/finder.js",
+      "zeile": 988,
+      "beleg": "Der Hilfetext sagt „‚gleichauf‘ nur, wenn alle höchstens 2 Punkte auseinanderliegen“. Bei 80/79/70 steht jedoch „Gleichauf vorn: …“, bei 80/79/fehlend „Gleichauf: …“. Beide Fälle sind nach D29 korrekt. Auch `docs/DESIGN.md` Z. 15 verkürzt die Regel unmittelbar vor der vollständigen Fassung auf „sonst ‚gleichauf‘“.",
+      "auswirkung": "Die Hilfe erklärt weder, warum nur zwei Modelle zur Spitzengruppe gehören, noch ob das dritte Modell zurückliegt oder sein Wert fehlt.",
+      "vorschlag": "Im Hilfetext die Spitzengruppe anhand der gerundeten Punkte erklären und die beiden benannten Marken unterscheiden. Die Kurzbeschreibung in `docs/DESIGN.md` auf D29 verweisen lassen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D29-02",
+      "schwere": "mittel",
+      "titel": "Ranglistentest übersieht die falsche Aufnahme bei genau drei Punkten",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 563,
+      "beleg": "Alle vier D29-Tests bleiben grün, wenn ausschließlich in `vornZeile` die Gruppengrenze von `< 3` auf `<= 3` geändert wird. Die Ranglistenprobe enthält 70/70/68 und weiter abgeschlagene Modelle. Die Merkmalsprobe erkennt den Grenzfehler in `spitzenMarke`.",
+      "auswirkung": "Die Rangliste könnte bei 80/79/77 alle drei Modelle nennen, während die Note-Zeile bei derselben Auswahl korrekt nur die ersten beiden nennt.",
+      "vorschlag": "Eine Ranglistenprobe mit einem Modell genau drei gerundete Punkte hinter dem Besten ergänzen und die Namen der Spitzengruppe vollständig prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D29-03",
+      "schwere": "mittel",
+      "titel": "Winkeltest akzeptiert einen unveränderten Auf/Zu-Zustand",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 651,
+      "beleg": "Die Prüfung sucht in der Offen-Regel nur nach `transform:`. Der D29-Test bleibt grün, wenn `rotate(180deg)` durch `rotate(0deg)` ersetzt wird.",
+      "auswirkung": "Die Tests können einen Winkel akzeptieren, der offen und geschlossen gleich aussieht.",
+      "vorschlag": "Für alle vier Aufklappbereiche `rotate(180deg)` prüfen und bei einem Browsertest die berechnete Transformation im offenen und geschlossenen Zustand vergleichen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D29-04",
+      "schwere": "mittel",
+      "titel": "Der Winkel kann im Windows-Kontrastmodus unsichtbar werden",
+      "datei": "app/finder/finder.css",
+      "zeile": 245,
+      "beleg": "Die Maske zeichnet den Winkel ausschließlich über `background: currentColor`. In `forced-colors` kann der Browser die Hintergrundfarbe des Pseudoelements auf dieselbe Systemfarbe wie die umgebende Fläche setzen. Der native Marker ist ausgeblendet. Im CSS fehlt eine Behandlung für diesen Modus.",
+      "auswirkung": "Bei erzwungenen Systemfarben kann die sichtbare Auf/Zu-Marke an allen vier Bereichen fehlen.",
+      "vorschlag": "Für `forced-colors: active` den maskierten Winkel mit einer kontrastierenden Systemfarbe wie `CanvasText` zeichnen und den offenen sowie geschlossenen Zustand im Kontrastmodus prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Der PowerShell-Sammellauf schreibt ein Laufprotokoll und wurde wegen des reinen Leseauftrags nicht gestartet. Chrome, Firefox, Safari, Screenreader und Windows-Kontrastmodus wurden nicht praktisch geprüft. Die Aussagen zu Fokus, Mindesthöhe und Markern beruhen auf dem Quelltext. Basis- und Gegenproben liefen im Speicher."
+}
