@@ -554,10 +554,23 @@ test("G1: Woher die Punkte kommen, Punktbahn in Rangliste, Vorn/gleichauf", asyn
   assert.equal(klassen(dok, "rang-achse").length, 1);
   assert.equal(alle(bewertet).filter(e => e.className === "rang-bahn").length, eintraege.length);
   assert.ok(eintraege.every(e => e.getAttribute("data-modell")), "FLIP-Schlüssel je Eintrag");
-  assert.match(text(klassen(dok, "rang-vorn")[0]), /^(Vorn: .+ mit \d+ Punkten vor .+\.|Gleichauf: .+ und .+ liegen weniger als 3 Punkte auseinander\.)$/);
+  assert.match(text(klassen(dok, "rang-vorn")[0]), /^(Vorn: .+ mit \d+ Punkten vor .+\.|Gleichauf( vorn)?: .+ und .+ liegen weniger als 3 Punkte auseinander\.)$/);
   // Beispieldaten bis 500 €: zwei Modelle mit 56 Punkten → gleichauf
   const b2 = await starte("#k=fernseher&s=ergebnis&b=500");
   assert.ok(klassen(b2.dok, "rang-vorn")[0].className.includes("gleichauf"));
+});
+
+test("D29: Rangliste nennt die ganze Spitzengruppe (70/70/68 → alle drei), wie der Vergleich", async () => {
+  const d = JSON.parse(BEISPIEL);
+  const kat = d.kategorien.find(k => k.id === "fernseher");
+  for (const m of kat.modelle) for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = 20;
+  const setze = (id, x) => { const m = kat.modelle.find(m => m.id === id); for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = x; };
+  setze("tv-b2-55", 77); setze("tv-c3-55", 77); setze("tv-b5-55", 76);   // Noten 70, 70, 68 (siehe Note-Zeilen-Test)
+  const { dok } = await starte("#k=fernseher&s=ergebnis", JSON.stringify(d));
+  const zeile = text(klassen(dok, "rang-vorn")[0]);
+  assert.match(zeile, /^Gleichauf vorn: .+ liegen weniger als 3 Punkte auseinander\.$/, zeile);
+  for (const name of ["Klarsicht Q, 55 Zoll", "Lichtfeld LD, 55 Zoll", "Klarsicht O, 55 Zoll"]) assert.ok(zeile.includes(name), name + ": " + zeile);
+  assert.equal(zeile.split(" und ").length, 2, "drei Namen: zwei mit Komma, einer mit „und“");
 });
 
 test("G1: Vergleich mit drei Modellen: Farbe je Platz, Name in jeder Bahn, Text nie in Serienfarbe, voll deaktiviert", async () => {
@@ -627,6 +640,73 @@ test("G1-03: Vergleich – Vorn/gleichauf aus den angezeigten Teilpunkten (82,6 
   assert.ok(text(bild).includes("83 von 100 Teilpunkten") && text(bild).includes("80 von 100 Teilpunkten"));
   const hdr = alle(dok.getElementById("vergleich")).filter(e => e.className === "vgl-block").find(e => /HDR/.test(text(e)));
   assert.equal(text(alle(hdr).find(e => e.className.startsWith("vgl-marke"))), "gleichauf");
+});
+
+test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei weniger Bewegung", () => {
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].split(",").map(x => x.trim()), dekl: m[2] }));
+  const regel = (sel, muster) => regeln.find(r => r.sel.includes(sel) && muster.test(r.dekl));
+  for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".methode"]) {
+    assert.ok(regel(bereich + " summary::after", /content: ""/), "Marke fehlt: " + bereich);
+    assert.ok(regel(bereich + "[open] > summary::after", /transform: /), "offen ohne andere Lage: " + bereich);
+    assert.ok(regel(bereich + " summary::-webkit-details-marker", /display: none/), "Safari-Dreieck nicht aus: " + bereich);
+  }
+  const ruhig = (css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/) || [])[1] || "";
+  assert.match(ruhig, /summary::after[^{]*\{[^}]*transition: none/, "weniger Bewegung: Marke ohne Übergang");
+  // alle Aufklappbereiche der Oberfläche sind abgedeckt
+  const js = fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8") + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
+  const klassen = new Set([...js.matchAll(/h\("details", \{ class: "([\w-]+)"/g), ...js.matchAll(/<details class="([\w-]+)"/g)].map(m => m[1]));
+  assert.deepEqual([...klassen].sort(), ["hz-mehr", "methode", "note-herkunft", "regler-mehr"]);
+});
+
+/* D29 (c): „gleichauf“ nur, wenn alle gewählten Modelle einen Wert haben und höchstens 2 Punkte auseinanderliegen;
+   sonst Spitzengruppe mit Namen (Ratgeber-Regel: Gruppe = weniger als 3 Punkte hinter dem Besten), auch in der Note-Zeile. */
+async function dreierVergleich(setze) {
+  const d = JSON.parse(BEISPIEL);
+  const kat = d.kategorien.find(k => k.id === "fernseher");
+  const ids = ["tv-b2-55", "tv-c3-55", "tv-b5-55"];
+  const ms = ids.map(id => kat.modelle.find(m => m.id === id));
+  setze(ms, kat);
+  const { dok } = await starte("#k=fernseher&s=ergebnis&v=" + ids.join("~"), JSON.stringify(d));
+  const vgl = dok.getElementById("vergleich");
+  const block = name => alle(vgl).find(e => /(^|\s)vgl-block(\s|$)/.test(e.className) && text(alle(e).find(x => x.className === "vgl-feld-name")) === name);
+  const marke = b => { const m = alle(b).find(e => e.className.startsWith("vgl-marke")); return m ? text(m) : null; };
+  return { dok, vgl, block, marke };
+}
+const gleich = (ms, werte) => ms.forEach((m, i) => { for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = werte[i]; });
+
+test("D29: Merkmal – gleichauf nur, wenn alle drei höchstens 2 Punkte auseinanderliegen", async () => {
+  const fall = async (werte, erwartet, fehlt) => {
+    const { block, marke } = await dreierVergleich(ms => {
+      ms.forEach((m, i) => { m.teilpunkte.bildtechnik = werte[i]; });
+      if (fehlt !== undefined) delete ms[fehlt].teilpunkte.bildtechnik;
+    });
+    assert.equal(marke(block("Bildtechnik")), erwartet, JSON.stringify(werte));
+  };
+  await fall([80, 79, 78], "gleichauf");
+  await fall([80, 80, 70], "Gleichauf vorn: Klarsicht Q, 55 Zoll und Lichtfeld LD, 55 Zoll");      // Foto-Fall F, F, G
+  await fall([70, 80, 78.4], "Gleichauf vorn: Lichtfeld LD, 55 Zoll und Klarsicht O, 55 Zoll");      // gerundet 78 → Gruppe
+  await fall([70, 80, 77.4], "Vorn: Lichtfeld LD, 55 Zoll +3");                              // gerundet 77 → allein vorn
+  await fall([80, 79, 0], "Gleichauf: Klarsicht Q, 55 Zoll und Lichtfeld LD, 55 Zoll", 2);           // drittes Modell ohne Wert
+  await fall([80, 70, 0], "Vorn: Klarsicht Q, 55 Zoll +10", 2);
+});
+
+test("D29: Note-Zeile im Vergleich trägt dieselbe Marke wie jedes Merkmal", async () => {
+  // gleichförmige Teilpunkte → Noten (Beispieldaten): 66 → 61/61/60, 70 → 64/64/63, 76 → 69/69/68, 77 → 70/70/69
+  const fall = async (werte, noten, erwartet) => {
+    const { vgl, marke } = await dreierVergleich(ms => gleich(ms, werte));
+    const gesamt = alle(vgl).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+    assert.ok(gesamt, "Note-Zeile");
+    assert.deepEqual(alle(gesamt).filter(e => e.className === "vgl-bahn-wert").map(e => text(e).replace(" (vorn)", "")), noten, "Probe setzt die Noten");
+    assert.equal(marke(gesamt), erwartet, JSON.stringify(noten));
+  };
+  await fall([77, 77, 66], ["70", "70", "60"], "Gleichauf vorn: Klarsicht Q, 55 Zoll und Lichtfeld LD, 55 Zoll");
+  await fall([77, 76, 76], ["70", "69", "68"], "gleichauf");
+  await fall([66, 77, 70], ["61", "70", "63"], "Vorn: Lichtfeld LD, 55 Zoll +7");
+  const { vgl } = await dreierVergleich(ms => gleich(ms, [66, 77, 70]));
+  const vorn = alle(alle(vgl).find(e => /vgl-gesamt/.test(e.className))).filter(e => e.className.split(/\s+/).includes("vgl-bahn") && e.className.split(/\s+/).includes("vorn"));
+  assert.equal(vorn.length, 1, "Note-Zeile hebt das allein vorne Modell hervor");
+  assert.ok(text(vorn[0]).includes("Lichtfeld LD") && text(vorn[0]).includes("(vorn)"));
 });
 
 test("G1-04: Glas-Beobachter meldet entfernte Hinweiskarten ab (Schirmwechsel, Neurechnen ohne Karten)", async () => {

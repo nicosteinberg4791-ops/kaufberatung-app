@@ -835,15 +835,22 @@
     ]);
   }
 
-  /* G1: „Vorn: X +n vor Y“ für die zwei besten angezeigten Noten; unter 3 Punkten gleichauf (Ratgeber-Regel) */
+  /* G1/D29: Spitzengruppe der Rangliste nach der Ratgeber-Regel (angezeigte Noten, weniger als 3 Punkte hinter dem Besten).
+     Allein vorn → „Vorn: X mit n Punkten vor Y.“; sonst die ganze Gruppe („Gleichauf vorn:“, wenn ein Modell zurückliegt),
+     ab vier Modellen die drei ersten Namen und „n weitere“. Rangnummern bleiben (P1-01). */
   function vornZeile(bewertet) {
     if (bewertet.length < 2) return null;
     const l = bewertet.slice().sort((a, b) => Math.round(b.note) - Math.round(a.note));
-    const d = Math.round(l[0].note) - Math.round(l[1].note);
+    const best = Math.round(l[0].note);
+    const gruppe = l.filter(e => best - Math.round(e.note) < 3);
     const n = e => e.modell.hersteller + " " + modellName(e.modell);
-    return h("p", { class: "rang-vorn" + (d >= 3 ? "" : " gleichauf") }, [d >= 3
-      ? "Vorn: " + n(l[0]) + " mit " + d + " Punkten vor " + n(l[1]) + "."
-      : "Gleichauf: " + n(l[0]) + " und " + n(l[1]) + " liegen weniger als 3 Punkte auseinander."]);
+    if (gruppe.length === 1) {
+      return h("p", { class: "rang-vorn" }, ["Vorn: " + n(l[0]) + " mit " + (best - Math.round(l[1].note)) + " Punkten vor " + n(l[1]) + "."]);
+    }
+    const namen = gruppe.length > 3 ? gruppe.slice(0, 3).map(n).concat([(gruppe.length - 3) + " weitere"]) : gruppe.map(n);
+    const liste = namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
+    return h("p", { class: "rang-vorn gleichauf" }, [(gruppe.length < l.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste
+      + " liegen weniger als 3 Punkte auseinander."]);
   }
 
   /* P1-04: Grund der Gruppe „Noch nicht bewertbar“ nur nennen, wenn er für die Modelle zutrifft */
@@ -895,8 +902,28 @@
     return h("section", { class: "abschnitt", "aria-labelledby": "rang-titel" }, teile);
   }
 
+  /* D29 (c): Marke je Vergleichszeile nach der Ratgeber-Regel, aus den angezeigten (gerundeten) Zahlen.
+     Spitzengruppe = Modelle mit Wert, weniger als 3 Punkte hinter dem Besten.
+     Allein vorn → „Vorn: X +n“ (n = Abstand zum Zweiten, also ab 3); alle gewählten Modelle in der Gruppe → „gleichauf“;
+     sonst die Gruppe mit Namen: „Gleichauf vorn: A und B“, wenn ein Modell mit Wert zurückliegt, sonst „Gleichauf: A und B“. */
+  function spitzenMarke(gewaehlt, wert) {
+    const mit = gewaehlt.map(e => ({ e, w: wert(e) })).filter(x => x.w !== null);
+    if (mit.length < 2) return { marke: null, vorneId: null };
+    const best = Math.max(...mit.map(x => x.w));
+    const gruppe = mit.filter(x => best - x.w < 3);
+    if (gruppe.length === 1) {
+      const zweit = Math.max(...mit.filter(x => x !== gruppe[0]).map(x => x.w));
+      return { marke: h("span", { class: "vgl-marke vorn" }, ["Vorn: " + modellName(gruppe[0].e.modell) + " +" + (best - zweit)]),
+        vorneId: gruppe[0].e.modell.id };
+    }
+    if (gruppe.length === gewaehlt.length) return { marke: h("span", { class: "vgl-marke" }, ["gleichauf"]), vorneId: null };
+    const namen = gruppe.map(x => modellName(x.e.modell));
+    const liste = namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
+    return { marke: h("span", { class: "vgl-marke" }, [(mit.length > gruppe.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste]), vorneId: null };
+  }
+
   /* G1: Vergleich als Bahnen. Farbe je Platz in der Auswahl (farbe-1..3, nur Punkte und Spannen), Name immer als Text.
-     Je Merkmal „Vorn: X +n“ ab 3 Teilpunkten Vorsprung, sonst „gleichauf“ (Ratgeber-Regel). */
+     Marke je Zeile (Note und jedes zählende Merkmal) nach spitzenMarke. */
   function vergleich(kat, r, prio) {
     const gewaehlt = zustand.v.map(id => r.rang.find(e => e.modell.id === id)).filter(Boolean);
     const abschnitt = h("section", { class: "abschnitt", id: "vergleich", "aria-labelledby": "vgl-titel" }, [
@@ -915,30 +942,26 @@
       h("p", { class: "vgl-note" }, [h("span", { class: "zahl", text: note(e.note) }), e.note === null ? " keine Note" : " Punkte"]),
       h("p", { class: "vgl-preis", text: e.preis !== null ? eur(e.preis) : "Preis unbekannt" }),
     ])));
-    // Gesamtnote je Modell als Punktbahn mit Spanne
+    // Gesamtnote je Modell als Punktbahn mit Spanne; Marke wie bei den Merkmalen (D29)
+    const notenSpitze = spitzenMarke(gewaehlt, e => e.note === null ? null : Math.round(e.note));
     const gesamt = h("div", { class: "vgl-block vgl-gesamt" }, [
-      h("p", { class: "vgl-feld" }, [h("span", { class: "vgl-feld-name", text: "Note" })]),
-      h("div", { class: "vgl-bahnen" }, gewaehlt.map(e => h("div", { class: "vgl-bahn farbe-" + farbe(e) }, [
-        h("span", { class: "vgl-bahn-name", text: modellName(e.modell) }),
-        e.note === null ? h("span", { class: "vgl-spur leer", "aria-hidden": "true" }) : notenSkala(e, { farbe: farbe(e), name: modellName(e.modell) }),
-        h("span", { class: "vgl-bahn-wert", text: e.note === null ? "keine Note" : note(e.note) }),
-      ]))),
+      h("p", { class: "vgl-feld" }, [h("span", { class: "vgl-feld-name", text: "Note" }), notenSpitze.marke]),
+      h("div", { class: "vgl-bahnen" }, gewaehlt.map(e => {
+        const vorn = notenSpitze.vorneId === e.modell.id;
+        return h("div", { class: "vgl-bahn farbe-" + farbe(e) + (vorn ? " vorn" : "") }, [
+          h("span", { class: "vgl-bahn-name", text: modellName(e.modell) }),
+          e.note === null ? h("span", { class: "vgl-spur leer", "aria-hidden": "true" }) : notenSkala(e, { farbe: farbe(e), name: modellName(e.modell) }),
+          h("span", { class: "vgl-bahn-wert" }, [e.note === null ? "keine Note" : note(e.note),
+            vorn ? h("span", { class: "visuell-weg", text: " (vorn)" }) : null]),
+        ]);
+      })),
       achse("rang-achse vgl-achse"),
     ]);
     const bloecke = reihen.map(f => {
       const zaehlt = gew[f.id] > 0;
       // G1-03: „Vorn/gleichauf“ aus den angezeigten (gerundeten) Teilpunkten, wie in der Rangliste
       const tpVon = e => { const t = (e.modell.teilpunkte || {})[f.id]; return typeof t === "number" && isFinite(t) ? Math.round(prozent(t)) : null; };
-      const tps = gewaehlt.map(tpVon).filter(x => x !== null).sort((a, b) => b - a);
-      let marke = null, vorneId = null;
-      if (zaehlt && tps.length >= 2) {
-        const d = tps[0] - tps[1];
-        if (d >= 3) {
-          const v = gewaehlt.find(e => tpVon(e) === tps[0]);
-          vorneId = v.modell.id;
-          marke = h("span", { class: "vgl-marke vorn" }, ["Vorn: " + modellName(v.modell) + " +" + Math.round(d)]);
-        } else marke = h("span", { class: "vgl-marke" }, ["gleichauf"]);
-      }
+      const { marke, vorneId } = zaehlt ? spitzenMarke(gewaehlt, tpVon) : { marke: null, vorneId: null };
       return h("div", { class: "vgl-block" }, [
         h("p", { class: "vgl-feld" }, [
           h("span", { class: "vgl-feld-name", text: f.name }),
@@ -962,7 +985,7 @@
       ]);
     });
     abschnitt.appendChild(h("div", { class: "vgl-tabelle" }, [kopfzeile, gesamt].concat(bloecke)));
-    abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. „Vorn“ steht nur bei mindestens 3 Punkten Vorsprung. Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
+    abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. „Vorn“ steht nur bei mindestens 3 Punkten Vorsprung, „gleichauf“ nur, wenn alle höchstens 2 Punkte auseinanderliegen. Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
     return abschnitt;
   }
 
