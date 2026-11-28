@@ -29,16 +29,16 @@ Stand: 28.11.2026 · **Live:** gh-pages App cd6f226225dc aus 8a41085 (= origin/m
 ## Erledigt (28.11.2026, G1-Korrektur D29)
 
 - **Gebaut (Commit 2293245, lokal, nicht gepusht):** (b) Winkel an allen vier Aufklappbereichen (offen 180°, reduziert ohne Übergang); (c) Vergleichsmarke je Zeile inkl. Note-Zeile nach Ratgeber-Regel (Besitzer bestätigt „Wie Ratgeber“): „gleichauf“ nur, wenn alle höchstens 2 Punkte auseinander, sonst Spitzengruppe mit Namen; Rangliste nennt dieselbe Spitzengruppe (Kritik-P1, Besitzer 28.11.). Regel: [docs/DESIGN.md](docs/DESIGN.md) Z. 16–17.
-- **Prüfstufen:** selbst geprüft: Commit-Hook Sammellauf Fehler 0 · Warnungen 0, DOM-Tests 40/40, vier neue Tests vorher rot, Browser 375 px. Impeccable critique (dual-agent) ohne offenen P0/P1 ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)). Unabhängig geprüft: Codex medium bestanden mit Hinweisen, 4 mittel offen ([bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md)). Fotos neu: `docs/pruefungen/2026-11-28-g1-korrektur/fotos/`.
+- **Prüfstufen:** selbst geprüft: Commit-Hook Sammellauf Fehler 0 · Warnungen 0, DOM-Tests 40/40, vier neue Tests vorher rot, Browser 375 px. Impeccable critique (dual-agent) ohne offenen P0/P1 ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)). Unabhängig geprüft: Codex medium bestanden mit Hinweisen, 4 mittel offen ([bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md)). Fotos neu: `docs/pruefungen/2026-11-28-g1-korrektur/fotos/`, vom Besitzer freigegeben 28.11.2026.
 
 ## Nächster Schritt
 
-Besitzer: Fotos G1 freigeben, Push der App-Fassung beauftragen. Dann die vier mittleren Codex-Hinweise D29-01 bis -04 (bewertung-r1.md) und Kritik-P2 („+n“ ohne Einheit, Schwelle „Vorn“ bei Note ±8, Rangliste „Vergleich voll“); danach P0 und P2b (D30). Wissen sichern (Skill `wissen-sichern`) für dieses Paket steht noch aus.
+Besitzer: Push der App-Fassung beauftragen (Prüfpunkt Veröffentlichung, kritisch, vorher). Dann die vier mittleren Codex-Hinweise D29-01 bis -04 (bewertung-r1.md) und Kritik-P2 („+n“ ohne Einheit, Schwelle „Vorn“ bei Note ±8, Rangliste „Vergleich voll“); danach P0 und P2b (D30).
 Offen aus P2a-2: ein einmaliger, nicht reproduzierter Fehlschlag von `test_datei_an_kandidat_gebunden` im Mutantenlauf ([bewertung-r3.md](docs/pruefungen/2026-11-26-p2a2-bau/bewertung-r3.md), Selbstprüfung).
 
 ## Offen für den Besitzer
 
-- Fotos G1 (neu 28.11., D29) freigeben; Push der App-Fassung 2293245 beauftragen.
+- Push der App-Fassung (G1-Korrektur D29, Fotos freigegeben 28.11.) beauftragen.
 - O13, O10, O5, O6, O7: Wortlaut im Verlauf; O12 entschieden (D28), Rechtsfrage Heimrechner offen, weitere Pilot-Messtage je Lauf freigeben.
 - Nicht auf echtem Android-Handy geprüft: Icons, Push-Zustellung, Besitzer-Merker.
 
