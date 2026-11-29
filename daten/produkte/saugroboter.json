@@ -116,6 +116,21 @@
    "url": "https://www.saturn.de/de/product/_dreame-x50-ultra-complete-black-saugroboter-2968428.html",
    "titel": "Saturn Datenblatt Dreame X50 Ultra Complete",
    "gelesen": "2026-11-23"
+  },
+  "sat-dreame-x60-pro-ultra-complete": {
+   "url": "https://www.saturn.de/de/product/_dreame-x60-pro-ultra-complete-saugroboter-3046480.html",
+   "titel": "Saturn Datenblatt Dreame X60 Pro Ultra Complete",
+   "gelesen": "2026-11-29"
+  },
+  "sat-roborock-qrevo-curv-2-prox": {
+   "url": "https://www.saturn.de/de/product/_roborock-qrevo-curv-2-prox-white-saugroboter-3008867.html",
+   "titel": "Saturn Datenblatt Roborock Qrevo Curv 2 ProX",
+   "gelesen": "2026-11-29"
+  },
+  "sat-mova-v70-ultra-complete": {
+   "url": "https://www.saturn.de/de/product/_mova-v70-ultra-complete-mit-wischfunktion-saugroboter-3047972.html",
+   "titel": "Saturn Datenblatt Mova V70 Ultra Complete",
+   "gelesen": "2026-11-29"
   }
  },
  "modelle": [
@@ -924,6 +939,124 @@
       "haendler": "Saturn",
       "url": "https://www.saturn.de/de/product/_dreame-x50-ultra-complete-black-saugroboter-2968428.html",
       "stand": "2026-11-23"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dreame-x60-pro-ultra-complete",
+   "hersteller": "Dreame",
+   "name": "X60 Pro Ultra Complete",
+   "jahr": 2026,
+   "werte": {
+    "navigation": "lidar",
+    "saugleistung_pa": 42000,
+    "hinderniserkennung": "kamera_ki",
+    "absaugstation": true,
+    "laufzeit_min": 135,
+    "geraeusch_db": 68
+   },
+   "belege": {
+    "navigation": "sat-dreame-x60-pro-ultra-complete",
+    "saugleistung_pa": "sat-dreame-x60-pro-ultra-complete",
+    "hinderniserkennung": "sat-dreame-x60-pro-ultra-complete",
+    "absaugstation": "sat-dreame-x60-pro-ultra-complete",
+    "laufzeit_min": "sat-dreame-x60-pro-ultra-complete",
+    "geraeusch_db": "sat-dreame-x60-pro-ultra-complete"
+   },
+   "varianten": [
+    {
+     "id": "dreame-x60-pro-ultra-complete-rlx96de",
+     "name": "Standard",
+     "mpn": "RLX96DE",
+     "ean": [
+      "6979932401190"
+     ],
+     "preis": {
+      "eur": 899.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_dreame-x60-pro-ultra-complete-saugroboter-3046480.html",
+      "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "roborock-qrevo-curv-2-prox",
+   "hersteller": "Roborock",
+   "name": "Qrevo Curv 2 ProX",
+   "jahr": 2025,
+   "werte": {
+    "navigation": "lidar",
+    "saugleistung_pa": 25000,
+    "hinderniserkennung": "kamera_ki",
+    "absaugstation": true,
+    "laufzeit_min": 190,
+    "geraeusch_db": 63,
+    "hoehe_cm": 7.98
+   },
+   "belege": {
+    "navigation": "sat-roborock-qrevo-curv-2-prox",
+    "saugleistung_pa": "sat-roborock-qrevo-curv-2-prox",
+    "hinderniserkennung": "sat-roborock-qrevo-curv-2-prox",
+    "absaugstation": "sat-roborock-qrevo-curv-2-prox",
+    "laufzeit_min": "sat-roborock-qrevo-curv-2-prox",
+    "geraeusch_db": "sat-roborock-qrevo-curv-2-prox",
+    "hoehe_cm": "sat-roborock-qrevo-curv-2-prox"
+   },
+   "varianten": [
+    {
+     "id": "roborock-qrevo-curv-2-prox-weiss",
+     "name": "Weiß",
+     "mpn": "CURV2PROX",
+     "ean": [
+      "6936905904362"
+     ],
+     "preis": {
+      "eur": 599.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_roborock-qrevo-curv-2-prox-white-saugroboter-3008867.html",
+      "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "mova-v70-ultra-complete",
+   "hersteller": "Mova",
+   "name": "V70 Ultra Complete",
+   "jahr": 2026,
+   "werte": {
+    "saugleistung_pa": 42000,
+    "hinderniserkennung": "kamera_ki",
+    "wischsystem": "rotierend_oder_walze",
+    "absaugstation": true,
+    "laufzeit_min": 220,
+    "schwelle_mm": 90,
+    "hoehe_cm": 8.95
+   },
+   "belege": {
+    "saugleistung_pa": "sat-mova-v70-ultra-complete",
+    "hinderniserkennung": "sat-mova-v70-ultra-complete",
+    "wischsystem": "sat-mova-v70-ultra-complete",
+    "absaugstation": "sat-mova-v70-ultra-complete",
+    "laufzeit_min": "sat-mova-v70-ultra-complete",
+    "schwelle_mm": "sat-mova-v70-ultra-complete",
+    "hoehe_cm": "sat-mova-v70-ultra-complete"
+   },
+   "varianten": [
+    {
+     "id": "mova-v70-ultra-complete-rlv77ce",
+     "name": "Standard",
+     "mpn": "RLV77CE",
+     "ean": [
+      "6978794734941"
+     ],
+     "preis": {
+      "eur": 699.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_mova-v70-ultra-complete-mit-wischfunktion-saugroboter-3047972.html",
+      "stand": "2026-11-29"
      }
     }
    ]
