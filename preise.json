@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-11-29T15:21:41+01:00",
+ "zeit": "2026-11-29T16:44:14+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -274,7 +274,7 @@
     "haendler": "Amazon.de",
     "sterne": "2,5 (3.091)",
     "lieferung": "siehe Shop",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 2489.0,
@@ -381,6 +381,11 @@
      "d": "2026-11-28",
      "g": 2489.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 2489.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -393,8 +398,8 @@
     "versand": 0.0,
     "haendler": "Amazon.de",
     "sterne": "2,5 (3.091)",
-    "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "lieferung": "Gewöhnlich versandfertig in 1 bis 3 Monaten",
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 1999.0,
@@ -501,6 +506,11 @@
      "d": "2026-11-28",
      "g": 1999.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 1999.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -514,7 +524,7 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 2999.0,
@@ -621,6 +631,11 @@
      "d": "2026-11-28",
      "g": 4499.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 4499.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -632,9 +647,9 @@
     "artikel": 1099.0,
     "versand": 0.0,
     "haendler": "galaxus",
-    "sterne": "4,1 (846)",
+    "sterne": "4,1 (847)",
     "lieferung": "Auf Lager, 4 Werktage",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 1079.0,
@@ -711,6 +726,11 @@
      "d": "2026-11-28",
      "g": 1099.0,
      "h": "galaxus"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 1099.0,
+     "h": "galaxus"
     }
    ]
   },
@@ -723,8 +743,8 @@
     "versand": 0.0,
     "haendler": "electronic4you.de",
     "sterne": "4,9 (4.044)",
-    "lieferung": "lagernd: 5+Stand: 28.11.2026, 16:35",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "lieferung": "lagernd: 5+Stand: 29.11.2026, 16:35",
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 1349.0,
@@ -801,6 +821,11 @@
      "d": "2026-11-28",
      "g": 1449.0,
      "h": "electronic4you.de"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 1449.0,
+     "h": "electronic4you.de"
     }
    ]
   },
@@ -814,13 +839,13 @@
     "haendler": "Cyberport.de",
     "sterne": "2,3 (6.145)",
     "lieferung": "voraussichtlich verfügbar ab 15.12.2026",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "roh": {
     "artikel": 2199.0,
     "haendler": "electronic4you.de",
     "sterne": "4,9 (4.044)",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -897,6 +922,11 @@
      "d": "2026-11-28",
      "g": 2724.0,
      "h": "Cyberport.de"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 2724.0,
+     "h": "Cyberport.de"
     }
    ]
   },
@@ -910,7 +940,7 @@
     "haendler": "Samsung Shop",
     "sterne": "2,6 (28)",
     "lieferung": "11.12.2026",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 999.0,
@@ -985,6 +1015,11 @@
     },
     {
      "d": "2026-11-28",
+     "g": 1099.0,
+     "h": "Samsung Shop"
+    },
+    {
+     "d": "2026-11-29",
      "g": 1099.0,
      "h": "Samsung Shop"
     }
@@ -1490,10 +1525,10 @@
     "gesamt": 199.0,
     "artikel": 199.0,
     "versand": 0.0,
-    "haendler": "saturn",
-    "sterne": "3,5 (7)",
-    "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2026-11-28T16:41:52+01:00"
+    "haendler": "Mediamarkt.de",
+    "sterne": "2,4 (1.015)",
+    "lieferung": "Lieferung in 3-5 Werktagen",
+    "zeit": "2026-11-29T16:44:14+01:00"
    },
    "tief": {
     "gesamt": 199.0,
@@ -1595,6 +1630,11 @@
      "d": "2026-11-28",
      "g": 199.0,
      "h": "saturn"
+    },
+    {
+     "d": "2026-11-29",
+     "g": 199.0,
+     "h": "Mediamarkt.de"
     }
    ]
   },
@@ -2663,9 +2703,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-11-29T15:21:41+01:00",
-  "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H, TCL C8L, Samsung QN90F, LG C6 55″, LG C6 65″, LG C6 77″, Samsung S90H 55″, Cosori Turbo Tower. Treffer: LG C69LB 2.497 € neuer Tiefstpreis; Cosori R901 101,39 € neuer Tiefstpreis; Ninja DZ400 134,34 € neuer Tiefstpreis.",
+  "letzter": "2026-11-29T16:44:14+01:00",
+  "status": "ok",
+  "meldung": "Alle 24 Preise gelesen.",
   "bis": "2026-12-01",
   "versuche": {
    "af_aeg_aafd11b": "2026-11-29T15:21:41+01:00",
@@ -2676,19 +2716,19 @@
    "af_ninja_af500": "2026-11-29T15:21:41+01:00",
    "lg_c6elb": "2026-11-29T15:21:41+01:00",
    "lg_c69lb": "2026-11-29T15:21:41+01:00",
-   "sam_s90h": "2026-11-28T16:41:52+01:00",
-   "tcl_c8l": "2026-11-28T16:41:52+01:00",
-   "sam_qn90f": "2026-11-28T16:41:52+01:00",
-   "lg_c6elb_55": "2026-11-28T16:41:52+01:00",
-   "lg_c6elb_65": "2026-11-28T16:41:52+01:00",
-   "lg_c6elb_77": "2026-11-28T16:41:52+01:00",
-   "sam_s90h_55": "2026-11-28T16:41:52+01:00",
+   "sam_s90h": "2026-11-29T16:44:14+01:00",
+   "tcl_c8l": "2026-11-29T16:44:14+01:00",
+   "sam_qn90f": "2026-11-29T16:44:14+01:00",
+   "lg_c6elb_55": "2026-11-29T16:44:14+01:00",
+   "lg_c6elb_65": "2026-11-29T16:44:14+01:00",
+   "lg_c6elb_77": "2026-11-29T16:44:14+01:00",
+   "sam_s90h_55": "2026-11-29T16:44:14+01:00",
    "sam_s90h_65": "2026-11-29T15:21:41+01:00",
    "sam_s90h_77": "2026-11-29T15:21:41+01:00",
    "tcl_c8l_55": "2026-11-29T15:21:41+01:00",
    "tcl_c8l_65": "2026-11-29T15:21:41+01:00",
    "tcl_c8l_77": "2026-11-29T15:21:41+01:00",
-   "af_cosori_tt": "2026-11-28T16:41:52+01:00",
+   "af_cosori_tt": "2026-11-29T16:44:14+01:00",
    "af_medion_p20": "2026-11-29T15:21:41+01:00",
    "af_cosori_r901": "2026-11-29T15:21:41+01:00",
    "af_caso_3186": "2026-11-29T15:21:41+01:00"
