@@ -146,6 +146,26 @@
    "url": "https://www.miele.de/product/12831360/akku-staubsauger-duoflex-hx1-red-pulse-rubinrot",
    "titel": "Miele Duoflex HX1 Red Pulse Produktdatenblatt",
    "gelesen": "2026-11-23"
+  },
+  "sat-dreame-z30-pro-aqua": {
+   "url": "https://www.saturn.de/de/product/_dreame-z30-pro-aqua-stielsauger-akkubetrieb-855-watt-3041797.html",
+   "titel": "Saturn Datenblatt Dreame Z30 Pro Aqua",
+   "gelesen": "2026-11-29"
+  },
+  "sat-shark-ip3251eut": {
+   "url": "https://www.saturn.de/de/product/_shark-ip3251eut-powerdetect-clean-and-empty-fur-tierhaare-stielsauger-akkubetrieb-2968227.html",
+   "titel": "Saturn Datenblatt Shark PowerDetect Clean & Empty IP3251EUT",
+   "gelesen": "2026-11-29"
+  },
+  "sat-philips-xc5242": {
+   "url": "https://www.saturn.de/de/product/_philips-xc524210-flex-it-5000-series-laufzeit-bis-zu-60-min-kabellos-akkusauger-stielsauger-akkubetrieb-252-volt-2978594.html",
+   "titel": "Saturn Datenblatt Philips Flex-it 5000 XC5242/10",
+   "gelesen": "2026-11-29"
+  },
+  "sat-dreame-v20-pro": {
+   "url": "https://www.saturn.de/de/product/_dreame-v-20-pro-akkusauger-akkubetrieb-610-watt-3005576.html",
+   "titel": "Saturn Datenblatt Dreame V20 Pro",
+   "gelesen": "2026-11-29"
   }
  },
  "modelle": [
@@ -1079,6 +1099,163 @@
       "haendler": "Saturn",
       "url": "https://www.saturn.de/de/product/_miele-duoflex-hx1-red-pulse-stielsauger-akkubetrieb-3005296.html",
       "stand": "2026-11-23"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dreame-z30-pro-aqua",
+   "hersteller": "Dreame",
+   "name": "Z30 Pro Aqua",
+   "jahr": 2026,
+   "werte": {
+    "laufzeit_min": 90,
+    "saugleistung_aw": 310,
+    "behaelter_l": 0.6,
+    "filter": "hepa_ohne_klasse",
+    "ladezeit_h": 4,
+    "polsterduese": true,
+    "gewicht_kg": 2.2
+   },
+   "belege": {
+    "laufzeit_min": "sat-dreame-z30-pro-aqua",
+    "saugleistung_aw": "sat-dreame-z30-pro-aqua",
+    "behaelter_l": "sat-dreame-z30-pro-aqua",
+    "filter": "sat-dreame-z30-pro-aqua",
+    "ladezeit_h": "sat-dreame-z30-pro-aqua",
+    "polsterduese": "sat-dreame-z30-pro-aqua",
+    "gewicht_kg": "sat-dreame-z30-pro-aqua"
+   },
+   "varianten": [
+    {
+     "id": "dreame-z30-pro-aqua-vzv66c",
+     "name": "Standard",
+     "mpn": "VZV66C",
+     "ean": [
+      "6979181924013"
+     ],
+     "preis": {
+      "eur": 379.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_dreame-z30-pro-aqua-stielsauger-akkubetrieb-855-watt-3041797.html",
+      "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "shark-powerdetect-clean-empty-ip3251eut",
+   "hersteller": "Shark",
+   "name": "PowerDetect Clean & Empty IP3251EUT",
+   "jahr": 2024,
+   "werte": {
+    "laufzeit_min": 70,
+    "gewicht_kg": 1.6,
+    "wechselakku": true,
+    "behaelter_l": 0.28,
+    "anti_haar_buerste": true,
+    "geraeusch_db": 86,
+    "ladezeit_h": 6
+   },
+   "belege": {
+    "laufzeit_min": "sat-shark-ip3251eut",
+    "gewicht_kg": "sat-shark-ip3251eut",
+    "wechselakku": "sat-shark-ip3251eut",
+    "behaelter_l": "sat-shark-ip3251eut",
+    "anti_haar_buerste": "sat-shark-ip3251eut",
+    "geraeusch_db": "sat-shark-ip3251eut",
+    "ladezeit_h": "sat-shark-ip3251eut"
+   },
+   "varianten": [
+    {
+     "id": "shark-ip3251eut",
+     "name": "Standard",
+     "mpn": "IP3251EUT",
+     "ean": [
+      "622356283717"
+     ],
+     "preis": {
+      "eur": 333.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_shark-ip3251eut-powerdetect-clean-and-empty-fur-tierhaare-stielsauger-akkubetrieb-2968227.html",
+      "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "philips-flex-it-5000-xc5242",
+   "hersteller": "Philips",
+   "name": "Flex-it 5000 Serie XC5242",
+   "jahr": 2025,
+   "werte": {
+    "laufzeit_min": 60,
+    "gewicht_kg": 1.4,
+    "wechselakku": true,
+    "behaelter_l": 0.27,
+    "filter": "kein_hepa",
+    "geraeusch_db": 84,
+    "ladezeit_h": 4.5
+   },
+   "belege": {
+    "laufzeit_min": "sat-philips-xc5242",
+    "gewicht_kg": "sat-philips-xc5242",
+    "wechselakku": "sat-philips-xc5242",
+    "behaelter_l": "sat-philips-xc5242",
+    "filter": "sat-philips-xc5242",
+    "geraeusch_db": "sat-philips-xc5242",
+    "ladezeit_h": "sat-philips-xc5242"
+   },
+   "varianten": [
+    {
+     "id": "philips-xc5242-10",
+     "name": "Standard",
+     "mpn": "XC5242/10",
+     "ean": [
+      "8720389062674"
+     ],
+     "preis": {
+      "eur": 159.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_philips-xc524210-flex-it-5000-series-laufzeit-bis-zu-60-min-kabellos-akkusauger-stielsauger-akkubetrieb-252-volt-2978594.html",
+      "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "dreame-v20-pro",
+   "hersteller": "Dreame",
+   "name": "V20 Pro",
+   "werte": {
+    "laufzeit_min": 90,
+    "saugleistung_aw": 210,
+    "gewicht_kg": 3.1,
+    "behaelter_l": 0.5,
+    "anti_haar_buerste": true,
+    "ladezeit_h": 4
+   },
+   "belege": {
+    "laufzeit_min": "sat-dreame-v20-pro",
+    "saugleistung_aw": "sat-dreame-v20-pro",
+    "gewicht_kg": "sat-dreame-v20-pro",
+    "behaelter_l": "sat-dreame-v20-pro",
+    "anti_haar_buerste": "sat-dreame-v20-pro",
+    "ladezeit_h": "sat-dreame-v20-pro"
+   },
+   "varianten": [
+    {
+     "id": "dreame-v20-pro-vvv56c",
+     "name": "Standard",
+     "mpn": "VVV56C",
+     "ean": [
+      "6978515255427"
+     ],
+     "preis": {
+      "eur": 237.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_dreame-v-20-pro-akkusauger-akkubetrieb-610-watt-3005576.html",
+      "stand": "2026-11-29"
      }
     }
    ]

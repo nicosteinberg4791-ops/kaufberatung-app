@@ -141,6 +141,16 @@
    "url": "https://cosori.de/pages/iconic-dual-launch",
    "titel": "Cosori Herstellerseite ICONIC Single und Dual (Vergleichstabelle)",
    "gelesen": "2026-11-21"
+  },
+  "sat-ninja-dz901eu": {
+   "url": "https://www.saturn.de/de/product/_ninja-dz901eu-dualzone-xl-mit-95-l-fassungsvermogen-und-2-schubladen-heissluftfritteuse-3037216.html",
+   "titel": "Saturn Datenblatt Ninja DualZone XL DZ901EU",
+   "gelesen": "2026-11-29"
+  },
+  "sat-bosch-mafd661b4": {
+   "url": "https://www.saturn.de/de/product/_bosch-mafd661b4-serie-6-double-stack-air-fryer-heissluftfritteuse-3054236.html",
+   "titel": "Saturn Datenblatt Bosch Serie 6 Double Stack MAFD661B4",
+   "gelesen": "2026-11-29"
   }
  },
  "modelle": [
@@ -1178,6 +1188,81 @@
      "werte": {},
      "belege": {},
      "preis": null
+    }
+   ]
+  },
+  {
+   "id": "ninja-dualzone-xl-dz901eu",
+   "hersteller": "Ninja",
+   "name": "DualZone XL DZ901EU",
+   "jahr": 2026,
+   "werte": {
+    "volumen_l": 9.5,
+    "spuelmaschinenfest": true,
+    "koerbe": 2,
+    "leistung_w": 2470,
+    "sichtfenster": false,
+    "temp_max_c": 240,
+    "doerren": true
+   },
+   "belege": {
+    "volumen_l": "sat-ninja-dz901eu",
+    "spuelmaschinenfest": "sat-ninja-dz901eu",
+    "koerbe": "sat-ninja-dz901eu",
+    "leistung_w": "sat-ninja-dz901eu",
+    "sichtfenster": "sat-ninja-dz901eu",
+    "temp_max_c": "sat-ninja-dz901eu",
+    "doerren": "sat-ninja-dz901eu"
+   },
+   "varianten": [
+    {
+     "id": "ninja-dz901eu",
+     "name": "Standard",
+     "mpn": "DZ901EU",
+     "ean": [
+      "622356353205"
+     ],
+     "preis": {
+      "eur": 129.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_ninja-dz901eu-dualzone-xl-mit-95-l-fassungsvermogen-und-2-schubladen-heissluftfritteuse-3037216.html",
+      "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-serie-6-double-stack-mafd661b4",
+   "hersteller": "Bosch",
+   "name": "Serie 6 Double Stack MAFD661B4",
+   "werte": {
+    "volumen_l": 12,
+    "spuelmaschinenfest": true,
+    "koerbe": 2,
+    "leistung_w": 2800,
+    "temp_max_c": 230
+   },
+   "belege": {
+    "volumen_l": "sat-bosch-mafd661b4",
+    "spuelmaschinenfest": "sat-bosch-mafd661b4",
+    "koerbe": "sat-bosch-mafd661b4",
+    "leistung_w": "sat-bosch-mafd661b4",
+    "temp_max_c": "sat-bosch-mafd661b4"
+   },
+   "varianten": [
+    {
+     "id": "bosch-mafd661b4",
+     "name": "Standard",
+     "mpn": "MAFD661B4",
+     "ean": [
+      "4242005586691"
+     ],
+     "preis": {
+      "eur": 135.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_bosch-mafd661b4-serie-6-double-stack-air-fryer-heissluftfritteuse-3054236.html",
+      "stand": "2026-11-29"
+     }
     }
    ]
   }
