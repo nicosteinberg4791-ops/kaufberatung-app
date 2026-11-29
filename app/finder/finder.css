@@ -249,6 +249,10 @@ button { cursor: pointer; }
 }
 .note-herkunft[open] > summary::after, .hz-mehr[open] > summary::after, .regler-mehr[open] > summary::after, .methode[open] > summary::after { transform: rotate(180deg); }
 .note-herkunft summary:hover::after, .hz-mehr summary:hover::after, .regler-mehr summary:hover::after, .methode summary:hover::after { color: var(--ink); }
+/* D29-04: Im Kontrastmodus ersetzt der Browser Hintergrundfarben; ohne diese Regel würde der maskierte Winkel zur Fläche. */
+@media (forced-colors: active) {
+  .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after { forced-color-adjust: none; background: CanvasText; }
+}
 .kauf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: .5rem 0 .25rem; padding: .9rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .tests h3 { font-size: .9rem; font-weight: 600; color: var(--muted); }
 .tests ul { list-style: none; padding: 0; }

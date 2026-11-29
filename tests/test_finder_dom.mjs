@@ -573,6 +573,23 @@ test("D29: Rangliste nennt die ganze Spitzengruppe (70/70/68 → alle drei), wie
   assert.equal(zeile.split(" und ").length, 2, "drei Namen: zwei mit Komma, einer mit „und“");
 });
 
+/* D29-02 (Codex r1): Grenze genau 3 Punkte. Ein Modell 3 angezeigte Punkte hinter dem Besten gehört nicht zur Spitzengruppe
+   (Rangliste wie Note-Zeile im Vergleich); zusätzlich: allein vorn mit genau 3 Punkten Vorsprung. */
+test("D29-02: Rangliste – genau 3 Punkte hinter dem Besten gehört nicht zur Spitzengruppe", async () => {
+  const fall = async (werte, noten, erwartet) => {
+    const d = JSON.parse(BEISPIEL);
+    const kat = d.kategorien.find(k => k.id === "fernseher");
+    for (const m of kat.modelle) for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = 20;
+    ["tv-b2-55", "tv-c3-55", "tv-b5-55"].forEach((id, i) => { const m = kat.modelle.find(m => m.id === id); for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = werte[i]; });
+    const { dok } = await starte("#k=fernseher&s=ergebnis", JSON.stringify(d));
+    assert.deepEqual(klassen(dok, "rang-note").slice(0, 3).map(text), noten, "Probe setzt die Noten");
+    assert.equal(text(klassen(dok, "rang-vorn")[0]), erwartet, JSON.stringify(noten));
+  };
+  await fall([77, 77, 75], ["70", "70", "67"], "Gleichauf vorn: Beispiel B Klarsicht Q, 55 Zoll und Beispiel C Lichtfeld LD, 55 Zoll liegen weniger als 3 Punkte auseinander.");
+  await fall([77, 76, 75], ["70", "69", "67"], "Gleichauf vorn: Beispiel B Klarsicht Q, 55 Zoll und Beispiel C Lichtfeld LD, 55 Zoll liegen weniger als 3 Punkte auseinander.");
+  await fall([77, 74, 70], ["70", "67", "63"], "Vorn: Beispiel B Klarsicht Q, 55 Zoll mit 3 Punkten vor Beispiel C Lichtfeld LD, 55 Zoll.");
+});
+
 test("G1: Vergleich mit drei Modellen: Farbe je Platz, Name in jeder Bahn, Text nie in Serienfarbe, voll deaktiviert", async () => {
   const ids = JSON.parse(BEISPIEL).kategorien.find(k => k.id === "fernseher").modelle.slice(0, 3).map(m => m.id);
   const { dok } = await starte("#k=fernseher&s=ergebnis&v=" + ids.join("~"));
@@ -648,7 +665,10 @@ test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei wenig
   const regel = (sel, muster) => regeln.find(r => r.sel.includes(sel) && muster.test(r.dekl));
   for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".methode"]) {
     assert.ok(regel(bereich + " summary::after", /content: ""/), "Marke fehlt: " + bereich);
-    assert.ok(regel(bereich + "[open] > summary::after", /transform: /), "offen ohne andere Lage: " + bereich);
+    // D29-03 (Codex r1): offen um 180° gedreht, zu ohne Drehung – nicht nur „irgendein transform“
+    assert.ok(regel(bereich + "[open] > summary::after", /transform: rotate\(180deg\)/), "offen nicht um 180° gedreht: " + bereich);
+    const zu = regeln.filter(r => r.sel.includes(bereich + " summary::after") && /transform\s*:/.test(r.dekl));
+    assert.equal(zu.length, 0, "zu schon gedreht (offen = zu): " + bereich);
     assert.ok(regel(bereich + " summary::-webkit-details-marker", /display: none/), "Safari-Dreieck nicht aus: " + bereich);
   }
   const ruhig = (css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/) || [])[1] || "";
@@ -657,6 +677,21 @@ test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei wenig
   const js = fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8") + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
   const klassen = new Set([...js.matchAll(/h\("details", \{ class: "([\w-]+)"/g), ...js.matchAll(/<details class="([\w-]+)"/g)].map(m => m[1]));
   assert.deepEqual([...klassen].sort(), ["hz-mehr", "methode", "note-herkunft", "regler-mehr"]);
+});
+
+/* D29-04 (Codex r1): Im Windows-Kontrastmodus ersetzt der Browser Hintergrundfarben; der maskierte Winkel (background: currentColor)
+   würde zur Fläche. Darum je Bereich: Systemfarbe CanvasText und forced-color-adjust: none in @media (forced-colors: active). */
+test("D29-04: Auf/Zu-Marke im Kontrastmodus in Systemfarbe, an allen vier Bereichen", () => {
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const block = (css.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/) || [])[1];
+  assert.ok(block, "Regel für den Kontrastmodus fehlt");
+  const regeln = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].split(",").map(x => x.trim()), dekl: m[2] }));
+  for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".methode"]) {
+    const r = regeln.find(r => r.sel.includes(bereich + " summary::after"));
+    assert.ok(r, "Bereich fehlt im Kontrastmodus: " + bereich);
+    assert.match(r.dekl, /forced-color-adjust: none/, "Browser überschreibt sonst den Hintergrund: " + bereich);
+    assert.match(r.dekl, /background: CanvasText/, "Winkel nicht in Textfarbe des Systems: " + bereich);
+  }
 });
 
 /* D29 (c): „gleichauf“ nur, wenn alle gewählten Modelle einen Wert haben und höchstens 2 Punkte auseinanderliegen;
@@ -707,6 +742,27 @@ test("D29: Note-Zeile im Vergleich trägt dieselbe Marke wie jedes Merkmal", asy
   const vorn = alle(alle(vgl).find(e => /vgl-gesamt/.test(e.className))).filter(e => e.className.split(/\s+/).includes("vgl-bahn") && e.className.split(/\s+/).includes("vorn"));
   assert.equal(vorn.length, 1, "Note-Zeile hebt das allein vorne Modell hervor");
   assert.ok(text(vorn[0]).includes("Lichtfeld LD") && text(vorn[0]).includes("(vorn)"));
+});
+
+/* D29-01 (Codex r1): Der Hilfetext unter dem Vergleich erklärt jede Marke, die dort stehen kann, auch die benannte Spitzengruppe
+   („Gleichauf vorn: A und B“ = ein weiteres Modell liegt zurück, „Gleichauf: A und B“ = den übrigen fehlt der Wert). */
+test("D29-01: Hilfetext im Vergleich erklärt jede angezeigte Marke", async () => {
+  const faelle = [[[80, 79, 70]], [[80, 79, 0], 2], [[80, 79, 78]], [[80, 70, 60]]];
+  const gesehen = new Set();
+  for (const [werte, fehlt] of faelle) {
+    const { vgl, block, marke } = await dreierVergleich(ms => {
+      ms.forEach((m, i) => { m.teilpunkte.bildtechnik = werte[i]; });
+      if (fehlt !== undefined) delete ms[fehlt].teilpunkte.bildtechnik;
+    });
+    const form = marke(block("Bildtechnik")).replace(/:.*$/, "");
+    gesehen.add(form);
+    const hilfe = text(alle(vgl).filter(e => e.className === "hilfe").pop());
+    assert.ok(hilfe.includes("„" + form + "“"), "Marke „" + form + "“ nicht erklärt: " + hilfe);
+    assert.match(hilfe, /angezeigt|gerundet/, "Regel rechnet mit den angezeigten Zahlen");
+    assert.match(hilfe, /weiteres Modell (liegt )?zurück|zurückliegt/, "Gleichauf vorn: Grund fehlt");
+    assert.match(hilfe, /Wert fehlt/, "Gleichauf: Grund fehlt");
+  }
+  assert.deepEqual([...gesehen].sort(), ["Gleichauf", "Gleichauf vorn", "Vorn", "gleichauf"], "Probe deckt alle vier Marken");
 });
 
 test("G1-04: Glas-Beobachter meldet entfernte Hinweiskarten ab (Schirmwechsel, Neurechnen ohne Karten)", async () => {

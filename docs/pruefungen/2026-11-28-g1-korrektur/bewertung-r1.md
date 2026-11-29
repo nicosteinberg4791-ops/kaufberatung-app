@@ -2,11 +2,12 @@
 
 Prüfer: Codex gpt-6.2-sol medium, 100 s, Eingabe 193 Tsd. (ungecacht 46 Tsd.), Urteil **bestanden mit Hinweisen** (kritisch 0, schwer 0, mittel 4). Bericht: `codex-erst-20261128-163644.json`. Keine Nachprüfung nötig (kein Blocker, KERN §3).
 
-| ID | Befund | Stufe | Einordnung |
-|---|---|---|---|
-| D29-01 | Hilfetext unter dem Vergleich erklärt die benannten Spitzengruppen nicht | mittel | ungeklärt → offen, nächste Sitzung (Textvorschlag mit Besitzer) |
-| D29-02 | Ranglistentest fängt eine falsche Aufnahme bei genau 3 Punkten Abstand nicht | mittel | offen, Test um 70/70/67 ergänzen |
-| D29-03 | Winkeltest akzeptiert einen offenen Zustand ohne andere Lage (z. B. rotate(0)) | mittel | offen, Test auf 180° festlegen |
-| D29-04 | Winkel (Maske auf `currentColor`-Hintergrund) kann im Windows-Kontrastmodus unsichtbar sein | mittel | offen, `forced-colors`-Regel ergänzen |
+| ID | Befund | Stufe | Einordnung | Klasse | Suche | Korrektur (29.11.2026) | Probe |
+|---|---|---|---|---|---|---|---|
+| D29-01 | Hilfetext unter dem Vergleich erklärt die benannten Spitzengruppen nicht | mittel | bestätigt: bei 80/79/70 steht „Gleichauf vorn: …“, der Text kannte nur „Vorn“ und „gleichauf“ | Erklärtext hinter der Regel zurück | `rg -n "gleichauf" app/finder/*.js docs/DESIGN.md` → vor der Korrektur zweite Stelle `docs/DESIGN.md` Z. 15 (Kurzfassung „sonst gleichauf“, Hinweis des Prüfers), mitkorrigiert; Rangliste erklärt sich im Satz selbst | Hilfetext nennt alle vier Marken mit Grund (angezeigte Zahlen, „gleichauf“ / „Gleichauf vorn“ / „Gleichauf“); DESIGN.md Z. 15 verweist auf D29 | „D29-01: Hilfetext …“: vier Fälle (80/79/70, 80/79/fehlt, 80/79/78, 80/70/60) decken alle vier Marken; alter Text rot |
+| D29-02 | Ranglistentest fängt eine falsche Aufnahme bei genau 3 Punkten Abstand nicht | mittel | bestätigt (Testlücke; Code richtig) | Grenzwert ungetestet | Grenze in `spitzenMarke` schon geprüft („D29: Merkmal“, 77,4 → 77 allein vorn); `vornZeile` einzige weitere Stelle | nur Test | „D29-02: Rangliste …“: 70/70/67 und 70/69/67 → zwei Namen, 70/67/63 → „Vorn … mit 3 Punkten“; Mutante `<= 3` rot |
+| D29-03 | Winkeltest akzeptiert einen offenen Zustand ohne andere Lage (z. B. rotate(0)) | mittel | bestätigt (Testlücke; CSS richtig) | Test prüft Vorhandensein statt Wert | `rg -n "transform: " tests/test_finder_dom.mjs` → nur dieser Test prüft CSS-Drehungen | nur Test: offen `rotate(180deg)`, zu ohne `transform` | „D29 (b)“ erweitert; Mutanten `rotate(0deg)` und „zu schon gedreht“ rot |
+| D29-04 | Winkel (Maske auf `currentColor`-Hintergrund) kann im Windows-Kontrastmodus unsichtbar sein | mittel | bestätigt (Quelltext; Kontrastmodus nicht praktisch geprüft) | maskierte Hintergrundfläche ohne `forced-colors` | `rg -n "mask" app/finder/finder.css app/app.css` → sonst nur `.glas-hin` Z. 281–282 (Verlaufsring als Ziereffekt, trägt keine Bedeutung); nicht im Umfang | `@media (forced-colors: active)`: `forced-color-adjust: none; background: CanvasText` für alle vier Bereiche | „D29-04: …“; Mutanten ohne Regel, ohne einen Bereich, ohne `forced-color-adjust` rot |
 
-Nicht selbst bewertet (Kontextgrenze der Sitzung): Details stehen im Bericht; die Einordnung „offen“ ist vorläufig.
+Proben: alle sieben Mutanten rot, mit Korrektur grün (Skript im Scratchpad, nicht versioniert). Nachprüfung durch Codex entfällt: kein Blocker (KERN §3).
+Grenze: Windows-Kontrastmodus nicht im echten Browser eingeschaltet; geprüft sind die CSS-Regel (Test) und die geladene Regel im Bau (Browser).

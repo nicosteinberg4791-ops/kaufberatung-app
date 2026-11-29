@@ -985,7 +985,10 @@
       ]);
     });
     abschnitt.appendChild(h("div", { class: "vgl-tabelle" }, [kopfzeile, gesamt].concat(bloecke)));
-    abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. „Vorn“ steht nur bei mindestens 3 Punkten Vorsprung, „gleichauf“ nur, wenn alle höchstens 2 Punkte auseinanderliegen. Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
+    abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. Die Marke rechnet mit den angezeigten Zahlen. „Vorn“ steht bei mindestens 3 Punkten Vorsprung vor allen anderen. "
+      + "Liegen mehrere höchstens 2 Punkte hinter dem Besten, stehen sie gemeinsam vorn: „gleichauf“, wenn alle gewählten Modelle dazugehören, "
+      + "„Gleichauf vorn“ mit Namen, wenn ein weiteres Modell zurückliegt, und „Gleichauf“ mit Namen, wenn den übrigen der Wert fehlt. "
+      + "Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
     return abschnitt;
   }
 

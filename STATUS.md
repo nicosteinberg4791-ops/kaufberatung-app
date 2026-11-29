@@ -1,13 +1,13 @@
 # Stand – Kaufberatung-App
 
-Stand: 28.11.2026 · Branch `main`, lokal 3 Commits vor origin/main f3ca8bc (2293245, eca2c3f, c0a5e99 + dieser STATUS-Commit), **nicht gepusht** · **Live:** gh-pages App cd6f226225dc aus 8a41085 (= origin/main) · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft bis 2293245 (Codex medium bestanden mit Hinweisen), Fotos vom Besitzer freigegeben · Verlauf: [docs/status-verlauf.md](docs/status-verlauf.md).
+Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis Merge 2506489 + D29-Hinweise-Commit), **nicht gepusht** · **Live:** gh-pages App cd6f226225dc aus 8a41085 · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft bis 2293245 (Codex medium bestanden mit Hinweisen, Hinweise 29.11. behoben, selbst geprüft), Fotos vom Besitzer freigegeben · Verlauf: [docs/status-verlauf.md](docs/status-verlauf.md).
 
-## Erledigt (28.11.2026, G1-Korrektur D29)
+## Erledigt (29.11.2026, Codex-Hinweise D29-01 bis -04)
 
-- **Gebaut (2293245):** Winkel an allen vier Aufklappbereichen (offen 180°, reduziert ohne Übergang); Vergleichsmarke je Zeile inkl. Note-Zeile nach Ratgeber-Regel: „gleichauf“ nur, wenn alle höchstens 2 Punkte auseinander, sonst Spitzengruppe mit Namen; Rangliste nennt dieselbe Gruppe. Regel: [docs/DESIGN.md](docs/DESIGN.md) Z. 16–17.
-- **Selbst geprüft:** Commit-Hook Sammellauf Fehler 0 · Warnungen 0, DOM-Tests 40/40, vier neue Tests vorher rot, Browser 375 px.
-- **Unabhängig geprüft:** Impeccable critique ohne offenen P0/P1 ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)); Codex medium bestanden mit Hinweisen, 4 mittel offen ([bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md)).
-- **Vom Besitzer freigegeben:** Ratgeber-Regel („Wie Ratgeber“), Rangliste mitbauen, Fotos `docs/pruefungen/2026-11-28-g1-korrektur/fotos/` (28.11.).
+- **Gebaut:** Hilfetext im Vergleich erklärt alle vier Marken (01, auch DESIGN.md Z. 15); Ranglistentest an der Grenze genau 3 Punkte (02); Winkeltest verlangt offen `rotate(180deg)`, zu ohne Drehung (03); Winkel im Kontrastmodus in `CanvasText` (04). Einordnung: [bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md).
+- Vorher: G1-Korrektur D29 (28.11.) im [Verlauf](docs/status-verlauf.md).
+- **Selbst geprüft:** sieben Mutanten rot, mit Korrektur grün; Sammellauf Fehler 0 · Warnungen 0 (unittest, node --test); Browser Bau e65b8f2b1f87: zu `none`, offen 180°, Kontrastregel geladen, Hilfetext bei 375 px ohne Überlauf. Kontrastmodus nicht im echten Browser eingeschaltet.
+- **Unabhängig geprüft:** nein (kein Blocker, keine Nachprüfung nach KERN §3). **Freigabe Besitzer:** Hilfetext-Wortlaut steht aus.
 
 ## Entscheidungen
 
@@ -23,7 +23,7 @@ Stand: 28.11.2026 · Branch `main`, lokal 3 Commits vor origin/main f3ca8bc (229
 
 ## Nächster Schritt
 
-Codex-Hinweise D29-01 bis -04 beheben: Hilfetext erklärt die benannte Spitzengruppe (01), Ranglistentest mit Grenze genau 3 Punkte (02), Winkeltest verlangt offen ≠ zu (03), Winkel im Kontrastmodus sichtbar (`@media (forced-colors: active)`, 04). **Fertig, wenn:** je Korrektur ein Test rot ohne / grün mit Korrektur, Sammellauf Fehler 0, Einordnung in `bewertung-r1.md` nachgetragen; Nachprüfung nur bei Blocker. **Lesen:** [bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md), `app/finder/finder.js` (`vornZeile`, `spitzenMarke`, Hilfetext im `vergleich`), `tests/test_finder_dom.mjs` (Tests „D29“).
+Besitzer: Wortlaut des neuen Hilfetexts im Vergleich bestätigen (`app/finder/finder.js` Funktion `vergleich`, letzter Absatz). Danach Prüfpunkt Veröffentlichung (kritisch) und Push G1-Korrektur.
 
 ## Wegweiser
 
