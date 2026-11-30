@@ -7,7 +7,7 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 - **Gebaut:** Hilfetext im Vergleich erklärt alle vier Marken (01, auch DESIGN.md Z. 15); Ranglistentest an der Grenze genau 3 Punkte (02); Winkeltest verlangt offen `rotate(180deg)`, zu ohne Drehung (03); Winkel im Kontrastmodus in `CanvasText` (04). Einordnung: [bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md).
 - Vorher: G1-Korrektur D29 (28.11.) im [Verlauf](docs/status-verlauf.md).
 - **Selbst geprüft:** sieben Mutanten rot, mit Korrektur grün; Sammellauf Fehler 0 · Warnungen 0 (unittest, node --test); Browser Bau e65b8f2b1f87: zu `none`, offen 180°, Kontrastregel geladen, Hilfetext bei 375 px ohne Überlauf. Kontrastmodus nicht im echten Browser eingeschaltet.
-- **Unabhängig geprüft:** nein (kein Blocker, keine Nachprüfung nach KERN §3). **Freigabe Besitzer:** Hilfetext-Wortlaut steht aus.
+- **Unabhängig geprüft:** nein (kein Blocker, keine Nachprüfung nach KERN §3). **Freigabe Besitzer:** Hilfetext-Wortlaut freigegeben (30.11.2026).
 
 ## Entscheidungen
 
@@ -23,7 +23,7 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 
 ## Nächster Schritt
 
-Besitzer: Wortlaut des neuen Hilfetexts im Vergleich bestätigen (`app/finder/finder.js` Funktion `vergleich`, letzter Absatz). Danach Prüfpunkt Veröffentlichung (kritisch) und Push G1-Korrektur.
+Prüfpunkt Veröffentlichung (kritisch, Codex) für den Stand bis cb04039 (inkl. Datenpflege-Merge 2506489), danach Push G1-Korrektur.
 
 ## Wegweiser
 
