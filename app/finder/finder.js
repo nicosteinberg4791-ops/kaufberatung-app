@@ -654,8 +654,9 @@
   function notenSkala(e, opt) {
     const o = opt || {};
     const n = prozent(e.note);
-    const spanne = e.spanne ? [Math.max(0, n - e.spanne), Math.min(100, n + e.spanne)] : null;
-    const beschr = "Note " + Math.round(n) + " von 100" + (spanne ? ", Spanne etwa " + Math.round(spanne[0]) + " bis " + Math.round(spanne[1]) : "");
+    // D32-03: Zeichnung, Beschreibung und Marke nutzen dieselben gerundeten Enden (spanneAngezeigt)
+    const spanne = spanneAngezeigt(e);
+    const beschr = "Note " + Math.round(n) + " von 100" + (spanne ? ", Spanne etwa " + spanne[0] + " bis " + spanne[1] : "");
     const bahn = h("div", { class: "skala-bahn" });
     if (spanne) bahn.appendChild(h("span", { class: "skala-spanne", style: "left:" + spanne[0] + "%;width:" + (spanne[1] - spanne[0]) + "%" }));
     bahn.appendChild(h("span", { class: "skala-punkt", style: "left:" + n + "%" }));
@@ -854,10 +855,12 @@
     const unten = x => x.sp ? x.sp[0] : x.w, oben = x => x.sp ? x.sp[1] : x.w;
     const spitzeUnten = Math.min(...mit.filter(x => x.w === best).map(unten));
     const gruppe = mit.filter(x => best - x.w < 3 || oben(x) >= spitzeUnten);
-    // Grund „Spannen überlappen“ nur, wenn er stimmt: ein Modell kommt allein über die Spanne dazu, oder alle Spannen erreichen die Spitze
-    const nurSpanne = gruppe.some(x => best - x.w >= 3);
-    const alleUeberlappen = gruppe.some(x => x.sp) && gruppe.every(x => oben(x) >= spitzeUnten);
-    return { best, gruppe, wegenSpanne: gruppe.length > 1 && (nurSpanne || alleUeberlappen) };
+    // Grund „Spannen überlappen“ nur, wenn er stimmt (D32-01): mindestens ein weiteres Gruppenmitglied erreicht mit seiner Spanne
+    // (oder seinem Punkt in der Spanne eines Besten) die Spitze; die übrigen können über die 3-Punkte-Regel dazugehören.
+    const spitzeMitSpanne = mit.some(x => x.w === best && x.sp);
+    const ersterBester = gruppe.find(x => x.w === best);
+    const wegenSpanne = gruppe.some(x => x !== ersterBester && (x.sp || spitzeMitSpanne) && oben(x) >= spitzeUnten);
+    return { best, gruppe, wegenSpanne };
   }
 
   /* G1/D29/D32: Spitzengruppe der Rangliste wie die Note-Zeile im Vergleich (angezeigte Noten und Spannen).
@@ -1014,8 +1017,9 @@
     abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. Die Marke rechnet mit den angezeigten Zahlen. „Vorn“ steht bei mindestens 3 Punkten Vorsprung vor allen anderen Modellen mit Wert. "
       + "Liegen mehrere höchstens 2 Punkte hinter dem Besten, stehen sie gemeinsam vorn: „gleichauf“, wenn alle gewählten Modelle dazugehören, "
       + "„Gleichauf vorn“ mit Namen, wenn ein weiteres Modell zurückliegt, und „Gleichauf“ mit Namen, wenn den übrigen der Wert fehlt. "
-      + "Bei der Note zählen zusätzlich die Spannen (der helle Bereich um den Punkt): „Vorn“ steht dort nur, wenn sich die Spannen nicht überlappen. "
-      + "Schon wenn sich ihre Enden berühren, stehen die Modelle gemeinsam vorn, mit dem Zusatz „Spannen überlappen“. "
+      + "Bei der Note zählen zusätzlich die Spannen (der helle Bereich um den Punkt): Reicht die Spanne eines Modells bis an die Spanne des Besten, "
+      + "steht es mit vorn, auch wenn es weiter zurückliegt, und die Marke trägt den Zusatz „Spannen überlappen“. Schon wenn sich die beiden Enden berühren, zählt das. "
+      + "„Vorn“ steht bei der Note also nur, wenn keine andere Spanne die des Besten erreicht. "
       + "Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
     return abschnitt;
   }

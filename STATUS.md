@@ -1,6 +1,6 @@
 # Stand – Kaufberatung-App
 
-Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Commits (nicht gepusht, nur Doku) · **Live:** gh-pages App 5744e775c1db aus 082c6a9 · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft (Codex high Veröffentlichung bestanden mit Hinweisen, behoben), vom Besitzer freigegeben · Verlauf: [docs/status-verlauf.md](docs/status-verlauf.md).
+Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Doku und Bau f365d26 + Korrektur Codex r1 (nicht gepusht) · **Live:** gh-pages App 5744e775c1db aus 082c6a9 · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft (Codex high Veröffentlichung bestanden mit Hinweisen, behoben), vom Besitzer freigegeben · Verlauf: [docs/status-verlauf.md](docs/status-verlauf.md).
 
 Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis Merge 2506489 + D29-Hinweise-Commit), **nicht gepusht** · **Live:** gh-pages App cd6f226225dc aus 8a41085 · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft bis 2293245 (Codex medium bestanden mit Hinweisen, Hinweise 29.11. behoben, selbst geprüft), Fotos vom Besitzer freigegeben · Verlauf: [docs/status-verlauf.md](docs/status-verlauf.md).
 
@@ -17,14 +17,14 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 
 ## Offen
 
-- **Kritik-P2 umsetzen** (D32, Besitzer 30.11.): Note-Zeile „Vorn“ nur ohne Spannen-Überlappung, „+n Punkte“, Rangliste bei vollem Vergleich Knöpfe aus + ein Hinweis ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)). Danach P0 und P2b (D30).
+- **Kritik-P2 gebaut** (f365d26, Codex r1 nicht bestanden, D32-01…05 behoben, Nachprüfung offen): Note-Zeile „Vorn“ nur ohne Spannen-Überlappung, „+n Punkte“, Rangliste bei vollem Vergleich Knöpfe aus + ein Hinweis ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)). Danach P0 und P2b (D30).
 - P2a-2: einmaliger, nicht reproduzierter Fehlschlag `test_datei_an_kandidat_gebunden` im Mutantenlauf ([bewertung-r3.md](docs/pruefungen/2026-11-26-p2a2-bau/bewertung-r3.md)).
 - O13, O10, O5, O6, O7: Wortlaut im Verlauf; O12 entschieden (D28), Rechtsfrage Heimrechner offen.
 - Nicht auf echtem Android-Handy geprüft: Icons, Push-Zustellung, Besitzer-Merker.
 
 ## Nächster Schritt
 
-Kritik-P2 nach D32 bauen (a: Note-Zeile im Vergleich und Rangliste-Zeile „Vorn“ nur ohne Überlappung der angezeigten Spannen, sonst Gruppe; b: „+n Punkte“; c: Rangliste bei vollem Vergleich Knöpfe nicht gewählter Zeilen aus, ein Hinweis oben), Tests zuerst rot (bestehende D29-Tests für Note/Rangliste mit `spanne_plus_minus` 0 weiterführen, neue Fälle mit 8), Hilfetext und `docs/DESIGN.md` Z. 14–16 nachziehen, Browser 375 px, dann Prüfpunkt Veröffentlichung (Codex high, Basis 082c6a9) und Push nach `veroeffentlichen.py` (Besitzer hat „live gehen“ am 30.11. beauftragt, nach bestandener Prüfung). Fertig, wenn live geprüft. Lesen: `docs/entscheidungen.md` D32, `app/finder/finder.js` Z. 780–1000 (`vergleichSchalter`, `vornZeile`, `spitzenMarke`, `vergleich`), `tests/test_finder_dom.mjs` (Tests „D29“).
+Nachprüfung Veröffentlichung D32 (Codex medium, Art nach, Basis f365d26, [bewertung-r1.md](docs/pruefungen/2026-11-30-veroeffentlichung-d32/bewertung-r1.md)); nach Bestehen Push und `veroeffentlichen.py --stand <HEAD>` (Besitzer hat „live gehen“ am 30.11. beauftragt), live prüfen. Hilfetext D32 dem Besitzer vorlegen.
 
 ## Wegweiser
 

@@ -755,6 +755,9 @@ test("D32: Note-Zeile im Vergleich – Vorn nur ohne Überlappung der angezeigte
     const { vgl, marke } = await dreierVergleich(ms => gleich(ms, werte));
     const gesamt = alle(vgl).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
     assert.deepEqual(spannen(gesamt), probe, "Probe setzt Note und Spanne");
+    // D32-03 (Codex): die gezeichnete Spanne endet genau an den angezeigten (gerundeten) Zahlen
+    assert.deepEqual(alle(gesamt).filter(e => e.className === "skala-spanne").map(e => e.getAttribute("style")),
+      probe.map(x => { const [, u, o] = x.match(/:(\d+)-(\d+)$/); return "left:" + u + "%;width:" + (o - u) + "%"; }));
     assert.equal(marke(gesamt), erwartet, JSON.stringify(probe));
     return gesamt;
   };
@@ -777,6 +780,21 @@ test("D32: Grund „Spannen überlappen“ nur, wenn die Spannen die Spitze wirk
   const gesamt = alle(vgl).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
   assert.deepEqual(spannen(gesamt), ["70:70-70", "68:68-68", "60:59-60"], "Probe: 68 liegt 2 Punkte zurück, Spanne erreicht 70 nicht");
   assert.equal(marke(gesamt), "Gleichauf vorn: Klarsicht Q, 55 Zoll und Lichtfeld LD, 55 Zoll");
+});
+
+/* D32-01 (Codex): gemischte Gruppe – zwei Spannen überlappen, ein drittes Modell gehört nur über die 3-Punkte-Regel dazu → Grund bleibt */
+test("D32-01: gemischte Spitzengruppe nennt die Überlappung (Vergleich und Rangliste)", async () => {
+  const { vgl, marke } = await dreierVergleich((ms, kat, d) => { gleich(ms, [77, 74.3, 77]); d.regeln.datenblatt_abschlag.spanne_plus_minus = 0.6; });
+  const gesamt = alle(vgl).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  assert.deepEqual(spannen(gesamt), ["70:69-71", "68:67-68", "69:68-70"], "Probe: 68 erreicht 69 nicht, 69 überlappt");
+  assert.equal(marke(gesamt), "gleichauf (Spannen überlappen)");
+  const d = JSON.parse(BEISPIEL);
+  d.regeln.datenblatt_abschlag.spanne_plus_minus = 0.6;
+  const kat = d.kategorien.find(k => k.id === "fernseher");
+  for (const m of kat.modelle) for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = 20;
+  ["tv-b2-55", "tv-c3-55", "tv-b5-55"].forEach((id, i) => { const m = kat.modelle.find(m => m.id === id); for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = [77, 74.3, 77][i]; });
+  const { dok } = await starte("#k=fernseher&s=ergebnis", JSON.stringify(d));
+  assert.equal(text(klassen(dok, "rang-vorn")[0]), "Gleichauf vorn: Beispiel B Klarsicht Q, 55 Zoll, Beispiel B Klarsicht O, 55 Zoll und Beispiel C Lichtfeld LD, 55 Zoll. Ihre Spannen überlappen, der Abstand ist also nicht sicher.");
 });
 
 test("D32: Merkmale bleiben bei der 3-Punkte-Regel (D29), auch mit Spanne ±8", async () => {
@@ -817,9 +835,19 @@ test("D32: Rangliste bei vollem Vergleich ohne Knöpfe nicht gewählter Zeilen, 
   assert.equal(hinweise.length, 1, "genau ein Hinweis");
   const reihe = alle(rang);
   assert.ok(reihe.indexOf(hinweise[0]) < reihe.indexOf(zeilen[0]), "Hinweis steht über der Liste");
-  // Hinweis- und Empfehlungskarten bleiben: deaktivierter Knopf mit Grund
-  const andere = alle(dok.body).filter(e => e.tagName === "BUTTON" && /^vgl-(mehr|weniger|empf)-/.test(e.id) && e.disabled);
-  assert.ok(andere.every(e => text(e).includes("Vergleich voll (3)")));
+  // D32-04 (Codex): Hinweis- und Empfehlungskarten bleiben – ungewählte Karten mit deaktiviertem Knopf und Grund
+  const ohne = await starte("#k=fernseher&s=ergebnis");
+  const karten = alle(ohne.dok.body).filter(e => e.tagName === "BUTTON" && /^vgl-(mehr|weniger|empf)-/.test(e.id)).map(e => e.id);
+  assert.ok(karten.some(id => id.startsWith("vgl-empf-")) && karten.some(id => /^vgl-(mehr|weniger)-/.test(id)), "Probe: Empfehlung und Hinweiskarte da: " + karten);
+  const kartenModelle = new Set(karten.map(id => id.replace(/^vgl-(mehr|weniger|empf)-/, "")));
+  const frei = alle(ohne.dok.body).filter(e => (e.className || "").startsWith("rang-eintrag")).map(e => e.getAttribute("data-modell")).filter(id => !kartenModelle.has(id)).slice(0, 3);
+  const voll = await starte("#k=fernseher&s=ergebnis&v=" + frei.join("~"));
+  for (const id of karten) {
+    const k = voll.dok.getElementById(id);
+    assert.ok(k, "Kartenknopf fehlt: " + id);
+    assert.equal(k.disabled, true, "Kartenknopf aktiv: " + id);
+    assert.ok(text(k).includes("Vergleich voll (3)"), id + ": " + text(k));
+  }
   // nicht voll: kein Hinweis, alle Zeilen mit Knopf
   const zwei = await starte("#k=fernseher&s=ergebnis&v=" + ids.slice(0, 2).join("~"));
   assert.equal(alle(zwei.dok.body).some(e => text(e) === "Vergleich voll – erst eins entfernen"), false);
@@ -850,6 +878,7 @@ test("D29-01: Hilfetext im Vergleich erklärt jede angezeigte Marke", async () =
     // D32: Note-Zeile – Spannen-Regel samt Grenze und Zusatz erklärt
     assert.match(hilfe, /Spannen/, "D32: Spannen-Regel der Note fehlt");
     assert.match(hilfe, /berühren/, "D32: Grenze (Enden berühren sich) fehlt");
+    assert.match(hilfe, /Spanne des Besten/, "D32-02: Bezug auf die Spanne des Besten fehlt");
     assert.ok(hilfe.includes("„Spannen überlappen“"), "D32: Zusatz der Marke nicht erklärt");
   }
   assert.deepEqual([...gesehen].sort(), ["Gleichauf", "Gleichauf vorn", "Vorn", "gleichauf"], "Probe deckt alle vier Marken");

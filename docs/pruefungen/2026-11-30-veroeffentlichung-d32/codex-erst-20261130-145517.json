@@ -1,0 +1,63 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Die Veröffentlichung von f365d2641167602b7588a615a5693e9d6666e2d7 ist noch nicht freigabefähig. Bei einer Spitzengruppe, die teils durch überlappende Spannen und teils durch die 3-Punkte-Regel entsteht, fehlt der vorgeschriebene Hinweis auf die Überlappung.",
+  "befunde": [
+    {
+      "id": "D32-01",
+      "schwere": "schwer",
+      "titel": "Spannenhinweis fehlt, wenn nur ein Teil der Spitzengruppe überlappt",
+      "datei": "app/finder/finder.js",
+      "zeile": 859,
+      "beleg": "Das Abnahmekriterium lautet „Enden berühren sich = Überlappung → Spitzengruppe mit Grund „Spannen überlappen“.“ Im DOM reproduziert mit `spanne_plus_minus = 0.6` und den Noten 70, 69 und 68. Die gerundeten Spannen 69–71 und 69–70 überlappen. Das dritte Modell kommt mit 67–68 allein über die 3-Punkte-Regel hinzu. Dadurch sind `nurSpanne` und `alleUeberlappen` beide falsch. Im Vergleich steht nur „gleichauf“, die Rangliste nennt nur den Punkteabstand.",
+      "auswirkung": "Beide Ansichten verschweigen die Überlappung der beiden besten Modelle, sobald ein weiteres Modell allein über seinen Punkteabstand zur Gruppe gehört.",
+      "vorschlag": "Die Überlappung mit der Spitze und die Aufnahme über den Punkteabstand getrennt ermitteln. Bei gemischten Gruppen kenntlich machen, auf welche Modelle sich der Spannenhinweis bezieht. Den reproduzierten Fall in beiden Ansichten absichern.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D32-02",
+      "schwere": "mittel",
+      "titel": "Der Hilfetext lässt offen, welche Spannen verglichen werden",
+      "datei": "app/finder/finder.js",
+      "zeile": 1018,
+      "beleg": "Die Hilfe sagt „Schon wenn sich ihre Enden berühren, stehen die Modelle gemeinsam vorn“. Bei angezeigten Spannen 82–98, 48–64 und 32–48 berühren sich die beiden unteren bei 48. Die Marke zeigt korrekt „Vorn“ mit 34 Punkten Vorsprung, weil beide Spannen die Spitze verfehlen.",
+      "auswirkung": "Die Hilfe erklärt eine Berührung zwischen zurückliegenden Modellen fälschlich als Grund für einen gemeinsamen Spitzenplatz.",
+      "vorschlag": "Erklären, dass ein Modell über seine Spanne zur Spitzengruppe kommt, wenn deren gerundetes oberes Ende die Spanne eines besten Modells erreicht.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D32-03",
+      "schwere": "mittel",
+      "titel": "Die gezeichnete Bahn nutzt andere Grenzen als die Marke",
+      "datei": "app/finder/finder.js",
+      "zeile": 660,
+      "beleg": "Im vorhandenen D32-Grenztest lauten die zugänglichen Spannen 73–89 und 57–73. In der Zeichnung beginnt die erste bei 73 %, während die zweite bei 72,85 % endet. `notenSkala` zeichnet die ungerundeten Grenzen aus Zeile 657. `spanneAngezeigt` und die zugängliche Beschreibung runden beide.",
+      "auswirkung": "Bei Rundungsgrenzfällen kann zwischen den hellen Bereichen eine Lücke liegen, während die Marke „Spannen überlappen“ meldet. Der Hilfetext verweist ausdrücklich auf diese Bereiche.",
+      "vorschlag": "Für Zeichnung, zugängliche Beschreibung und Einstufung dieselben abgeschnittenen und gerundeten Grenzen verwenden.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D32-04",
+      "schwere": "mittel",
+      "titel": "Der D32-Test sichert die deaktivierten Kartenknöpfe nur teilweise ab",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 822,
+      "beleg": "Der Test filtert bereits auf `e.disabled` und ruft danach `every` auf. Die Testdaten liefern einen deaktivierten Empfehlungsknopf und einen gewählten Hinweisknopf. Die Zusicherung bleibt grün, wenn die deaktivierten Knöpfe fehlen oder versehentlich aktiv sind.",
+      "auswirkung": "Eine Regression der ausdrücklich unveränderten Kartenbedienung kann den D32-Test passieren.",
+      "vorschlag": "Je eine ungewählte Empfehlungs- und Hinweiskarte erzeugen und Existenz, deaktivierten Zustand sowie die Beschriftung ihrer Knöpfe ausdrücklich prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D32-05",
+      "schwere": "gering",
+      "titel": "Der Projektstatus führt die fertige Implementierung noch als offen",
+      "datei": "STATUS.md",
+      "zeile": 3,
+      "beleg": "Zeile 3 bezeichnet die lokalen D32-Commits als „nur Doku“. Die Zeilen 20 und 27 führen den Bau noch als offenen Schritt. f365d26 enthält bereits die Implementierung und die D32-Tests.",
+      "auswirkung": "Aus der Übergabe geht nicht verlässlich hervor, ob der Bau oder die Veröffentlichungsprüfung ansteht.",
+      "vorschlag": "Den Bau und die Selbstprüfung dem geprüften Stand zuordnen und die Veröffentlichungsprüfung als offenen Schritt führen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Der Commit-Hook protokolliert für den exakten Git-Baum 0 Fehler und 0 Warnungen. Der Sammellauf schreibt ein Protokoll und wurde im Leseauftrag anhand dieses Eintrags verifiziert. 54 lesend ausgeführte Finder-, App- und Service-Worker-Tests waren grün. Eine zusätzliche DOM-Probe bestätigte die Kappung bei 0 und 100, den Ausschluss fehlender Noten sowie den Fokuserhalt beim dritten Vergleichsknopf und beim Abwählen in „Noch nicht bewertbar“. Numerische Testnoten waren nur statisch prüfbar, da die Eingabeprüfung derzeit Testlinks ohne Punktzahl übernimmt. Im geprüften Diff fanden sich keine Zugangsdaten, persönlichen Daten, lokalen Pfade oder Konto-URLs. Der Build bezieht `finder.js` in die Cache-Version ein. Der Wechsel eines vorhandenen Service Workers wurde statisch und mit bestehenden Tests geprüft. Ein Update auf einem installierten Android-Client sowie der Live-Stand wurden in dieser Prüfung nicht ausgeführt. Die vom Auftrag ausgenommenen unversionierten Prüfausgaben würden beim beobachteten Arbeitsbaum den Sauberkeitscheck von `veroeffentlichen.py` auslösen."
+}
