@@ -13,18 +13,18 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 
 ## Entscheidungen
 
-- D28–D31 (O12, G1, P2, VER-02): [docs/entscheidungen.md](docs/entscheidungen.md). Seit der letzten Übergabe keine neue.
+- D28–D32 (O12, G1, P2, VER-02, Kritik-P2): [docs/entscheidungen.md](docs/entscheidungen.md). Neu: D32 (30.11.).
 
 ## Offen
 
-- **Kritik-P2** (Besitzer entscheidet die Schwelle): „Vorn +4“ in der Note-Zeile trotz Spanne ±8; „+n“ ohne Einheit; Rangliste lang mit „Vergleich voll (3)“ ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)). Danach P0 und P2b (D30).
+- **Kritik-P2 umsetzen** (D32, Besitzer 30.11.): Note-Zeile „Vorn“ nur ohne Spannen-Überlappung, „+n Punkte“, Rangliste bei vollem Vergleich Knöpfe aus + ein Hinweis ([critique.md](docs/pruefungen/2026-11-28-g1-korrektur/critique.md)). Danach P0 und P2b (D30).
 - P2a-2: einmaliger, nicht reproduzierter Fehlschlag `test_datei_an_kandidat_gebunden` im Mutantenlauf ([bewertung-r3.md](docs/pruefungen/2026-11-26-p2a2-bau/bewertung-r3.md)).
 - O13, O10, O5, O6, O7: Wortlaut im Verlauf; O12 entschieden (D28), Rechtsfrage Heimrechner offen.
 - Nicht auf echtem Android-Handy geprüft: Icons, Push-Zustellung, Besitzer-Merker.
 
 ## Nächster Schritt
 
-Kritik-P2: Besitzer entscheidet die Schwelle (siehe Offen), danach P0 und P2b (D30).
+Kritik-P2 nach D32 bauen (Prüfpunkt Inhalt/Hülle, Browsertest), dann P0 und P2b (D30).
 
 ## Wegweiser
 
