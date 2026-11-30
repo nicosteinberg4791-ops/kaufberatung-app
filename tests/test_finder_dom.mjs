@@ -554,7 +554,7 @@ test("G1: Woher die Punkte kommen, Punktbahn in Rangliste, Vorn/gleichauf", asyn
   assert.equal(klassen(dok, "rang-achse").length, 1);
   assert.equal(alle(bewertet).filter(e => e.className === "rang-bahn").length, eintraege.length);
   assert.ok(eintraege.every(e => e.getAttribute("data-modell")), "FLIP-Schlüssel je Eintrag");
-  assert.match(text(klassen(dok, "rang-vorn")[0]), /^(Vorn: .+ mit \d+ Punkten vor .+\.|Gleichauf( vorn)?: .+ und .+( liegen weniger als 3 Punkte auseinander|\. Ihre Spannen überlappen, der Abstand ist also nicht sicher)\.)$/);
+  assert.match(text(klassen(dok, "rang-vorn")[0]), /^(Vorn: .+ mit \d+ Punkten vor .+\.|Gleichauf( vorn)?: .+ und .+( liegen weniger als 3 Punkte auseinander|\. Ihre Spannen überlappen, der Abstand ist also nicht sicher|\. Ihre Spannen überlappen oder sie liegen weniger als 3 Punkte auseinander)\.)$/);
   // Beispieldaten bis 500 €: zwei Modelle mit 56 Punkten → gleichauf
   const b2 = await starte("#k=fernseher&s=ergebnis&b=500");
   assert.ok(klassen(b2.dok, "rang-vorn")[0].className.includes("gleichauf"));
@@ -794,7 +794,7 @@ test("D32-01: gemischte Spitzengruppe nennt die Überlappung (Vergleich und Rang
   for (const m of kat.modelle) for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = 20;
   ["tv-b2-55", "tv-c3-55", "tv-b5-55"].forEach((id, i) => { const m = kat.modelle.find(m => m.id === id); for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = [77, 74.3, 77][i]; });
   const { dok } = await starte("#k=fernseher&s=ergebnis", JSON.stringify(d));
-  assert.equal(text(klassen(dok, "rang-vorn")[0]), "Gleichauf vorn: Beispiel B Klarsicht Q, 55 Zoll, Beispiel B Klarsicht O, 55 Zoll und Beispiel C Lichtfeld LD, 55 Zoll. Ihre Spannen überlappen, der Abstand ist also nicht sicher.");
+  assert.equal(text(klassen(dok, "rang-vorn")[0]), "Gleichauf vorn: Beispiel B Klarsicht Q, 55 Zoll, Beispiel B Klarsicht O, 55 Zoll und Beispiel C Lichtfeld LD, 55 Zoll. Ihre Spannen überlappen oder sie liegen weniger als 3 Punkte auseinander.");   // D32-R2-01: gemischt
 });
 
 test("D32: Merkmale bleiben bei der 3-Punkte-Regel (D29), auch mit Spanne ±8", async () => {
@@ -878,7 +878,7 @@ test("D29-01: Hilfetext im Vergleich erklärt jede angezeigte Marke", async () =
     // D32: Note-Zeile – Spannen-Regel samt Grenze und Zusatz erklärt
     assert.match(hilfe, /Spannen/, "D32: Spannen-Regel der Note fehlt");
     assert.match(hilfe, /berühren/, "D32: Grenze (Enden berühren sich) fehlt");
-    assert.match(hilfe, /Spanne des Besten/, "D32-02: Bezug auf die Spanne des Besten fehlt");
+    assert.match(hilfe, /Spanne \(oder der Punkt\) eines Modells bis an die Spanne \(oder den Punkt\) des Besten/, "D32-02: Bezug auf Spanne/Punkt des Besten fehlt");
     assert.ok(hilfe.includes("„Spannen überlappen“"), "D32: Zusatz der Marke nicht erklärt");
   }
   assert.deepEqual([...gesehen].sort(), ["Gleichauf", "Gleichauf vorn", "Vorn", "gleichauf"], "Probe deckt alle vier Marken");

@@ -1,0 +1,46 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Am Commit 8df1ec8501377678d375c57bd2d788a9d8fecf29 ist der schwere Befund D32-01 geschlossen. Der Commit-Hook protokolliert für diesen Git-Baum „Fehler: 0 · Warnungen: 0“. Alle 50 Finder-DOM-Tests bestanden im unabhängigen Lauf. Der Hilfetext bleibt bei Vergleichen mit nur einer Spanne unvollständig.",
+  "befunde": [
+    {
+      "id": "D32-02",
+      "schwere": "mittel",
+      "titel": "Die Hilfe erklärt Überlappung zwischen Punkt und Spanne nicht",
+      "datei": "app/finder/finder.js",
+      "zeile": 1020,
+      "beleg": "Die Hilfe beschreibt den Zusatz „Spannen überlappen“ nur anhand zweier Spannen. Eine Funktionsprobe mit Bestnote 80 und Spanne 72–88 sowie Note 75 ohne Spanne ergibt den Zusatz ebenfalls. Dasselbe gilt für Bestnote 80 ohne Spanne und Note 75 mit Spanne 67–83. Beide Fälle werden in Zeile 862 berücksichtigt.",
+      "auswirkung": "Bei fünf Punkten Abstand kann die Note-Zeile „gleichauf (Spannen überlappen)“ anzeigen, obwohl nur eine helle Spanne zu sehen ist. Die Hilfe erklärt diesen Fall nicht.",
+      "vorschlag": "Ergänzen, dass bei einem Modell ohne Spanne sein angezeigter Notenpunkt zählt. Klarstellen, dass bei mehreren punktgleichen Besten das Erreichen eines dieser Modelle genügt.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D32-R2-01",
+      "schwere": "mittel",
+      "titel": "Die Ranglistenzeile schreibt die Überlappung der ganzen Gruppe zu",
+      "datei": "app/finder/finder.js",
+      "zeile": 880,
+      "beleg": "Der neue Regressionstest belegt die gemischte Gruppe mit den angezeigten Spannen 69–71, 68–70 und 67–68. Die dritte Spanne verfehlt die Bestspanne 69–71. Die Ranglistenzeile nennt alle drei Modelle und endet mit „Ihre Spannen überlappen, der Abstand ist also nicht sicher.“ Der Test sichert diesen Wortlaut in Zeile 797 ausdrücklich ab.",
+      "auswirkung": "Die Rangliste lässt offen, welches Modell nur wegen des geringen Punkteabstands zur Spitzengruppe gehört, und legt nahe, dass alle genannten Modelle die Spitze über ihre Spanne erreichen.",
+      "vorschlag": "Den Satz ausdrücklich auf die Überlappung mit der Spitze beziehen und bei gemischten Gruppen kenntlich machen, für welche Modelle sie gilt. Den Wortlaut im Regressionstest entsprechend prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D32-R2-02",
+      "schwere": "mittel",
+      "titel": "Eine auf einen Punkt gerundete Spanne bleibt unsichtbar",
+      "datei": "app/finder/finder.js",
+      "zeile": 661,
+      "beleg": "Bei zwei Noten von 70 und einer zulässigen Spanne von ±0,4 liefert `spanneAngezeigt` jeweils [70, 70]. Die Beschreibung nennt 70 bis 70, die Marke meldet Überlappung und die Bahn erhält `left:70%;width:0%`. Für `.skala-spanne` ist in `app/finder/finder.css` Zeile 214 keine sichtbare Markierung für diesen Fall definiert.",
+      "auswirkung": "Die Marke verweist bei diesem Randfall auf eine Spanne, die auf der Bahn nicht erkennbar ist.",
+      "vorschlag": "Zusammenfallende gerundete Enden durch eine eigene sichtbare Markierung an ihrer gemeinsamen Position darstellen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "D32-01",
+    "D32-03",
+    "D32-04",
+    "D32-05"
+  ],
+  "pruefgrenzen": "Alle fünf Einordnungen enthalten eine Klassenangabe. Es gab keine früheren mittleren oder geringen Befunde ohne Korrekturzuordnung. Die Gruppenlogik wurde mit gleichen Bestnoten, beidseitigen und einseitigen Spannen, Spanne 0 sowie den Grenzen 0 und 100 geprüft. Zeichnung, Beschreibung und Einstufung verwenden dieselben numerischen Enden. Die Sichtbarkeit wurde aus DOM und CSS abgeleitet. Der schreibende Sammellauf wurde anhand des vorhandenen Hook-Protokolls verifiziert. Live-Stand, Android und das bekannte Verhalten bei aktivem Budgetfilter waren außerhalb dieser Nachprüfung."
+}

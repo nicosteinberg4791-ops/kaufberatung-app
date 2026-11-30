@@ -859,8 +859,11 @@
     // (oder seinem Punkt in der Spanne eines Besten) die Spitze; die übrigen können über die 3-Punkte-Regel dazugehören.
     const spitzeMitSpanne = mit.some(x => x.w === best && x.sp);
     const ersterBester = gruppe.find(x => x.w === best);
-    const wegenSpanne = gruppe.some(x => x !== ersterBester && (x.sp || spitzeMitSpanne) && oben(x) >= spitzeUnten);
-    return { best, gruppe, wegenSpanne };
+    const ueber = x => x !== ersterBester && (x.sp || spitzeMitSpanne) && oben(x) >= spitzeUnten;
+    const wegenSpanne = gruppe.some(ueber);
+    // D32-R2-01: gemischt = einige nur über die 3-Punkte-Regel (Ranglistenzeile nennt dann beide Gründe)
+    const gemischt = wegenSpanne && gruppe.some(x => x !== ersterBester && !ueber(x));
+    return { best, gruppe, wegenSpanne, gemischt };
   }
 
   /* G1/D29/D32: Spitzengruppe der Rangliste wie die Note-Zeile im Vergleich (angezeigte Noten und Spannen).
@@ -869,7 +872,7 @@
   function vornZeile(bewertet) {
     if (bewertet.length < 2) return null;
     const mit = bewertet.map(e => ({ e, w: Math.round(e.note), sp: spanneAngezeigt(e) })).sort((a, b) => b.w - a.w);
-    const { best, gruppe, wegenSpanne } = spitzengruppe(mit);
+    const { best, gruppe, wegenSpanne, gemischt } = spitzengruppe(mit);
     const n = x => x.e.modell.hersteller + " " + modellName(x.e.modell);
     if (gruppe.length === 1) {
       return h("p", { class: "rang-vorn" }, ["Vorn: " + n(mit[0]) + " mit " + (best - mit[1].w) + " Punkten vor " + n(mit[1]) + "."]);
@@ -877,7 +880,8 @@
     const namen = gruppe.length > 3 ? gruppe.slice(0, 3).map(n).concat([(gruppe.length - 3) + " weitere"]) : gruppe.map(n);
     const liste = namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
     return h("p", { class: "rang-vorn gleichauf" }, [(gruppe.length < mit.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste
-      + (wegenSpanne ? ". Ihre Spannen überlappen, der Abstand ist also nicht sicher." : " liegen weniger als 3 Punkte auseinander.")]);
+      + (gemischt ? ". Ihre Spannen überlappen oder sie liegen weniger als 3 Punkte auseinander."
+        : wegenSpanne ? ". Ihre Spannen überlappen, der Abstand ist also nicht sicher." : " liegen weniger als 3 Punkte auseinander.")]);
   }
 
   /* P1-04: Grund der Gruppe „Noch nicht bewertbar“ nur nennen, wenn er für die Modelle zutrifft */
@@ -1017,7 +1021,7 @@
     abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. Die Marke rechnet mit den angezeigten Zahlen. „Vorn“ steht bei mindestens 3 Punkten Vorsprung vor allen anderen Modellen mit Wert. "
       + "Liegen mehrere höchstens 2 Punkte hinter dem Besten, stehen sie gemeinsam vorn: „gleichauf“, wenn alle gewählten Modelle dazugehören, "
       + "„Gleichauf vorn“ mit Namen, wenn ein weiteres Modell zurückliegt, und „Gleichauf“ mit Namen, wenn den übrigen der Wert fehlt. "
-      + "Bei der Note zählen zusätzlich die Spannen (der helle Bereich um den Punkt): Reicht die Spanne eines Modells bis an die Spanne des Besten, "
+      + "Bei der Note zählen zusätzlich die Spannen (der helle Bereich um den Punkt): Reicht die Spanne (oder der Punkt) eines Modells bis an die Spanne (oder den Punkt) des Besten, "
       + "steht es mit vorn, auch wenn es weiter zurückliegt, und die Marke trägt den Zusatz „Spannen überlappen“. Schon wenn sich die beiden Enden berühren, zählt das. "
       + "„Vorn“ steht bei der Note also nur, wenn keine andere Spanne die des Besten erreicht. "
       + "Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
