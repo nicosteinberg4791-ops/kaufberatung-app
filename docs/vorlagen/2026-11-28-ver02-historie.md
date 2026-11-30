@@ -10,7 +10,7 @@ Nur gelesen, nichts umgeschrieben. Muster: `<vorname>`, `<konto>`, Pfad `Users\<
 - Commits, die die Angabe ändern (`git log -G`): main 107 (Vorname), 13 (Konto), 9 (Pfad); gh-pages 11 / 2 / 0.
 - Dateiarten (`git log -G ... --name-only`, main): `.md` 169 (STATUS.md 77, Prüfberichte, Aufträge, offene Punkte), `.py` 11, `.html` 10, `.mjs`/`.js` 8, `.yml` 3, `.txt` 4, Hook 2.
 - Commit-Nachrichten: main 2 (`00bfb96`, `e7a30fa`), gh-pages 0. Autor/Committer: nur `Kaufberatung`, Bot und `Test` mit `.invalid`-Adressen, keine Person.
-- Offen noch: lokaler Commit `0634588` (nicht gepusht, enthält den Pfad), Zweig `origin/claude/paket-abruf-dead7c`.
+- Offen noch: Commit `0634588` (enthält den Pfad; seit dem Push vom 28.11.2026 mit 8a41085 öffentlich, siehe Option D), Zweig `origin/claude/paket-abruf-dead7c`.
 - Repo öffentlich, 0 Forks, 0 Sterne, 0 Pull Requests, 0 Tags (`gh api`).
 
 ## Was eine Bereinigung braucht

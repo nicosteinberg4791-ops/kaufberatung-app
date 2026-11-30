@@ -1,0 +1,45 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Commit 8b9441654ae5be6bd79d601804e6035418b47dce ist mit Hinweisen veröffentlichbar. Die Prüfung des Diffs, der neu hinzukommenden Commits und der Bildschirmfotos ergab keine Treffer für Zugangsdaten, persönliche Daten, lokale Pfade oder Konto-URLs. Der unveränderte Service-Worker-Updatepfad verwendet eine neue Cache-Version für die geänderten Finder-Dateien. Die lokal bekannte Pages-Datenherkunft ba51146 ist im Prüfstand enthalten. Schema und Produktdateien entsprechen diesem Datenpflege-Commit.",
+  "befunde": [
+    {
+      "id": "VER-G1-01",
+      "schwere": "mittel",
+      "titel": "Sehr lange Modellnamen können die mobile Ansicht verbreitern",
+      "datei": "app/finder/finder.css",
+      "zeile": 374,
+      "beleg": "Eine lesende DOM-Probe mit 200 zusammenhängenden W bestätigte, dass der Client den Namen akzeptiert und vollständig in der Vergleichsmarke und der Ranglistenzeile ausgibt. Die Ausgabe erfolgt als Textknoten. Bei der Breitenberechnung von Flex- und Grid-Elementen zählt das von body geerbte `overflow-wrap: break-word` nicht als Umbruchmöglichkeit für die Mindestbreite. `text-wrap: balance` ergänzt keine Umbruchstellen innerhalb des Namens.",
+      "auswirkung": "Ein gültiger Modellname ohne Trennstellen kann auf schmalen Displays die Vergleichsspalte oder Rangliste über den sichtbaren Bereich hinaus verbreitern.",
+      "vorschlag": "Für `.vgl-marke` und `.rang-vorn` `overflow-wrap: anywhere` setzen und mit einem langen Namen bei 375 px auf horizontalen Überlauf prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D29-01",
+      "schwere": "mittel",
+      "titel": "Der Hilfetext bezieht ein Modell ohne Wert in die Führung ein",
+      "datei": "app/finder/finder.js",
+      "zeile": 988,
+      "beleg": "Die DOM-Probe mit 80, 70 und einem fehlenden Merkmalswert zeigt „Vorn: Klarsicht Q, 55 Zoll +10“ und in der dritten Bahn „nicht angegeben“. Die Hilfe sagt „mindestens 3 Punkten Vorsprung vor allen anderen“. Der Markentest in `tests/test_finder_dom.mjs:726` erwartet diese Ausgabe. Der Hilfetexttest prüft „Vorn“ nur mit drei vorhandenen Werten.",
+      "auswirkung": "Die Hilfe kann den Eindruck erwecken, dass das Modell mit 80 Punkten auch dem Modell mit unbekanntem Wert nachweislich voraus ist.",
+      "vorschlag": "Den Vorsprung in der Hilfe auf Modelle mit vorhandenem Wert beziehen und den Fall 80/70/fehlend in den Hilfetexttest aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VER-G1-02",
+      "schwere": "gering",
+      "titel": "Die Vorlage widerspricht sich zum Veröffentlichungsstand eines Commits",
+      "datei": "docs/vorlagen/2026-11-28-ver02-historie.md",
+      "zeile": 13,
+      "beleg": "Zeile 13 führt 0634588 als „nicht gepusht“. Zeile 31 hält fest, dass derselbe Commit seit 8a41085 öffentlich ist. `git merge-base --is-ancestor 0634588 8a41085` liefert Exitcode 0 und bestätigt die in Zeile 31 genannte Abstammung.",
+      "auswirkung": "Die Vorlage lässt offen, ob die dort beschriebene rein lokale Bereinigung noch möglich ist.",
+      "vorschlag": "Den überholten Satz in Zeile 13 an die dokumentierte Korrektur in Zeile 31 angleichen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "D29-02: Rangliste und Vergleich prüfen den Abstand von genau drei angezeigten Punkten.",
+    "D29-03: Der CSS-Test verlangt für alle vier Winkel 180° im offenen Zustand und keine Drehung im geschlossenen Zustand.",
+    "D29-04: Die Kontrastregel setzt für alle vier Winkel `CanvasText` und `forced-color-adjust: none`."
+  ],
+  "pruefgrenzen": "Alle 43 Finder-DOM-Tests und alle 5 gezielten Tests für App-Hülle und Service Worker bestanden. Im gesamten Node-Lauf bestanden 111 von 116 Tests. Fünf scheiterten beim Anlegen temporärer Verzeichnisse in der schreibgeschützten Umgebung. Sammellauf, Datenbankschranke und Trockenlauf stützen sich auf die dokumentierte Selbstprüfung. Python war hier nicht verfügbar, und Sammellauf und Trockenlauf schreiben Dateien. Die Prüfung des Updates und des Langnamen-Layouts beruht auf Quelltext und DOM-Tests. Ein installierter Android-Client und echter Windows-Kontrastmodus wurden nicht praktisch geprüft. In der geprüften Arbeitskopie lagen zwei unversionierte Prüfausgaben. Solange sie dort liegen, greift die Sauberkeitsschranke von `veroeffentlichen.py --stand`."
+}

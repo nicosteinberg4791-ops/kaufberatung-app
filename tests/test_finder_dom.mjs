@@ -747,7 +747,7 @@ test("D29: Note-Zeile im Vergleich trägt dieselbe Marke wie jedes Merkmal", asy
 /* D29-01 (Codex r1): Der Hilfetext unter dem Vergleich erklärt jede Marke, die dort stehen kann, auch die benannte Spitzengruppe
    („Gleichauf vorn: A und B“ = ein weiteres Modell liegt zurück, „Gleichauf: A und B“ = den übrigen fehlt der Wert). */
 test("D29-01: Hilfetext im Vergleich erklärt jede angezeigte Marke", async () => {
-  const faelle = [[[80, 79, 70]], [[80, 79, 0], 2], [[80, 79, 78]], [[80, 70, 60]]];
+  const faelle = [[[80, 79, 70]], [[80, 79, 0], 2], [[80, 79, 78]], [[80, 70, 60]], [[80, 70, 0], 2]];
   const gesehen = new Set();
   for (const [werte, fehlt] of faelle) {
     const { vgl, block, marke } = await dreierVergleich(ms => {
@@ -761,8 +761,21 @@ test("D29-01: Hilfetext im Vergleich erklärt jede angezeigte Marke", async () =
     assert.match(hilfe, /angezeigt|gerundet/, "Regel rechnet mit den angezeigten Zahlen");
     assert.match(hilfe, /weiteres Modell (liegt )?zurück|zurückliegt/, "Gleichauf vorn: Grund fehlt");
     assert.match(hilfe, /Wert fehlt/, "Gleichauf: Grund fehlt");
+    // VER-G1-01-Folge (Codex Veröffentlichung, D29-01): „Vorn“ auch bei fehlendem Wert eines Modells (80/70/fehlt) – Vorsprung nur vor Modellen mit Wert
+    assert.match(hilfe, /Vorsprung vor allen anderen Modellen mit Wert/, "Vorn: Bezug auf Modelle mit Wert fehlt");
   }
   assert.deepEqual([...gesehen].sort(), ["Gleichauf", "Gleichauf vorn", "Vorn", "gleichauf"], "Probe deckt alle vier Marken");
+});
+
+/* VER-G1-01 (Codex Veröffentlichung): Modellnamen ohne Trennstelle dürfen Marke und Ranglistenzeile auf schmalen Displays nicht verbreitern;
+   geerbtes overflow-wrap: break-word zählt für die Mindestbreite in Grid/Flex nicht. */
+test("VER-G1-01: Vergleichsmarke, Ranglistenzeile und Karten brechen lange Namen überall um", () => {
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const sel of [".vgl-marke", ".rang-vorn", ".karte"]) {   // .karte: Empfehlungskarte (Modellname als h2 im Grid), gleiche Klasse
+    const r = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].find(m => m[1].split(",").map(x => x.trim()).includes(sel));
+    assert.ok(r, "Regel fehlt: " + sel);
+    assert.match(r[2], /overflow-wrap: anywhere/, "langer Name verbreitert die Ansicht: " + sel);
+  }
 });
 
 test("G1-04: Glas-Beobachter meldet entfernte Hinweiskarten ab (Schirmwechsel, Neurechnen ohne Karten)", async () => {
