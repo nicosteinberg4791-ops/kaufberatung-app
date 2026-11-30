@@ -6,6 +6,13 @@ Vollständiger Stand von main (25.11.2026), unverändert übernommen, damit STAT
 Stand: 25.11.2026 (P2 geschnitten; P2a-1 r4 und P2a-2 r2 nicht bestanden, bewertet, Entwurf nachgezogen; O26 = A, O27 = Schnitt; P2a-2 r3 nicht bestanden, bewertet, Entwurf nachgezogen; O28 beim Besitzer; P2-Entwurf selbst geprüft, unabhängig zuletzt Codex bis 546ded4 nicht bestanden) · Branch `main`, letzter Commit siehe `git log` (Finder G1 bis 0996e86, **nicht gepusht**; origin/main 7339711) · Prüfstufe Finder G1: selbst geprüft bis 0996e86 (72/72, Hook „Fehler: 0 · Warnungen: 0“, `pruefe.mjs` lokal ohne Befund) · unabhängig: Codex medium r3 bestanden mit Hinweisen bis a70332c, beide Hinweise behoben (0996e86, ohne Nachprüfung, KERN §3) · nicht freigegeben (Push/gh-pages offen). Live auf gh-pages: App 1045baedfc64 (Stand 7339711, Inhalt Artifact-Version 30). Ältere Stände: `git log`, Finder-Abschnitt unten.
 
 
+## Codex-Hinweise D29-01 bis -04 (29.11.2026, aus STATUS.md)
+
+- **Gebaut:** Hilfetext im Vergleich erklärt alle vier Marken (01, auch DESIGN.md Z. 15); Ranglistentest an der Grenze genau 3 Punkte (02); Winkeltest verlangt offen `rotate(180deg)`, zu ohne Drehung (03); Winkel im Kontrastmodus in `CanvasText` (04). Einordnung: [bewertung-r1.md](docs/pruefungen/2026-11-28-g1-korrektur/bewertung-r1.md).
+- Vorher: G1-Korrektur D29 (28.11.) im [Verlauf](docs/status-verlauf.md).
+- **Selbst geprüft:** sieben Mutanten rot, mit Korrektur grün; Sammellauf Fehler 0 · Warnungen 0 (unittest, node --test); Browser Bau e65b8f2b1f87: zu `none`, offen 180°, Kontrastregel geladen, Hilfetext bei 375 px ohne Überlauf. Kontrastmodus nicht im echten Browser eingeschaltet.
+- **Unabhängig geprüft:** nein (kein Blocker, keine Nachprüfung nach KERN §3). **Freigabe Besitzer:** Hilfetext-Wortlaut freigegeben (30.11.2026).
+
 ## G1-Korrektur D29 (28.11.2026, aus STATUS.md)
 
 - **Gebaut (2293245):** Winkel an allen vier Aufklappbereichen (offen 180°, reduziert ohne Übergang); Vergleichsmarke je Zeile inkl. Note-Zeile nach Ratgeber-Regel: „gleichauf“ nur, wenn alle höchstens 2 Punkte auseinander, sonst Spitzengruppe mit Namen; Rangliste nennt dieselbe Gruppe. Regel: [docs/DESIGN.md](docs/DESIGN.md) Z. 16–17.
