@@ -654,8 +654,9 @@
   function notenSkala(e, opt) {
     const o = opt || {};
     const n = prozent(e.note);
-    const spanne = e.spanne ? [Math.max(0, n - e.spanne), Math.min(100, n + e.spanne)] : null;
-    const beschr = "Note " + Math.round(n) + " von 100" + (spanne ? ", Spanne etwa " + Math.round(spanne[0]) + " bis " + Math.round(spanne[1]) : "");
+    // D32-03: Zeichnung, Beschreibung und Marke nutzen dieselben gerundeten Enden (spanneAngezeigt)
+    const spanne = spanneAngezeigt(e);
+    const beschr = "Note " + Math.round(n) + " von 100" + (spanne ? ", Spanne etwa " + spanne[0] + " bis " + spanne[1] : "");
     const bahn = h("div", { class: "skala-bahn" });
     if (spanne) bahn.appendChild(h("span", { class: "skala-spanne", style: "left:" + spanne[0] + "%;width:" + (spanne[1] - spanne[0]) + "%" }));
     bahn.appendChild(h("span", { class: "skala-punkt", style: "left:" + n + "%" }));
@@ -778,7 +779,9 @@
     ]);
   }
 
-  /* G1: Umschaltknopf statt Kontrollkästchen (aria-pressed); voll: deaktiviert mit Grund */
+  function vergleichVoll() { return zustand.v.length >= 3; }
+
+  /* G1: Umschaltknopf statt Kontrollkästchen (aria-pressed); voll: deaktiviert mit Grund (Karten; Rangliste: D32 c) */
   function vergleichSchalter(m, ort) {
     const an = zustand.v.indexOf(m.id) >= 0;
     const voll = !an && zustand.v.length >= 3;
@@ -825,7 +828,8 @@
       h("div", { class: "rang-haupt" }, [
         h("p", { class: "rang-name" }, [h("span", { class: "hersteller-inline", text: m.hersteller + " " }), modellName(m)]),
         marken.length ? h("p", { class: "rang-marken", text: marken.join("; ") }) : null,
-        h("div", { class: "rang-aktionen" }, [angebot, vergleichSchalter(m, "rang")]),
+        // D32 (c): bei vollem Vergleich nur die gewählten Zeilen mit Knopf; der Hinweis steht einmal über der Liste
+        h("div", { class: "rang-aktionen" }, [angebot, vergleichVoll() && zustand.v.indexOf(m.id) < 0 ? null : vergleichSchalter(m, "rang")]),
       ]),
       h("div", { class: "rang-werte" }, [
         e.note === null ? null : h("p", { class: "rang-note" }, [h("span", { class: "zahl", text: note(e.note) })]),
@@ -835,22 +839,49 @@
     ]);
   }
 
-  /* G1/D29: Spitzengruppe der Rangliste nach der Ratgeber-Regel (angezeigte Noten, weniger als 3 Punkte hinter dem Besten).
+  /* D32: angezeigte Spanne einer Note (gerundete Enden wie in notenSkala), sonst null */
+  function spanneAngezeigt(e) {
+    if (!e.spanne || e.note === null) return null;
+    const n = prozent(e.note);
+    return [Math.round(Math.max(0, n - e.spanne)), Math.round(Math.min(100, n + e.spanne))];
+  }
+
+  /* D29/D32: Spitzengruppe aus angezeigten Zahlen. mit = [{ e, w, sp }] (w gerundet, sp = [unten, oben] oder null).
+     D29: weniger als 3 Punkte hinter dem Besten. D32 (nur Note): zur Gruppe gehört auch, wessen angezeigte Spanne
+     die eines Besten erreicht (Enden berühren sich = Überlappung); ohne Spannen bleibt nur die 3-Punkte-Regel.
+     wegenSpanne: Gruppe mit mehreren Modellen, bei der Spannen im Spiel sind → Grund „Spannen überlappen“. */
+  function spitzengruppe(mit) {
+    const best = Math.max(...mit.map(x => x.w));
+    const unten = x => x.sp ? x.sp[0] : x.w, oben = x => x.sp ? x.sp[1] : x.w;
+    const spitzeUnten = Math.min(...mit.filter(x => x.w === best).map(unten));
+    const gruppe = mit.filter(x => best - x.w < 3 || oben(x) >= spitzeUnten);
+    // Grund „Spannen überlappen“ nur, wenn er stimmt (D32-01): mindestens ein weiteres Gruppenmitglied erreicht mit seiner Spanne
+    // (oder seinem Punkt in der Spanne eines Besten) die Spitze; die übrigen können über die 3-Punkte-Regel dazugehören.
+    const spitzeMitSpanne = mit.some(x => x.w === best && x.sp);
+    const ersterBester = gruppe.find(x => x.w === best);
+    const ueber = x => x !== ersterBester && (x.sp || spitzeMitSpanne) && oben(x) >= spitzeUnten;
+    const wegenSpanne = gruppe.some(ueber);
+    // D32-R2-01: gemischt = einige nur über die 3-Punkte-Regel (Ranglistenzeile nennt dann beide Gründe)
+    const gemischt = wegenSpanne && gruppe.some(x => x !== ersterBester && !ueber(x));
+    return { best, gruppe, wegenSpanne, gemischt };
+  }
+
+  /* G1/D29/D32: Spitzengruppe der Rangliste wie die Note-Zeile im Vergleich (angezeigte Noten und Spannen).
      Allein vorn → „Vorn: X mit n Punkten vor Y.“; sonst die ganze Gruppe („Gleichauf vorn:“, wenn ein Modell zurückliegt),
-     ab vier Modellen die drei ersten Namen und „n weitere“. Rangnummern bleiben (P1-01). */
+     ab vier Modellen die drei ersten Namen und „n weitere“; Grund: Spannen überlappen bzw. weniger als 3 Punkte. Rangnummern bleiben (P1-01). */
   function vornZeile(bewertet) {
     if (bewertet.length < 2) return null;
-    const l = bewertet.slice().sort((a, b) => Math.round(b.note) - Math.round(a.note));
-    const best = Math.round(l[0].note);
-    const gruppe = l.filter(e => best - Math.round(e.note) < 3);
-    const n = e => e.modell.hersteller + " " + modellName(e.modell);
+    const mit = bewertet.map(e => ({ e, w: Math.round(e.note), sp: spanneAngezeigt(e) })).sort((a, b) => b.w - a.w);
+    const { best, gruppe, wegenSpanne, gemischt } = spitzengruppe(mit);
+    const n = x => x.e.modell.hersteller + " " + modellName(x.e.modell);
     if (gruppe.length === 1) {
-      return h("p", { class: "rang-vorn" }, ["Vorn: " + n(l[0]) + " mit " + (best - Math.round(l[1].note)) + " Punkten vor " + n(l[1]) + "."]);
+      return h("p", { class: "rang-vorn" }, ["Vorn: " + n(mit[0]) + " mit " + (best - mit[1].w) + " Punkten vor " + n(mit[1]) + "."]);
     }
     const namen = gruppe.length > 3 ? gruppe.slice(0, 3).map(n).concat([(gruppe.length - 3) + " weitere"]) : gruppe.map(n);
     const liste = namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
-    return h("p", { class: "rang-vorn gleichauf" }, [(gruppe.length < l.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste
-      + " liegen weniger als 3 Punkte auseinander."]);
+    return h("p", { class: "rang-vorn gleichauf" }, [(gruppe.length < mit.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste
+      + (gemischt ? ". Ihre Spannen überlappen oder sie liegen weniger als 3 Punkte auseinander."
+        : wegenSpanne ? ". Ihre Spannen überlappen, der Abstand ist also nicht sicher." : " liegen weniger als 3 Punkte auseinander.")]);
   }
 
   /* P1-04: Grund der Gruppe „Noch nicht bewertbar“ nur nennen, wenn er für die Modelle zutrifft */
@@ -881,6 +912,7 @@
     const teile = [
       h("div", { class: "rang-kopf" }, [h("h2", { id: "rang-titel" }, ["Alle passenden Modelle"]), sortierung]),
       vornZeile(bewertet),
+      vergleichVoll() ? h("p", { class: "hilfe rang-voll" }, ["Vergleich voll – erst eins entfernen"]) : null,
       bewertet.length ? achse("rang-achse") : null,
       bewertet.length ? h("ol", { class: "rang" }, bewertet.map((e, i) => rangZeile(e, nummern[i], r, felder))) : null,
     ];
@@ -906,20 +938,21 @@
      Spitzengruppe = Modelle mit Wert, weniger als 3 Punkte hinter dem Besten.
      Allein vorn → „Vorn: X +n“ (n = Abstand zum Zweiten, also ab 3); alle gewählten Modelle in der Gruppe → „gleichauf“;
      sonst die Gruppe mit Namen: „Gleichauf vorn: A und B“, wenn ein Modell mit Wert zurückliegt, sonst „Gleichauf: A und B“. */
-  function spitzenMarke(gewaehlt, wert) {
-    const mit = gewaehlt.map(e => ({ e, w: wert(e) })).filter(x => x.w !== null);
+  /* D32: spanne(e) liefert die angezeigte Spanne (nur Note-Zeile), sonst gilt nur die 3-Punkte-Regel; Vorsprung als „+n Punkte“. */
+  function spitzenMarke(gewaehlt, wert, spanne) {
+    const mit = gewaehlt.map(e => ({ e, w: wert(e), sp: spanne ? spanne(e) : null })).filter(x => x.w !== null);
     if (mit.length < 2) return { marke: null, vorneId: null };
-    const best = Math.max(...mit.map(x => x.w));
-    const gruppe = mit.filter(x => best - x.w < 3);
+    const { best, gruppe, wegenSpanne } = spitzengruppe(mit);
     if (gruppe.length === 1) {
       const zweit = Math.max(...mit.filter(x => x !== gruppe[0]).map(x => x.w));
-      return { marke: h("span", { class: "vgl-marke vorn" }, ["Vorn: " + modellName(gruppe[0].e.modell) + " +" + (best - zweit)]),
+      return { marke: h("span", { class: "vgl-marke vorn" }, ["Vorn: " + modellName(gruppe[0].e.modell) + " +" + (best - zweit) + " Punkte"]),
         vorneId: gruppe[0].e.modell.id };
     }
-    if (gruppe.length === gewaehlt.length) return { marke: h("span", { class: "vgl-marke" }, ["gleichauf"]), vorneId: null };
+    const grund = wegenSpanne ? " (Spannen überlappen)" : "";
+    if (gruppe.length === gewaehlt.length) return { marke: h("span", { class: "vgl-marke" }, ["gleichauf" + grund]), vorneId: null };
     const namen = gruppe.map(x => modellName(x.e.modell));
     const liste = namen.slice(0, -1).join(", ") + " und " + namen[namen.length - 1];
-    return { marke: h("span", { class: "vgl-marke" }, [(mit.length > gruppe.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste]), vorneId: null };
+    return { marke: h("span", { class: "vgl-marke" }, [(mit.length > gruppe.length ? "Gleichauf vorn: " : "Gleichauf: ") + liste + grund]), vorneId: null };
   }
 
   /* G1: Vergleich als Bahnen. Farbe je Platz in der Auswahl (farbe-1..3, nur Punkte und Spannen), Name immer als Text.
@@ -943,7 +976,7 @@
       h("p", { class: "vgl-preis", text: e.preis !== null ? eur(e.preis) : "Preis unbekannt" }),
     ])));
     // Gesamtnote je Modell als Punktbahn mit Spanne; Marke wie bei den Merkmalen (D29)
-    const notenSpitze = spitzenMarke(gewaehlt, e => e.note === null ? null : Math.round(e.note));
+    const notenSpitze = spitzenMarke(gewaehlt, e => e.note === null ? null : Math.round(e.note), spanneAngezeigt);
     const gesamt = h("div", { class: "vgl-block vgl-gesamt" }, [
       h("p", { class: "vgl-feld" }, [h("span", { class: "vgl-feld-name", text: "Note" }), notenSpitze.marke]),
       h("div", { class: "vgl-bahnen" }, gewaehlt.map(e => {
@@ -988,6 +1021,9 @@
     abschnitt.appendChild(h("p", { class: "hilfe" }, ["Punkt auf der Bahn: Teilpunkte von 0 bis 100 im Merkmal. Die Marke rechnet mit den angezeigten Zahlen. „Vorn“ steht bei mindestens 3 Punkten Vorsprung vor allen anderen Modellen mit Wert. "
       + "Liegen mehrere höchstens 2 Punkte hinter dem Besten, stehen sie gemeinsam vorn: „gleichauf“, wenn alle gewählten Modelle dazugehören, "
       + "„Gleichauf vorn“ mit Namen, wenn ein weiteres Modell zurückliegt, und „Gleichauf“ mit Namen, wenn den übrigen der Wert fehlt. "
+      + "Bei der Note zählen zusätzlich die Spannen (der helle Bereich um den Punkt): Reicht die Spanne (oder der Punkt) eines Modells bis an die Spanne (oder den Punkt) des Besten, "
+      + "steht es mit vorn, auch wenn es weiter zurückliegt, und die Marke trägt den Zusatz „Spannen überlappen“. Schon wenn sich die beiden Enden berühren, zählt das. "
+      + "„Vorn“ steht bei der Note also nur, wenn keine andere Spanne die des Besten erreicht. "
       + "Die Merkmale stehen in der Reihenfolge, wie stark sie für dich zählen."]));
     return abschnitt;
   }
