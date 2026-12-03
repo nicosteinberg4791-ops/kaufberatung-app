@@ -9,7 +9,12 @@
   },
   "kenwood-kcl95-424si-seite": {
    "url": "https://www.kenwoodworld.com/de-de/p/KCL95.424SI.html",
-   "titel": "Kenwood Produktseite Cooking Chef XL KCL95.424SI (Lieferumfang)",
+   "titel": "Kenwood Produktseite Cooking Chef XL KCL95.424SI (Lieferumfang mit Multi-Zerkleinerer)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kcl96-424bk-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-sally-s-edition-black-kcl96.424bk/KCL96.424BK.html",
+   "titel": "Kenwood Produktseite Cooking Chef KCL96.424BK (Lieferumfang mit Multi-Zerkleinerer)",
    "gelesen": "2026-12-03"
   },
   "kenwood-kcl95-anleitung": {
@@ -25,11 +30,6 @@
   "kenwood-kcl96-seite": {
    "url": "https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-kuchenmaschine-kcl96.004dg/KCL96.004DG.html",
    "titel": "Kenwood Produktseite Cooking Chef KCL96.004DG (Lieferumfang ohne Multi-Zerkleinerer, Funktionen)",
-   "gelesen": "2026-12-03"
-  },
-  "kenwood-multizerkleinerer": {
-   "url": "https://www.kenwoodworld.com/de-de/e/inspiration/5-attachments-to-use-with-your-kenwood-stand-mixer",
-   "titel": "Kenwood: Multi-Zerkleinerer mit Messerklinge und Scheiben zum Schneiden, Raspeln und Stifteln (im Lieferumfang von KCL96.424BK und KCL95.424SI laut Produktseiten)",
    "gelesen": "2026-12-03"
   },
   "lidl-skms1200-a1": {
@@ -114,7 +114,7 @@
       "schneidzubehoer": true
      },
      "belege": {
-      "schneidzubehoer": "kenwood-multizerkleinerer"
+      "schneidzubehoer": "kenwood-kcl96-424bk-seite"
      },
      "preis": {
       "eur": 1549,
@@ -161,7 +161,7 @@
       "schneidzubehoer": true
      },
      "belege": {
-      "schneidzubehoer": "kenwood-multizerkleinerer"
+      "schneidzubehoer": "kenwood-kcl95-424si-seite"
      },
      "preis": {
       "eur": 999,

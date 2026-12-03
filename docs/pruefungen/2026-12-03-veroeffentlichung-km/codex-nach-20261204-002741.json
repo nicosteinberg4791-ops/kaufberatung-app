@@ -1,0 +1,47 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Die Schneidzubehörwerte stimmen mit den Kenwood-Lieferlisten überein. Vor dem Push brauchen beide Paketvarianten einen modellgenauen Feldbeleg. Die Freigabeschranke akzeptiert Fassung 2 sowohl gegen 60f3ed5 als auch gegen die im lokalen gh-pages-Stand hinterlegte Herkunft 3d7083e. Die entfernte Laufzeitbedingung erzeugt im Preisworkflow keinen neuen Fehlerpfad. Die Ratgeberanzeige kann weiterhin das alte Enddatum zeigen.",
+  "befunde": [
+    {
+      "id": "KM-R2-01",
+      "schwere": "schwer",
+      "titel": "Die Feldbelege für die beiden Kenwood-Pakete verlinken nur den Zubehör-Ratgeber",
+      "datei": "daten/produkte/kuechenmaschine_kochen.json",
+      "zeile": 117,
+      "beleg": "Das Fertigkriterium lautet „jeder Wert in `daten/produkte/kuechenmaschine*.json` mit Beleg“. Die Feldbelege für `schneidzubehoer: true` in Zeile 117 und 164 zeigen auf `kenwood-multizerkleinerer`. Der verlinkte Ratgeber belegt die Schneidfunktion des Aufsatzes. Den Lieferumfang des jeweiligen Pakets belegen die separaten Produktseiten. [Kenwood-Zubehör-Ratgeber](https://www.kenwoodworld.com/de-de/e/inspiration/5-attachments-to-use-with-your-kenwood-stand-mixer) · [KCL96.424BK](https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-sally-s-edition-black-kcl96.424bk/KCL96.424BK.html) · [KCL95.424SI](https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-xl-kcl95.424si/KCL95.424SI.html?pid=0W20011476)",
+      "auswirkung": "Wer dem Feldbeleg im Finder folgt, kann für beide Varianten die für die Wertung entscheidende Aussage zum Lieferumfang nicht prüfen.",
+      "vorschlag": "Je Variante die Kenwood-Produktseite mit dem Abschnitt „Lieferumfang“ als Feldbeleg hinterlegen. Im Belegtitel den mitgelieferten Multi-Zerkleinerer nennen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "PW-R2-01",
+      "schwere": "mittel",
+      "titel": "Der Ratgeber zeigt bei fehlenden Live-Daten weiterhin den 01.12.2026",
+      "datei": "quelle/kaufberatung.html",
+      "zeile": 6171,
+      "beleg": "`zeichneStatus()` zeigt beim Laden, bei einem Zeitlimit und bei einem Lesefehler den fest eingebauten Satz mit `01.12.2026`. Zeile 6196 verwendet denselben Rückfallwert, wenn im Laufdatensatz `bis` fehlt. Der lokale Stand von `origin/gh-pages:preise.json` enthält noch `lauf.bis = 2026-12-01`. Die Veröffentlichung übernimmt die vorhandene Preisdatei.",
+      "auswirkung": "Bis zum ersten aktualisierten Laufdatensatz sowie bei späteren Ladeproblemen kann der Ratgeber den weiterlaufenden Preiswecker als abgelaufen erscheinen lassen.",
+      "vorschlag": "Die Anzeige einschließlich der Rückfalltexte im Quell-Artifact anpassen und über den vorgesehenen Import übernehmen. Den Zustand ohne aktuelle Laufdaten mitprüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "PW-R2-02",
+      "schwere": "mittel",
+      "titel": "Der Test für den unbefristeten Lauf scheitert ab dem 31.12.2027",
+      "datei": "tests/test_app.py",
+      "zeile": 1713,
+      "beleg": "`test_ohne_laufzeitgrenze` verlangt `ENDE > datetime.date.today()`. Mit `ENDE = \"2027-12-31\"` ist diese Prüfung bereits am 31.12.2027 falsch. Der Workflow selbst verwendet `ENDE` für keine Schrittbedingung.",
+      "auswirkung": "Ab diesem Tag kann der Test über den Commit-Hook auch fachlich unabhängige Änderungen blockieren.",
+      "vorschlag": "Den Workflow weiterhin auf Datumsabschaltungen prüfen. Für den Anzeigewert ein festes Testdatum verwenden oder dessen Format und Übergabe an den Laufdatensatz prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "KM-01 – Der frühere Wertfehler ist behoben. Beide 424-Pakete erhalten die Punkte, beide Basisvarianten bleiben entsprechend ihren Lieferlisten bei `false`. Die neu hinterlegten Feldbelege sind Gegenstand von KM-R2-01.",
+    "KM-02 – Der Prospero+ erhält für den separat montierbaren, batteriebetriebenen EasyWeigh-Aufsatz keine Punkte als eingebaute Waage. [Kenwood-Zubehörseite](https://www.kenwoodworld.com/de-de/p/prospero-zubehorteile-prospero-easyweigh-waage-kap00.000gy/KAP00.000GY.html?pid=AW20010053)",
+    "KM-03 – Die Einordnung als Fehlalarm ist tragfähig. Die ursprüngliche Kopie erlaubt die Maschinenreinigung. Die neuere Kenwood-Anleitung für TYPE KVL40 nennt auf der angegebenen Seite Handwäsche für Rührelemente und Spritzschutz. Das Support Center des KVL4110S verlinkt auf die im Datensatz genannte Asset-ID. [Kenwood-Modellhilfe](https://www.kenwoodworld.com/de-de/s/KVL4110S) · [Kopie der Kenwood-Anleitung, S. 53](https://asset.conrad.com/media10/add/160267/c1/-/gl/003452079ML00/upute-za-rad-i-sigurnost-3452079-kenwood-kvl4100s-kuhinjski-aparat-1200-w-srebrna.pdf#page=54)",
+    "KM-04 – KCL95 und KCL96 verweisen auf konkrete Herstellerhandbücher. Die Drei-Liter-Grenze ist in den Modellanleitungen nachvollziehbar. [KCL95-Modellhilfe](https://www.kenwoodworld.com/de-de/s/KCL95.424SI) · [KCL96-Herstellerhandbuch](https://dls.delonghigroup.com/files/docs/5/5720071782%20Iss%202%20KCL96%20Multilingual%201%20-%20FOR%20WEBSITE%20ONLY%20NOT%20FOR%20PRINTING.pdf#page=113)",
+    "KM-05 – Die Abo-Frage startet mit „egal“ und Grundgewicht. Die eigenständige Antwort `ja` erscheint unter „Deine Angaben“. Alle zwölf `egal`-Beschriftungen sind neutral."
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit 2e2b308fb3b5cacbdddbf550d024a0f86b68b3e3. Beide Referenzprüfungen ergaben 0 Fehler und 83 Warnungen. Die drei Fragenschema-Tests sowie fünf gezielte Fassungs- und Workflow-Tests liefen erfolgreich. Die Bauroutine erzeugte mit abgefangenen Dateiausgaben im Speicher 16 Kategorien. Der vollständige Testlauf und der reguläre Dateibau erfordern Schreibzugriff. GitHub-Lauf und Secret-Konfiguration wurden nicht live geprüft. Im geprüften Diff fanden sich keine persönlichen Daten, lokalen Pfade oder Konto-URLs. Die Hersteller-Asset-Downloads waren im Webwerkzeug nicht abrufbar. Handbuchinhalte wurden über zugängliche Herstellerfassungen und Kopien abgeglichen. Die Lieferumfangs- und Waagenklasse wurde über die vorhandenen Varianten und gezielte Herstellerabgleiche geprüft. Für KM-03 war keine eigene Fehlerklasse angegeben. Finder-Look F04–F06 und Finder-Bewegung D38 lagen außerhalb der Nachprüfung."
+}
