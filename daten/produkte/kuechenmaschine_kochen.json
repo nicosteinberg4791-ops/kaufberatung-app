@@ -1,0 +1,368 @@
+{
+ "kategorie": "kuechenmaschine_kochen",
+ "stand": "2026-12-03",
+ "quellen": {
+  "kenwood-kcl95-004si-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/cooking-chef-xl-kcl95-004si/p/KCL95.004SI",
+   "titel": "Kenwood Produktseite Cooking Chef XL KCL95.004SI (Technische Spezifikationen)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kcl95-424si-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/p/KCL95.424SI.html",
+   "titel": "Kenwood Produktseite Cooking Chef XL KCL95.424SI (Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kcl95-anleitung": {
+   "url": "https://www.kenwoodworld.com/de-de/manuals/cooking-chef-xl-kcl95-424si/p/KCL95.424SI",
+   "titel": "Kenwood Bedienungsanleitung Cooking Chef XL KCL95 (PDF ueber Handbuchseite)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kcl96-424bk-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-sally-s-edition-black-kcl96.424bk/KCL96.424BK.html",
+   "titel": "Kenwood Produktseite Cooking Chef KCL96.424BK",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kcl96-anleitung": {
+   "url": "https://www.kenwoodworld.com/de-de/manuals",
+   "titel": "Kenwood Bedienungsanleitung Cooking Chef KCL96 (PDF ueber Handbuchseite)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kcl96-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-kuchenmaschine-kcl96.004dg/KCL96.004DG.html",
+   "titel": "Kenwood Produktseite Cooking Chef KCL96.004DG (Lieferumfang, Funktionen)",
+   "gelesen": "2026-12-03"
+  },
+  "lidl-skms1200-a1": {
+   "url": "https://www.lidl.de/p/silvercrest-monsieur-cuisine-smart-skms-1200-a1-weiss/p100355686",
+   "titel": "Lidl Produktseite Monsieur Cuisine smart SKMS 1200 A1",
+   "gelesen": "2026-12-03"
+  },
+  "lidl-skms1200-a1-anleitung": {
+   "url": "https://manuals.sit-connect.com/public/articlemanual/96160913-31a3-4dd2-be22-0b1200cbc16e.pdf",
+   "titel": "SilverCrest Bedienungsanleitung Monsieur Cuisine smart SKMS 1200 A1",
+   "gelesen": "2026-12-03"
+  },
+  "lidl-smcc1100-a1": {
+   "url": "https://www.lidl.de/p/silvercrest-monsieur-cuisine-compact-smcc-1100-a1-schwarz/p100397213",
+   "titel": "Lidl Produktseite Monsieur Cuisine compact SMCC 1100 A1",
+   "gelesen": "2026-12-03"
+  },
+  "lidl-smcc1100-a1-anleitung": {
+   "url": "https://manuals.sit-connect.com/public/articlemanual/109ed3d5-ef42-43a1-bdb5-5e99014557e2.pdf",
+   "titel": "SilverCrest Bedienungsanleitung Monsieur Cuisine compact SMCC 1100 A1",
+   "gelesen": "2026-12-03"
+  },
+  "vorwerk-tm7-anleitung": {
+   "url": "https://vorwerk.com/de/de/c/dam-home/downloads/user-manuals/thermomix/gebrauchsanleitung_thermomix-tm7_vorwerk-de.pdf",
+   "titel": "Vorwerk Gebrauchsanleitung Thermomix TM7 (03/2025)",
+   "gelesen": "2026-12-03"
+  },
+  "vorwerk-tm7-faq": {
+   "url": "https://www.vorwerk.com/de/de/c/home/service/thermomix/haeufige-fragen/faq-tm7",
+   "titel": "Vorwerk FAQ Thermomix TM7",
+   "gelesen": "2026-12-03"
+  },
+  "vorwerk-tm7-shop": {
+   "url": "https://www.vorwerk.com/de/de/s/shop/thermomix-tm7",
+   "titel": "Vorwerk Shop Thermomix TM7",
+   "gelesen": "2026-12-03"
+  }
+ },
+ "modelle": [
+  {
+   "id": "kenwood-kcl96",
+   "hersteller": "Kenwood",
+   "name": "Cooking Chef KCL96",
+   "werte": {
+    "temp_max_c": 200,
+    "fuellmenge_l": 3,
+    "dampfgaren": true,
+    "schneidzubehoer": false,
+    "display_zoll": 5,
+    "waage": true
+   },
+   "belege": {
+    "temp_max_c": "kenwood-kcl96-seite",
+    "fuellmenge_l": "kenwood-kcl96-anleitung",
+    "dampfgaren": "kenwood-kcl96-seite",
+    "schneidzubehoer": "kenwood-kcl96-seite",
+    "display_zoll": "kenwood-kcl96-seite",
+    "waage": "kenwood-kcl96-seite"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kenwood-kcl96-004dg",
+     "name": "Anthrazit",
+     "mpn": "KCL96.004DG",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 1499,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-kuchenmaschine-kcl96.004dg/KCL96.004DG.html",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kcl96-424bk",
+     "name": "Sallys Edition Schwarz mit Glasmixer und Multi-Zerkleinerer",
+     "mpn": "KCL96.424BK",
+     "ean": [],
+     "werte": {
+      "schneidzubehoer": false
+     },
+     "belege": {
+      "schneidzubehoer": "kenwood-kcl96-424bk-seite"
+     },
+     "preis": {
+      "eur": 1549,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-sally-s-edition-black-kcl96.424bk/KCL96.424BK.html",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kenwood-kcl95",
+   "hersteller": "Kenwood",
+   "name": "Cooking Chef XL KCL95",
+   "werte": {
+    "temp_max_c": 180,
+    "fuellmenge_l": 3,
+    "dampfgaren": true,
+    "schneidzubehoer": false,
+    "display_zoll": 4.3,
+    "waage": true
+   },
+   "belege": {
+    "temp_max_c": "kenwood-kcl95-424si-seite",
+    "fuellmenge_l": "kenwood-kcl95-anleitung",
+    "dampfgaren": "kenwood-kcl95-424si-seite",
+    "schneidzubehoer": "kenwood-kcl95-424si-seite",
+    "display_zoll": "kenwood-kcl95-424si-seite",
+    "waage": "kenwood-kcl95-424si-seite"
+   },
+   "tests": [
+    {
+     "url": "https://www.netzwelt.de/kenwood-cooking-chef-xl-kcl95/testbericht.html",
+     "titel": "Kenwood Cooking Chef XL KCL95 im Test (netzwelt)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "kenwood-kcl95-424si",
+     "name": "Silber mit Glasmixer und Multi-Zerkleinerer",
+     "mpn": "KCL95.424SI",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 999,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/p/KCL95.424SI.html",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kcl95-004si",
+     "name": "Silber",
+     "mpn": "KCL95.004SI",
+     "ean": [
+      "5011423206080"
+     ],
+     "werte": {
+      "leistung_w": 1500
+     },
+     "belege": {
+      "leistung_w": "kenwood-kcl95-004si-seite"
+     },
+     "preis": {
+      "eur": 949.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/cooking-chef-xl-kcl95-004si/p/KCL95.004SI",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "silvercrest-monsieur-cuisine-compact-smcc-1100",
+   "hersteller": "SilverCrest",
+   "name": "Monsieur Cuisine compact SMCC 1100",
+   "werte": {
+    "temp_max_c": 130,
+    "fuellmenge_l": 1.5,
+    "rezepte": "alle_kostenlos",
+    "dampfgaren": false,
+    "schneidzubehoer": false,
+    "spuelmaschinenfest": "spuel_alles",
+    "waage": true,
+    "leistung_w": 1100
+   },
+   "belege": {
+    "temp_max_c": "lidl-smcc1100-a1-anleitung",
+    "fuellmenge_l": "lidl-smcc1100-a1-anleitung",
+    "rezepte": "lidl-smcc1100-a1",
+    "dampfgaren": "lidl-smcc1100-a1-anleitung",
+    "schneidzubehoer": "lidl-smcc1100-a1-anleitung",
+    "spuelmaschinenfest": "lidl-smcc1100-a1-anleitung",
+    "waage": "lidl-smcc1100-a1",
+    "leistung_w": "lidl-smcc1100-a1-anleitung"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "silvercrest-smcc-1100-a1",
+     "name": "SMCC 1100 A1 schwarz",
+     "mpn": "SMCC 1100 A1",
+     "ean": [
+      "4052916504635"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 249.0,
+      "haendler": "Lidl",
+      "url": "https://www.lidl.de/p/silvercrest-monsieur-cuisine-compact-smcc-1100-a1-schwarz/p100397213",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "silvercrest-monsieur-cuisine-smart-skms-1200",
+   "hersteller": "SilverCrest",
+   "name": "Monsieur Cuisine smart SKMS 1200",
+   "werte": {
+    "temp_max_c": 130,
+    "fuellmenge_l": 3,
+    "rezepte": "alle_kostenlos",
+    "dampfgaren": true,
+    "schneidzubehoer": false,
+    "spuelmaschinenfest": "spuel_alles",
+    "display_zoll": 8,
+    "waage": true,
+    "leistung_w": 1200
+   },
+   "belege": {
+    "temp_max_c": "lidl-skms1200-a1-anleitung",
+    "fuellmenge_l": "lidl-skms1200-a1-anleitung",
+    "rezepte": "lidl-skms1200-a1",
+    "dampfgaren": "lidl-skms1200-a1-anleitung",
+    "schneidzubehoer": "lidl-skms1200-a1-anleitung",
+    "spuelmaschinenfest": "lidl-skms1200-a1-anleitung",
+    "display_zoll": "lidl-skms1200-a1",
+    "waage": "lidl-skms1200-a1",
+    "leistung_w": "lidl-skms1200-a1-anleitung"
+   },
+   "tests": [
+    {
+     "url": "https://www.netzwelt.de/kuechenmaschine/monsieur-cuisine-smart-testbericht.html",
+     "titel": "Monsieur Cuisine Smart Test (netzwelt)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "silvercrest-skms-1200-a1",
+     "name": "SKMS 1200 A1 weiß",
+     "mpn": "SKMS 1200 A1",
+     "ean": [
+      "4055332084675"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 499.0,
+      "haendler": "Lidl",
+      "url": "https://www.lidl.de/p/silvercrest-monsieur-cuisine-smart-skms-1200-a1-weiss/p100355686",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "silvercrest-skms-1200-c1-anthrazit",
+     "name": "SKMS 1200 C1 anthrazit",
+     "mpn": "SKMS 1200 C1",
+     "ean": [
+      "4054599295404"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 499.0,
+      "haendler": "Lidl",
+      "url": "https://www.lidl.de/p/silvercrest-monsieur-cuisine-smart-skms-1200-c1-anthrazit/p100401349",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "silvercrest-skms-1200-c1-schwarz",
+     "name": "SKMS 1200 C1 schwarz",
+     "mpn": "SKMS 1200 C1",
+     "ean": [
+      "4054599295466"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 499.0,
+      "haendler": "Lidl",
+      "url": "https://www.lidl.de/p/silvercrest-monsieur-cuisine-smart-skms-1200-c1-schwarz/p100405422",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "vorwerk-thermomix-tm7",
+   "hersteller": "Vorwerk",
+   "name": "Thermomix TM7",
+   "werte": {
+    "temp_max_c": 160,
+    "fuellmenge_l": 2.2,
+    "rezepte": "grundbestand_abo",
+    "dampfgaren": true,
+    "schneidzubehoer": false,
+    "spuelmaschinenfest": "spuel_alles",
+    "display_zoll": 10,
+    "waage": true,
+    "leistung_w": 2000
+   },
+   "belege": {
+    "temp_max_c": "vorwerk-tm7-faq",
+    "fuellmenge_l": "vorwerk-tm7-anleitung",
+    "rezepte": "vorwerk-tm7-faq",
+    "dampfgaren": "vorwerk-tm7-shop",
+    "schneidzubehoer": "vorwerk-tm7-shop",
+    "spuelmaschinenfest": "vorwerk-tm7-faq",
+    "display_zoll": "vorwerk-tm7-shop",
+    "waage": "vorwerk-tm7-shop",
+    "leistung_w": "vorwerk-tm7-anleitung"
+   },
+   "tests": [
+    {
+     "url": "https://www.netzwelt.de/kuechenmaschine/thermomix-tm7-testbericht.html",
+     "titel": "Thermomix TM7 im Test (netzwelt)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "vorwerk-thermomix-tm7-standard",
+     "name": "Thermomix TM7",
+     "mpn": "TM7",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 1549.0,
+      "haendler": "Vorwerk",
+      "url": "https://www.vorwerk.com/de/de/s/shop/thermomix-tm7",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -6,6 +6,20 @@ Stand: 01.12.2026 · Branch `main` = origin/main 3d7083e (+ dieser STATUS-Commit
 
 Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Doku, Bau f365d26, Korrekturen r1/r2 (vor Push) · **Live:** gh-pages App 5744e775c1db aus 082c6a9 · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft (Codex high Veröffentlichung bestanden mit Hinweisen, behoben), vom Besitzer freigegeben.
 
+## In Arbeit (03.12.2026, Küchenmaschinen ins Schema, committet, Codex offen)
+
+- **Freigabe Besitzer (03.12.):** zwei Kategorien und Herstellershops Vorwerk, Lidl (SilverCrest), Kenwood, KitchenAid, Ankarsrum → D33 in [docs/entscheidungen.md](docs/entscheidungen.md).
+- **Gebaut:** Kategorien `kuechenmaschine`/`kuechenmaschine_kochen` in `daten/schema/kategorien.json` (Doku [docs/punkteschema.md](docs/punkteschema.md) §5.14); `HERSTELLERSHOPS` erweitert (Test `test_kuechenmaschinen_shops_d33`); Saturn-Kategorieseiten in `werkzeuge/entdeckung.py`; Finder-Gruppe „Küche“ mit zwei Symbolen und Stufennamen in `app/finder/finder.js` (nur diese drei Stellen, Datei teilt sich mit der Sitzung „Finder Stufe 2 Bewegung“); Regressionstests P2a-2 vergleichen neue Kategorien nicht gegen alte Stände (`NEU_NACH_FASSUNG1` in `tests/test_bewertung.mjs`, `NEU_D33` in `tests/test_datenbank.py`).
+- **Daten (03.12., gefüllt):** `kuechenmaschine.json` 25 Modelle (Bosch 10, KitchenAid 7, Kenwood 5, Ankarsrum 1, Smeg 2 ohne zulässigen Preis), 19 mit Note; `kuechenmaschine_kochen.json` 5 Modelle (Thermomix TM7, Monsieur Cuisine smart/compact, Kenwood Cooking Chef XL KCL95 und KCL96), alle mit Note und Preis. Zusammen 24 Modelle mit Note. Ohne Note (Abdeckung < 70 %): Ankarsrum, Bosch MUM9BX5S61, KitchenAid 5KSM55SXX/5KSM70JPX, Smeg SMF02/SMF03. Unsicherheiten je Modell in den Gruppen-Notizen (außerhalb des Repos); bewusst offen: KitchenAid-Schüssel 4,7 l (Seite nennt auch 4,8 l), Kenwood KVL4110S Leistung weggelassen (Seite 1000/1200 W), Monsieur Cuisine compact 1100 W aus der Anleitung (Lidl-Seite „500 Watt“ = Mixen).
+- **Selbst geprüft (03.12.):** `datenbank.py pruefen` 16 Dateien · 369 Modelle · Fehler 0; `tests/test_app.py` auf 16 Kategorien; Bau App 8f6ecaae739e; `alle-tests.ps1` Fehler 0 (Warnung: Parallelsitzungen änderten Dateien während des Laufs). Nach der Belegkorrektur F1 neu gebaut (App ba397505eb81), `pruefen` Fehler 0; der `alle-tests.ps1`-Lauf danach (ca. 11 min) endete mit 1 Python-Fehlschlag (339 Tests) und der Warnung „Stand während des Laufs verändert“ (Parallelsitzungen); alle sechs `test_*.py` danach einzeln grün (349 Tests, 0 Fehler), Fehlschlag nicht reproduziert, Testname nicht erfasst → vor dem Commit `alle-tests.ps1` ohne parallele Änderungen wiederholen. Stichproben gegen Herstellerseiten: Kenwood KVC85/KVL4110S, Thermomix TM7 (Shop, FAQ), Monsieur Cuisine smart/compact, KitchenAid 5KSM175PS, Bosch MUMS6EW13D: Preise und Werte stimmen. Browser 375 px: Startseite „Küche“ mit beiden Kacheln, beide Kategorien Budget → Fragen (3 bzw. 4) → Ergebnis mit Note, Stufennamen sichtbar, Seitenbreite 375, Konsole ohne Fehler. Unabhängig: noch nicht (Codex wartet auf Einfrieren, s. Nächster Schritt).
+- **Nachprüfung (03.12., Folgesitzung):** Bau App 6ff94c3cba89 (Exit 0); `alle-tests.ps1` wiederholt: Fehler 0 · Warnungen 0 (kein Hinweis auf parallele Änderungen); `pruefen` 16 Dateien · 369 Modelle · Fehler 0. Stichprobe neu gegen Herstellerseiten: TM7 1.549 €, 2,2 l, 10 Zoll, kein Reib-/Schneidzubehör; Monsieur Cuisine smart 499 €, 130 °C, 3 l, 8 Zoll, Waage; Kenwood kMix KMX750AWH 259,99 €, 5 l, 1000 W, 1,35/0,68/2,72 kg: stimmen. Cooking Chef `schneidzubehoer` false bleibt: Kenwood-Seite nennt nur „Multi-Zerkleinerer“ (Zubehör 61004) ohne Reib-/Schneidscheiben, gleiche Auslegung wie TM7/Monsieur Cuisine (Messer zum Zerkleinern zählt nicht). Browser 375 px (App 6ff94c3cba89): „Küche“ mit beiden Kacheln, Fragen 3 bzw. 4, Stufenname „Schüssel und alle Werkzeuge“ statt Kennung, Rangliste mit Note, Seitenbreite 375, Konsole ohne Fehler.
+
+## Erledigt (02.12.2026, Recherche Küchenmaschinen)
+
+- **Auftrag Besitzer (02.12.):** Küchenmaschinen aufnehmen; erst ausführliche Recherche (Kriterien, Kategorien, ≥ 20–30 Geräte mit Preis, Tests, interaktive Entscheidungshilfen).
+- **Ergebnis:** [Bericht](docs/recherche-kuechenmaschinen/reports/Küchenmaschinen%20Kaufberatung%202026.md), Notizen `docs/recherche-kuechenmaschinen/research_notes/` (8 Dateien, 2 Runden). Vorschlag: zwei Kategorien (Kneten/Rühren · mit Kochfunktion), Feldsätze je 100, sechs Fragen, sieben Module. 38 Modelle gefunden, aber ohne neue Shop-Freigaben nur 5 Bosch-Modelle mit zulässigem Preis; Kochkategorie hat heute keinen zulässigen Preis (Vertrieb nur vorwerk.com, lidl.de, kenwoodworld.com).
+- **Prüfstufe:** selbst geprüft nur stichprobenartig (Gliederung, Gewichtssummen 100/100, keine persönlichen Daten); Inhalte von Subagenten (Sonnet medium), unabhängig nein, Besitzer nein.
+
 ## Erledigt (03.12.2026, Finder-Look wie der Ratgeber, nicht gepusht)
 
 - **Auftrag Besitzer:** Startseite im Ratgeber-Look (Glas, Lila/Türkis), dann alle Finder-Fenster im Glas-Style. Danach Stufe 2 Bewegung (Pauli-Muster); Antigravity-Feinschliff startet der Besitzer selbst.
@@ -38,8 +52,13 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 - P2a-2: einmaliger, nicht reproduzierter Fehlschlag `test_datei_an_kandidat_gebunden` im Mutantenlauf ([bewertung-r3.md](docs/pruefungen/2026-11-26-p2a2-bau/bewertung-r3.md)).
 - O13, O10, O5, O6, O7: Wortlaut im Verlauf; O12 entschieden (D28), Rechtsfrage Heimrechner offen.
 - Nicht auf echtem Android-Handy geprüft: Icons, Push-Zustellung, Besitzer-Merker.
+- **KM1/KM2:** entschieden (D33).
+- **KM3 Annahmen ohne Beleg** im Fragenvorschlag (Hefeteig ≥ 1,6 kg für „große Mengen“, 50 cm Oberschrank-Abstand, 2,2 l ab 4 Personen, Flexi-Rührer 5 Punkte) → Besitzer.
+- **KM4 Einzelfälle (Besitzer):** Ankarsrum-Garantie (7 Jahre laut Garantiebestimmungen, laut Produktseite „Motor“ – zählt sie?), Shop leitet auf `www2.ankarsrum.com` um (Domain ergänzen?), Bosch MUMS6EW13D 349 € ist Aktionspreis „solange Vorrat“.
 
 ## Nächster Schritt
+
+**Küchenmaschinen Codex:** Besitzer hat den Commit freigegeben (03.12.2026); nur Küchenmaschinen-Teile committet (finder.js nur Gruppe „Küche“, Symbole, Stufennamen; datenbank.py nur HERSTELLERSHOPS; D34- und Bewegungs-Teile bleiben unkommittet). Danach Codex medium mit [Auftrag](docs/pruefungen/2026-12-03-kuechenmaschinen/auftrag.md), Basis 6fd7260 (Finder-Look-Paketcommit). Fertig: Codex ohne Blocker, Urteil bewertet, nicht gepusht.
 
 **Finder-Look abschließen:** Paket geprüft (Codex r1–r4, F08 durch Zusammenfassen behoben); Push nur auf Auftrag des Besitzers. Nächste Stufe: Bewegung (Pauli-Muster) mit F04/F05/F06 aus bewertung-r2/r3. Parallel offen: Freigabe Hilfetext D32, danach P0 und P2b (D30).
 

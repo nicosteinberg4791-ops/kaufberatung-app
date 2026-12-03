@@ -1,0 +1,1859 @@
+{
+ "kategorie": "kuechenmaschine",
+ "stand": "2026-12-03",
+ "quellen": {
+  "ankarsrum-anleitung": {
+   "url": "https://www.ankarsrum.com/wp-content/uploads/2024/06/n30-manual-akm6230-global-2023-web.pdf",
+   "titel": "Ankarsrum Benutzerhandbuch Assistent Original AKM6230 (N30)",
+   "gelesen": "2026-12-03"
+  },
+  "ankarsrum-garantie": {
+   "url": "https://www2.ankarsrum.com/de/garantiebestimmungen/",
+   "titel": "Ankarsrum Garantiebestimmungen Assistent Original 6230",
+   "gelesen": "2026-12-03"
+  },
+  "ankarsrum-original-shop": {
+   "url": "https://www2.ankarsrum.com/de/product/assistent-original-black-b/",
+   "titel": "Ankarsrum Shop Assistent Original (Black)",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mum58w20-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUM58W20.pdf",
+   "titel": "Bosch Datenblatt MUM58W20",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mum58w20-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mum-5-kuechenmaschinen/MUM58W20",
+   "titel": "Bosch Produktseite MUM58W20",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mum5x720-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUM5X720.pdf",
+   "titel": "Bosch Datenblatt MUM5X720",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mum5x720-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mum-5-kuechenmaschinen/MUM5X720",
+   "titel": "Bosch Produktseite MUM5X720",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mum9bx5s61-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUM9BX5S61.pdf",
+   "titel": "Bosch Datenblatt MUM9BX5S61",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mum9bx5s61-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie8/MUM9BX5S61",
+   "titel": "Bosch Produktseite MUM9BX5S61",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2aw00-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS2AW00.pdf",
+   "titel": "Bosch Datenblatt MUMS2AW00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2aw00-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2AW00",
+   "titel": "Bosch Produktseite MUMS2AW00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2eb01-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS2EB01.pdf",
+   "titel": "Bosch Datenblatt MUMS2EB01",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2eb01-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2EB01",
+   "titel": "Bosch Produktseite MUMS2EB01",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2ew00-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS2EW00.pdf",
+   "titel": "Bosch Datenblatt MUMS2EW00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2ew00-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2EW00",
+   "titel": "Bosch Produktseite MUMS2EW00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2vm00-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS2VM00.pdf",
+   "titel": "Bosch Datenblatt MUMS2VM00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums2vm00-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2VM00",
+   "titel": "Bosch Produktseite MUMS2VM00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums6ew13d-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS6EW13D.pdf",
+   "titel": "Bosch Datenblatt MUMS6EW13D",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums6ew13d-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie6/MUMS6EW13D",
+   "titel": "Bosch Produktseite MUMS6EW13D",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums6zs13d-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS6ZS13D.pdf",
+   "titel": "Bosch Datenblatt MUMS6ZS13D",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums6zs13d-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie6/MUMS6ZS13D",
+   "titel": "Bosch Produktseite MUMS6ZS13D",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums8zs00-datenblatt": {
+   "url": "https://media3.bosch-home.com/Documents/specsheet/de-DE/MUMS8ZS00.pdf",
+   "titel": "Bosch Datenblatt MUMS8ZS00",
+   "gelesen": "2026-12-03"
+  },
+  "bosch-mums8zs00-produktseite": {
+   "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie8/MUMS8ZS00",
+   "titel": "Bosch Produktseite MUMS8ZS00",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-khc29a-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/prosperoplus-silber-khc29a-x0si/p/KHC29A.X0SI",
+   "titel": "Kenwood Produktseite Prospero+ KHC29A.X0SI (Technische Spezifikationen, Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kmx750-awh-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/kmix-weiss-kmx750wh/p/KMX750AWH",
+   "titel": "Kenwood Produktseite kMix Weiss KMX750AWH (Technische Spezifikationen, Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kvc85-004si-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-silber-kvc85-004si/p/KVC85.004SI",
+   "titel": "Kenwood Produktseite Titanium Chef Baker KVC85.004SI (Technische Spezifikationen, Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kvc85-124si-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-silber-kvc85-124si/p/KVC85.124SI",
+   "titel": "Kenwood Produktseite Silber mit Glasmixer (KVC85.124SI)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kvl4110s-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/chef-xl-kvl4110s/p/KVL4110S",
+   "titel": "Kenwood Produktseite Chef XL KVL4110S (Technische Spezifikationen, Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kvl85-004si-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-xl-silber-kvl85-004si/p/KVL85.004SI",
+   "titel": "Kenwood Produktseite Titanium Chef Baker XL KVL85.004SI (Technische Spezifikationen, Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kvl85-124si-seite": {
+   "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-xl-silber-kvl85-124si/p/KVL85.124SI",
+   "titel": "Kenwood Produktseite Silber mit Glasmixer (KVL85.124SI)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5k45ss": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859711577270/kuechenmaschine-mit-kippbarem-motorkopf-43-l-classic-5k45ss-matt-schwarz",
+   "titel": "KitchenAid Produktseite Küchenmaschine Classic 5K45SS (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm125": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859701301000/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-5ksm125-creme",
+   "titel": "KitchenAid Produktseite Küchenmaschine Artisan 5KSM125 (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm175ps": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859701501230/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-mit-zusaetzlichem-zubehoer-5ksm175-liebesapfelrot",
+   "titel": "KitchenAid Produktseite Küchenmaschine Artisan 5KSM175PS (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm55sxx": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711644960/kuechenmaschine-mit-schuesselheber-52-l-heavy-duty-5ksm55sxx-matt-schwarz",
+   "titel": "KitchenAid Produktseite Küchenmaschine Heavy Duty 5KSM55SXX (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm60spx": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689260/kuechenmaschine-mit-schuesselheber-56l-artisan-5ksm60spx-matt-schwarz",
+   "titel": "KitchenAid Produktseite Küchenmaschine Artisan 5KSM60SPX (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm70jpx": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689580/kuechenmaschine-mit-schuesselheber-66-l-heavy-duty-5ksm70jpx-empire-rot",
+   "titel": "KitchenAid Produktseite Küchenmaschine Heavy Duty 5KSM70JPX (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm70shx": {
+   "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689390/kuechenmaschine-mit-schuesselheber-66-l-artisan-5ksm70shx-medaillon-silber",
+   "titel": "KitchenAid Produktseite Küchenmaschine Artisan 5KSM70SHX (kitchenaid.de)",
+   "gelesen": "2026-12-03"
+  },
+  "kitchenaid-5ksm70shx-datenblatt": {
+   "url": "https://www.kochform.de/artikelbilder/dokumente/specsheet_5ksm70shx_de_4.pdf",
+   "titel": "KitchenAid Datenblatt 5KSM70SHX (Kopie bei kochform.de)",
+   "gelesen": "2026-12-03"
+  },
+  "smeg-smf02pkeu-datenblatt": {
+   "url": "https://www.zajadacz.de/documents/AZ_DB_SM_SMF02PKEU.pdf",
+   "titel": "Smeg Datenblatt SMF02PKEU (Kopie bei zajadacz.de)",
+   "gelesen": "2026-12-03"
+  },
+  "smeg-smf03bleu-datenblatt": {
+   "url": "https://cdn-media.playox.de/product-management/products/assets/n2000027036/datasheets/SMF03BLEU_de_DE.pdf",
+   "titel": "Smeg Datenblatt SMF03BLEU (Kopie bei playox.de)",
+   "gelesen": "2026-12-03"
+  }
+ },
+ "modelle": [
+  {
+   "id": "ankarsrum-assistent-original-akm6230",
+   "hersteller": "Ankarsrum",
+   "name": "Assistent Original AKM6230",
+   "werte": {
+    "schuessel_l": 7,
+    "garantie_jahre": 7,
+    "spuelmaschinenfest": "spuel_teilweise",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "leistung_w": 1500
+   },
+   "belege": {
+    "schuessel_l": "ankarsrum-anleitung",
+    "garantie_jahre": "ankarsrum-garantie",
+    "spuelmaschinenfest": "ankarsrum-anleitung",
+    "schnitzler": "ankarsrum-original-shop",
+    "mixer": "ankarsrum-original-shop",
+    "fleischwolf": "ankarsrum-original-shop",
+    "leistung_w": "ankarsrum-original-shop"
+   },
+   "tests": [
+    {
+     "url": "https://www.lecker.de/ankarsrum-im-test-die-kuechenmaschine-fuer-schwere-teige-131478.html",
+     "titel": "Ankarsrum im Test (LECKER)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "ankarsrum-akm6230-cloudy-pink",
+     "name": "Cloudy Pink",
+     "mpn": "2300127",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/ankarsrum-assistent-original-cloudy-pink/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-black",
+     "name": "Black (schwarz matt)",
+     "mpn": "2300100",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-black-b/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-black-chrome",
+     "name": "Black Chrome",
+     "mpn": "2300107",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-black-chrome-bc/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-black-diamond",
+     "name": "Black Diamond",
+     "mpn": "2300116",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-black-diamond-bd/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-creme-light",
+     "name": "Creme Light",
+     "mpn": "2300109",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-creme-light-cl/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-forest-green",
+     "name": "Forest Green",
+     "mpn": "2300120",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-forest-green-fg/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-glossy-white",
+     "name": "Glossy White",
+     "mpn": "2300118",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-glossy-white-gw/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-harmony-beige",
+     "name": "Harmony Beige",
+     "mpn": "2300124",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-harmony-beige-hb/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-jubilee-silver",
+     "name": "Jubilee Silver",
+     "mpn": "2300114",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-jubilee-silver-js/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-mineral-white",
+     "name": "Mineral White",
+     "mpn": "2300101",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-mineral-white-mw/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-ocean-blue",
+     "name": "Ocean Blue",
+     "mpn": "2300121",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-ocean-blue-ob/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-red",
+     "name": "Red",
+     "mpn": "2300105",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-red-r/",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "ankarsrum-akm6230-sunbeam-yellow",
+     "name": "Sunbeam Yellow",
+     "mpn": "2300122",
+     "ean": [],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 799.0,
+      "haendler": "Ankarsrum",
+      "url": "https://www.ankarsrum.com/de/product/assistent-original-sunbeam-yellow-sb/",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums2aw00",
+   "hersteller": "Bosch",
+   "name": "Serie 2 MUMS2AW00",
+   "werte": {
+    "hefeteig_kg": 1.7,
+    "ruehrteig_kg": 2.4,
+    "mehl_kg": 0.8,
+    "schuessel_l": 3.8,
+    "spuelmaschinenfest": "spuel_alles",
+    "leistung_w": 700,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums2aw00-datenblatt",
+    "ruehrteig_kg": "bosch-mums2aw00-datenblatt",
+    "mehl_kg": "bosch-mums2aw00-produktseite",
+    "schuessel_l": "bosch-mums2aw00-produktseite",
+    "spuelmaschinenfest": "bosch-mums2aw00-produktseite",
+    "leistung_w": "bosch-mums2aw00-datenblatt",
+    "schnitzler": "bosch-mums2aw00-datenblatt",
+    "mixer": "bosch-mums2aw00-datenblatt",
+    "fleischwolf": "bosch-mums2aw00-datenblatt",
+    "flexiruehrer": "bosch-mums2aw00-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums2aw00-std",
+     "name": "MUMS2AW00",
+     "mpn": "MUMS2AW00",
+     "ean": [
+      "4242005252114"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 99.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2AW00",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums2eb01",
+   "hersteller": "Bosch",
+   "name": "Serie 2 MUMS2EB01",
+   "werte": {
+    "hefeteig_kg": 1.7,
+    "ruehrteig_kg": 2.4,
+    "mehl_kg": 0.8,
+    "schuessel_l": 3.8,
+    "spuelmaschinenfest": "spuel_alles",
+    "leistung_w": 700,
+    "schnitzler": true,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums2eb01-datenblatt",
+    "ruehrteig_kg": "bosch-mums2eb01-datenblatt",
+    "mehl_kg": "bosch-mums2eb01-produktseite",
+    "schuessel_l": "bosch-mums2eb01-datenblatt",
+    "spuelmaschinenfest": "bosch-mums2eb01-produktseite",
+    "leistung_w": "bosch-mums2eb01-datenblatt",
+    "schnitzler": "bosch-mums2eb01-datenblatt",
+    "mixer": "bosch-mums2eb01-datenblatt",
+    "fleischwolf": "bosch-mums2eb01-datenblatt",
+    "flexiruehrer": "bosch-mums2eb01-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums2eb01-std",
+     "name": "MUMS2EB01",
+     "mpn": "MUMS2EB01",
+     "ean": [
+      "4242005252312"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 139.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2EB01",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums2ew00",
+   "hersteller": "Bosch",
+   "name": "Serie 2 MUMS2EW00",
+   "werte": {
+    "hefeteig_kg": 1.7,
+    "ruehrteig_kg": 2.4,
+    "mehl_kg": 0.8,
+    "schuessel_l": 3.8,
+    "spuelmaschinenfest": "spuel_alles",
+    "leistung_w": 700,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums2ew00-datenblatt",
+    "ruehrteig_kg": "bosch-mums2ew00-datenblatt",
+    "mehl_kg": "bosch-mums2ew00-produktseite",
+    "schuessel_l": "bosch-mums2ew00-datenblatt",
+    "spuelmaschinenfest": "bosch-mums2ew00-produktseite",
+    "leistung_w": "bosch-mums2ew00-datenblatt",
+    "schnitzler": "bosch-mums2ew00-datenblatt",
+    "mixer": "bosch-mums2ew00-datenblatt",
+    "fleischwolf": "bosch-mums2ew00-datenblatt",
+    "flexiruehrer": "bosch-mums2ew00-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums2ew00-std",
+     "name": "MUMS2EW00",
+     "mpn": "MUMS2EW00",
+     "ean": [
+      "4242005252305"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 139.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2EW00",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums2vm00",
+   "hersteller": "Bosch",
+   "name": "Serie 2 MUMS2VM00",
+   "werte": {
+    "hefeteig_kg": 1.7,
+    "ruehrteig_kg": 2.4,
+    "mehl_kg": 0.8,
+    "schuessel_l": 3.8,
+    "spuelmaschinenfest": "spuel_alles",
+    "leistung_w": 900,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums2vm00-datenblatt",
+    "ruehrteig_kg": "bosch-mums2vm00-datenblatt",
+    "mehl_kg": "bosch-mums2vm00-produktseite",
+    "schuessel_l": "bosch-mums2vm00-datenblatt",
+    "spuelmaschinenfest": "bosch-mums2vm00-produktseite",
+    "leistung_w": "bosch-mums2vm00-datenblatt",
+    "schnitzler": "bosch-mums2vm00-datenblatt",
+    "mixer": "bosch-mums2vm00-datenblatt",
+    "fleischwolf": "bosch-mums2vm00-datenblatt",
+    "flexiruehrer": "bosch-mums2vm00-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums2vm00-std",
+     "name": "MUMS2VM00",
+     "mpn": "MUMS2VM00",
+     "ean": [
+      "4242005252350"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 124.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mumserie2-kuechenmaschine/MUMS2VM00",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mum58w20",
+   "hersteller": "Bosch",
+   "name": "Serie 4 MUM58W20",
+   "werte": {
+    "hefeteig_kg": 1.9,
+    "ruehrteig_kg": 2.7,
+    "mehl_kg": 1.0,
+    "schuessel_l": 3.9,
+    "leistung_w": 1000,
+    "schnitzler": true,
+    "mixer": true,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mum58w20-datenblatt",
+    "ruehrteig_kg": "bosch-mum58w20-datenblatt",
+    "mehl_kg": "bosch-mum58w20-produktseite",
+    "schuessel_l": "bosch-mum58w20-datenblatt",
+    "leistung_w": "bosch-mum58w20-datenblatt",
+    "schnitzler": "bosch-mum58w20-datenblatt",
+    "mixer": "bosch-mum58w20-datenblatt",
+    "fleischwolf": "bosch-mum58w20-datenblatt",
+    "flexiruehrer": "bosch-mum58w20-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mum58w20-std",
+     "name": "MUM58W20",
+     "mpn": "MUM58W20",
+     "ean": [
+      "4242005175413"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 229.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mum-5-kuechenmaschinen/MUM58W20",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mum5x720",
+   "hersteller": "Bosch",
+   "name": "Serie 4 MUM5X720 mit Waage",
+   "werte": {
+    "hefeteig_kg": 1.9,
+    "ruehrteig_kg": 2.7,
+    "mehl_kg": 1.0,
+    "schuessel_l": 3.9,
+    "leistung_w": 1000,
+    "waage": true,
+    "schnitzler": true,
+    "mixer": true,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mum5x720-datenblatt",
+    "ruehrteig_kg": "bosch-mum5x720-datenblatt",
+    "mehl_kg": "bosch-mum5x720-produktseite",
+    "schuessel_l": "bosch-mum5x720-datenblatt",
+    "leistung_w": "bosch-mum5x720-datenblatt",
+    "waage": "bosch-mum5x720-datenblatt",
+    "schnitzler": "bosch-mum5x720-datenblatt",
+    "mixer": "bosch-mum5x720-datenblatt",
+    "fleischwolf": "bosch-mum5x720-datenblatt",
+    "flexiruehrer": "bosch-mum5x720-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mum5x720-std",
+     "name": "MUM5X720",
+     "mpn": "MUM5X720",
+     "ean": [
+      "4242005344420"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 339.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/mum-5-kuechenmaschinen/MUM5X720",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums6ew13d",
+   "hersteller": "Bosch",
+   "name": "Serie 6 MUMS6EW13D",
+   "werte": {
+    "hefeteig_kg": 2.5,
+    "ruehrteig_kg": 3.5,
+    "mehl_kg": 1.5,
+    "schuessel_l": 5.5,
+    "spuelmaschinenfest": "spuel_alles",
+    "leistung_w": 1600,
+    "schnitzler": true,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums6ew13d-datenblatt",
+    "ruehrteig_kg": "bosch-mums6ew13d-datenblatt",
+    "mehl_kg": "bosch-mums6ew13d-produktseite",
+    "schuessel_l": "bosch-mums6ew13d-produktseite",
+    "spuelmaschinenfest": "bosch-mums6ew13d-produktseite",
+    "leistung_w": "bosch-mums6ew13d-datenblatt",
+    "schnitzler": "bosch-mums6ew13d-datenblatt",
+    "mixer": "bosch-mums6ew13d-datenblatt",
+    "fleischwolf": "bosch-mums6ew13d-datenblatt",
+    "flexiruehrer": "bosch-mums6ew13d-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums6ew13d-std",
+     "name": "MUMS6EW13D",
+     "mpn": "MUMS6EW13D",
+     "ean": [
+      "4242005424979"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 349.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie6/MUMS6EW13D",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums6zs13d",
+   "hersteller": "Bosch",
+   "name": "Serie 6 MUMS6ZS13D",
+   "werte": {
+    "hefeteig_kg": 2.5,
+    "ruehrteig_kg": 3.5,
+    "mehl_kg": 1.5,
+    "schuessel_l": 5.5,
+    "leistung_w": 1600,
+    "waage": true,
+    "schnitzler": true,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums6zs13d-datenblatt",
+    "ruehrteig_kg": "bosch-mums6zs13d-datenblatt",
+    "mehl_kg": "bosch-mums6zs13d-produktseite",
+    "schuessel_l": "bosch-mums6zs13d-datenblatt",
+    "leistung_w": "bosch-mums6zs13d-datenblatt",
+    "waage": "bosch-mums6zs13d-datenblatt",
+    "schnitzler": "bosch-mums6zs13d-datenblatt",
+    "mixer": "bosch-mums6zs13d-datenblatt",
+    "fleischwolf": "bosch-mums6zs13d-datenblatt",
+    "flexiruehrer": "bosch-mums6zs13d-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums6zs13d-std",
+     "name": "MUMS6ZS13D",
+     "mpn": "MUMS6ZS13D",
+     "ean": [
+      "4242005424726"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 689.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie6/MUMS6ZS13D",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mums8zs00",
+   "hersteller": "Bosch",
+   "name": "Serie 8 MUMS8ZS00",
+   "werte": {
+    "hefeteig_kg": 2.8,
+    "ruehrteig_kg": 3.6,
+    "mehl_kg": 1.7,
+    "schuessel_l": 6.0,
+    "leistung_w": 1800,
+    "waage": true,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true
+   },
+   "belege": {
+    "hefeteig_kg": "bosch-mums8zs00-datenblatt",
+    "ruehrteig_kg": "bosch-mums8zs00-datenblatt",
+    "mehl_kg": "bosch-mums8zs00-produktseite",
+    "schuessel_l": "bosch-mums8zs00-produktseite",
+    "leistung_w": "bosch-mums8zs00-datenblatt",
+    "waage": "bosch-mums8zs00-datenblatt",
+    "schnitzler": "bosch-mums8zs00-datenblatt",
+    "mixer": "bosch-mums8zs00-datenblatt",
+    "fleischwolf": "bosch-mums8zs00-datenblatt",
+    "flexiruehrer": "bosch-mums8zs00-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mums8zs00-std",
+     "name": "MUMS8ZS00",
+     "mpn": "MUMS8ZS00",
+     "ean": [
+      "4242005526680"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 719.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie8/MUMS8ZS00",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-mum9bx5s61",
+   "hersteller": "Bosch",
+   "name": "Serie 8 OptiMUM MUM9BX5S61",
+   "werte": {
+    "ruehrteig_kg": 3.5,
+    "mehl_kg": 1.5,
+    "schuessel_l": 5.5,
+    "leistung_w": 1600,
+    "waage": true,
+    "schnitzler": true,
+    "mixer": true,
+    "fleischwolf": true,
+    "flexiruehrer": true
+   },
+   "belege": {
+    "ruehrteig_kg": "bosch-mum9bx5s61-datenblatt",
+    "mehl_kg": "bosch-mum9bx5s61-produktseite",
+    "schuessel_l": "bosch-mum9bx5s61-datenblatt",
+    "leistung_w": "bosch-mum9bx5s61-datenblatt",
+    "waage": "bosch-mum9bx5s61-datenblatt",
+    "schnitzler": "bosch-mum9bx5s61-datenblatt",
+    "mixer": "bosch-mum9bx5s61-datenblatt",
+    "fleischwolf": "bosch-mum9bx5s61-datenblatt",
+    "flexiruehrer": "bosch-mum9bx5s61-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "bosch-mum9bx5s61-std",
+     "name": "MUM9BX5S61",
+     "mpn": "MUM9BX5S61",
+     "ean": [
+      "4242005036431"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 1009.0,
+      "haendler": "Bosch",
+      "url": "https://www.bosch-home.com/de/de/product/kuechenmaschinen/mum-kuechenmaschinen/kuechenmaschinen-serie8/MUM9BX5S61",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kenwood-kvl4110s",
+   "hersteller": "Kenwood",
+   "name": "Chef XL KVL4110S",
+   "werte": {
+    "hefeteig_kg": 2.42,
+    "mehl_kg": 0.91,
+    "ruehrteig_kg": 5,
+    "schuessel_l": 6.7,
+    "spuelmaschinenfest": "spuel_schuessel",
+    "schnitzler": false,
+    "mixer": true,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "kenwood-kvl4110s-seite",
+    "mehl_kg": "kenwood-kvl4110s-seite",
+    "ruehrteig_kg": "kenwood-kvl4110s-seite",
+    "schuessel_l": "kenwood-kvl4110s-seite",
+    "spuelmaschinenfest": "kenwood-kvl4110s-seite",
+    "schnitzler": "kenwood-kvl4110s-seite",
+    "mixer": "kenwood-kvl4110s-seite",
+    "fleischwolf": "kenwood-kvl4110s-seite",
+    "flexiruehrer": "kenwood-kvl4110s-seite"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kenwood-kvl4110s-silber",
+     "name": "Silber",
+     "mpn": "KVL4110S",
+     "ean": [
+      "5011423191539"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 299.9,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/chef-xl-kvl4110s/p/KVL4110S",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kenwood-kmx750",
+   "hersteller": "Kenwood",
+   "name": "kMix KMX750",
+   "werte": {
+    "hefeteig_kg": 1.35,
+    "mehl_kg": 0.68,
+    "ruehrteig_kg": 2.72,
+    "schuessel_l": 5,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false,
+    "leistung_w": 1000
+   },
+   "belege": {
+    "hefeteig_kg": "kenwood-kmx750-awh-seite",
+    "mehl_kg": "kenwood-kmx750-awh-seite",
+    "ruehrteig_kg": "kenwood-kmx750-awh-seite",
+    "schuessel_l": "kenwood-kmx750-awh-seite",
+    "schnitzler": "kenwood-kmx750-awh-seite",
+    "mixer": "kenwood-kmx750-awh-seite",
+    "fleischwolf": "kenwood-kmx750-awh-seite",
+    "flexiruehrer": "kenwood-kmx750-awh-seite",
+    "leistung_w": "kenwood-kmx750-awh-seite"
+   },
+   "tests": [
+    {
+     "url": "https://www.testberichte.de/p/kenwood-tests/kmix-kmx750-testbericht.html",
+     "titel": "Kenwood kMix KMX750 im Test (testberichte.de)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "kenwood-kmx750-awh",
+     "name": "Weiss",
+     "mpn": "KMX750AWH",
+     "ean": [
+      "5011423190181"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 259.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/kmix-weiss-kmx750wh/p/KMX750AWH",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kmx750-abk",
+     "name": "Schwarz",
+     "mpn": "KMX750ABK",
+     "ean": [
+      "5011423190143"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": null
+    },
+    {
+     "id": "kenwood-kmx750-ard",
+     "name": "Rot",
+     "mpn": "KMX750ARD",
+     "ean": [
+      "5011423190198"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": null
+    }
+   ]
+  },
+  {
+   "id": "kenwood-khc29a",
+   "hersteller": "Kenwood",
+   "name": "Prospero+ KHC29A",
+   "werte": {
+    "hefeteig_kg": 0.96,
+    "mehl_kg": 0.5,
+    "ruehrteig_kg": 1.6,
+    "schuessel_l": 4.3,
+    "mixer": true,
+    "fleischwolf": true,
+    "flexiruehrer": false,
+    "waage": true,
+    "leistung_w": 1000
+   },
+   "belege": {
+    "hefeteig_kg": "kenwood-khc29a-seite",
+    "mehl_kg": "kenwood-khc29a-seite",
+    "ruehrteig_kg": "kenwood-khc29a-seite",
+    "schuessel_l": "kenwood-khc29a-seite",
+    "mixer": "kenwood-khc29a-seite",
+    "fleischwolf": "kenwood-khc29a-seite",
+    "flexiruehrer": "kenwood-khc29a-seite",
+    "waage": "kenwood-khc29a-seite",
+    "leistung_w": "kenwood-khc29a-seite"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kenwood-khc29a-x0si",
+     "name": "Silber",
+     "mpn": "KHC29A.X0SI",
+     "ean": [
+      "5011423007564"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 245.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/prosperoplus-silber-khc29a-x0si/p/KHC29A.X0SI",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kenwood-kvc85",
+   "hersteller": "Kenwood",
+   "name": "Titanium Chef Baker",
+   "werte": {
+    "hefeteig_kg": 2.18,
+    "mehl_kg": 0.68,
+    "ruehrteig_kg": 2,
+    "schuessel_l": 5,
+    "spuelmaschinenfest": "spuel_alles",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true,
+    "waage": true,
+    "leistung_w": 1200
+   },
+   "belege": {
+    "hefeteig_kg": "kenwood-kvc85-004si-seite",
+    "mehl_kg": "kenwood-kvc85-004si-seite",
+    "ruehrteig_kg": "kenwood-kvc85-004si-seite",
+    "schuessel_l": "kenwood-kvc85-004si-seite",
+    "spuelmaschinenfest": "kenwood-kvc85-004si-seite",
+    "schnitzler": "kenwood-kvc85-004si-seite",
+    "mixer": "kenwood-kvc85-004si-seite",
+    "fleischwolf": "kenwood-kvc85-004si-seite",
+    "flexiruehrer": "kenwood-kvc85-004si-seite",
+    "waage": "kenwood-kvc85-004si-seite",
+    "leistung_w": "kenwood-kvc85-004si-seite"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kenwood-kvc85-004si",
+     "name": "Silber",
+     "mpn": "KVC85.004SI",
+     "ean": [
+      "5011423002026"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 419.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-silber-kvc85-004si/p/KVC85.004SI",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kvc85-004bk",
+     "name": "Mattschwarz",
+     "mpn": "KVC85.004BK",
+     "ean": [
+      "5011423005584"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 399.9,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-schwarz-kvc85-004bk/p/KVC85.004BK",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kvc85-124si",
+     "name": "Silber mit Glasmixer",
+     "mpn": "KVC85.124SI",
+     "ean": [
+      "5011423002323"
+     ],
+     "werte": {
+      "mixer": true
+     },
+     "belege": {
+      "mixer": "kenwood-kvc85-124si-seite"
+     },
+     "preis": {
+      "eur": 449.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-silber-kvc85-124si/p/KVC85.124SI",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kenwood-kvl85",
+   "hersteller": "Kenwood",
+   "name": "Titanium Chef Baker XL",
+   "werte": {
+    "hefeteig_kg": 2.56,
+    "mehl_kg": 0.91,
+    "ruehrteig_kg": 4,
+    "schuessel_l": 7,
+    "spuelmaschinenfest": "spuel_alles",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true,
+    "waage": true,
+    "leistung_w": 1200
+   },
+   "belege": {
+    "hefeteig_kg": "kenwood-kvl85-004si-seite",
+    "mehl_kg": "kenwood-kvl85-004si-seite",
+    "ruehrteig_kg": "kenwood-kvl85-004si-seite",
+    "schuessel_l": "kenwood-kvl85-004si-seite",
+    "spuelmaschinenfest": "kenwood-kvl85-004si-seite",
+    "schnitzler": "kenwood-kvl85-004si-seite",
+    "mixer": "kenwood-kvl85-004si-seite",
+    "fleischwolf": "kenwood-kvl85-004si-seite",
+    "flexiruehrer": "kenwood-kvl85-004si-seite",
+    "waage": "kenwood-kvl85-004si-seite",
+    "leistung_w": "kenwood-kvl85-004si-seite"
+   },
+   "tests": [
+    {
+     "url": "https://www.testberichte.de/p/kenwood-tests/titanium-chef-baker-xl-kvl85-004si-testbericht.html",
+     "titel": "Kenwood Titanium Chef Baker XL KVL85.004SI im Test (testberichte.de)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "kenwood-kvl85-004si",
+     "name": "Silber",
+     "mpn": "KVL85.004SI",
+     "ean": [
+      "5011423002019"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 419.9,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-xl-silber-kvl85-004si/p/KVL85.004SI",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kvl85-004bk",
+     "name": "Mattschwarz",
+     "mpn": "KVL85.004BK",
+     "ean": [
+      "5011423005591"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 429.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-xl-schwarz-kvl85-004bk/p/KVL85.004BK",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kenwood-kvl85-124si",
+     "name": "Silber mit Glasmixer",
+     "mpn": "KVL85.124SI",
+     "ean": [
+      "5011423002354"
+     ],
+     "werte": {
+      "mixer": true
+     },
+     "belege": {
+      "mixer": "kenwood-kvl85-124si-seite"
+     },
+     "preis": {
+      "eur": 449.99,
+      "haendler": "Kenwood",
+      "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-xl-silber-kvl85-124si/p/KVL85.124SI",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5ksm125",
+   "hersteller": "KitchenAid",
+   "name": "Artisan 5KSM125 (4,7 l)",
+   "werte": {
+    "hefeteig_kg": 2.0,
+    "mehl_kg": 1.0,
+    "ruehrteig_kg": 2.7,
+    "schuessel_l": 4.7,
+    "garantie_jahre": 5,
+    "spuelmaschinenfest": "spuel_teilweise",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false,
+    "leistung_w": 300
+   },
+   "belege": {
+    "hefeteig_kg": "kitchenaid-5ksm125",
+    "mehl_kg": "kitchenaid-5ksm125",
+    "ruehrteig_kg": "kitchenaid-5ksm125",
+    "schuessel_l": "kitchenaid-5ksm125",
+    "garantie_jahre": "kitchenaid-5ksm125",
+    "spuelmaschinenfest": "kitchenaid-5ksm125",
+    "schnitzler": "kitchenaid-5ksm125",
+    "mixer": "kitchenaid-5ksm125",
+    "fleischwolf": "kitchenaid-5ksm125",
+    "flexiruehrer": "kitchenaid-5ksm125",
+    "leistung_w": "kitchenaid-5ksm125"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kitchenaid-5ksm125ecu",
+     "name": "Kontur silber",
+     "mpn": "5KSM125ECU",
+     "ean": [
+      "5413184200770"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 351.2,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859701301440/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-5ksm125-kontur-silber",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm125emh",
+     "name": "Milkshake",
+     "mpn": "5KSM125EMH",
+     "ean": [
+      "5413184200770"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 351.2,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859711600240/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-5ksm125-milkshake",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm125epl",
+     "name": "Porcelain white",
+     "mpn": "5KSM125EPL",
+     "ean": [
+      "5413184200770"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 439.0,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859711690140/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-5ksm125-porcelain-white",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5ksm175ps",
+   "hersteller": "KitchenAid",
+   "name": "Artisan 5KSM175PS (4,7 l, mit zusätzlicher 3-l-Schüssel)",
+   "werte": {
+    "hefeteig_kg": 2.0,
+    "mehl_kg": 1.0,
+    "ruehrteig_kg": 2.7,
+    "schuessel_l": 4.7,
+    "garantie_jahre": 5,
+    "spuelmaschinenfest": "spuel_teilweise",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true,
+    "leistung_w": 300
+   },
+   "belege": {
+    "hefeteig_kg": "kitchenaid-5ksm175ps",
+    "mehl_kg": "kitchenaid-5ksm175ps",
+    "ruehrteig_kg": "kitchenaid-5ksm175ps",
+    "schuessel_l": "kitchenaid-5ksm175ps",
+    "garantie_jahre": "kitchenaid-5ksm175ps",
+    "spuelmaschinenfest": "kitchenaid-5ksm175ps",
+    "schnitzler": "kitchenaid-5ksm175ps",
+    "mixer": "kitchenaid-5ksm175ps",
+    "fleischwolf": "kitchenaid-5ksm175ps",
+    "flexiruehrer": "kitchenaid-5ksm175ps",
+    "leistung_w": "kitchenaid-5ksm175ps"
+   },
+   "tests": [
+    {
+     "url": "https://www.testberichte.de/p/kitchenaid-tests/5ksm175ps-testbericht.html",
+     "titel": "testberichte.de: KitchenAid Artisan 5KSM175PS Test"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "kitchenaid-5ksm175pseca",
+     "name": "Liebesapfelrot",
+     "mpn": "5KSM175PSECA",
+     "ean": [
+      "5413184400286"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 439.2,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859701501230/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-mit-zusaetzlichem-zubehoer-5ksm175-liebesapfelrot",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm175psems",
+     "name": "Medaillon silber",
+     "mpn": "5KSM175PSEMS",
+     "ean": [
+      "5413184400286"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 439.2,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859701501400/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-mit-zusaetzlichem-zubehoer-5ksm175-medaillon-silber",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm175pseob",
+     "name": "Onyx schwarz",
+     "mpn": "5KSM175PSEOB",
+     "ean": [
+      "5413184400286"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 439.2,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859701501020/kuechenmaschine-mit-kippbarem-motorkopf-47-l-artisan-mit-zusaetzlichem-zubehoer-5ksm175-onyx-schwarz",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5ksm60spx",
+   "hersteller": "KitchenAid",
+   "name": "Artisan 5KSM60SPX (5,6 l, Schüsselheber)",
+   "werte": {
+    "hefeteig_kg": 3.7,
+    "mehl_kg": 0.5,
+    "schuessel_l": 5.6,
+    "garantie_jahre": 5,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false,
+    "leistung_w": 375
+   },
+   "belege": {
+    "hefeteig_kg": "kitchenaid-5ksm60spx",
+    "mehl_kg": "kitchenaid-5ksm60spx",
+    "schuessel_l": "kitchenaid-5ksm60spx",
+    "garantie_jahre": "kitchenaid-5ksm60spx",
+    "schnitzler": "kitchenaid-5ksm60spx",
+    "mixer": "kitchenaid-5ksm60spx",
+    "fleischwolf": "kitchenaid-5ksm60spx",
+    "flexiruehrer": "kitchenaid-5ksm60spx",
+    "leistung_w": "kitchenaid-5ksm60spx"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kitchenaid-5ksm60spxebm",
+     "name": "Matt schwarz",
+     "mpn": "5KSM60SPXEBM",
+     "ean": [
+      "5413184908294"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 899.0,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689260/kuechenmaschine-mit-schuesselheber-56l-artisan-5ksm60spx-matt-schwarz",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm60spxeer",
+     "name": "Empire rot",
+     "mpn": "5KSM60SPXEER",
+     "ean": [
+      "5413184908294"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 899.0,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689270/kuechenmaschine-mit-schuesselheber-56l-artisan-5ksm60spx-empire-rot",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm60spxeac",
+     "name": "Crème",
+     "mpn": "5KSM60SPXEAC",
+     "ean": [
+      "5413184908294"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 899.0,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689280/kuechenmaschine-mit-schuesselheber-56l-artisan-5ksm60spx-creme",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5ksm70shx",
+   "hersteller": "KitchenAid",
+   "name": "Artisan 5KSM70SHX (6,6 l, Schüsselheber)",
+   "werte": {
+    "hefeteig_kg": 3.9,
+    "mehl_kg": 1.0,
+    "ruehrteig_kg": 2.7,
+    "schuessel_l": 6.6,
+    "garantie_jahre": 5,
+    "spuelmaschinenfest": "spuel_alles",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true,
+    "leistung_w": 375
+   },
+   "belege": {
+    "hefeteig_kg": "kitchenaid-5ksm70shx-datenblatt",
+    "mehl_kg": "kitchenaid-5ksm70shx",
+    "ruehrteig_kg": "kitchenaid-5ksm70shx-datenblatt",
+    "schuessel_l": "kitchenaid-5ksm70shx",
+    "garantie_jahre": "kitchenaid-5ksm70shx",
+    "spuelmaschinenfest": "kitchenaid-5ksm70shx-datenblatt",
+    "schnitzler": "kitchenaid-5ksm70shx",
+    "mixer": "kitchenaid-5ksm70shx",
+    "fleischwolf": "kitchenaid-5ksm70shx",
+    "flexiruehrer": "kitchenaid-5ksm70shx",
+    "leistung_w": "kitchenaid-5ksm70shx"
+   },
+   "tests": [
+    {
+     "url": "https://www.lecker.de/kitchenaid-artisan-66l-im-test-die-grosse-kuechenmaschine-130437.html",
+     "titel": "lecker.de: KitchenAid Artisan 6,6 l im Test"
+    },
+    {
+     "url": "https://www.testberichte.de/p/kitchenaid-tests/artisan-5ksm70shx-testbericht.html",
+     "titel": "testberichte.de: KitchenAid Artisan 5KSM70SHX Test"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "kitchenaid-5ksm70shxebk",
+     "name": "Gusseisen schwarz",
+     "mpn": "5KSM70SHXEBK",
+     "ean": [
+      "5413184908447"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 569.4,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689380/kuechenmaschine-mit-schuesselheber-66-l-artisan-5ksm70shx-gusseisen-schwarz",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm70shxems",
+     "name": "Medaillon silber",
+     "mpn": "5KSM70SHXEMS",
+     "ean": [
+      "5413184908447"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 569.4,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689390/kuechenmaschine-mit-schuesselheber-66-l-artisan-5ksm70shx-medaillon-silber",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm70shxepp",
+     "name": "Pebbled palm",
+     "mpn": "5KSM70SHXEPP",
+     "ean": [
+      "5413184908447"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 569.4,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689400/kuechenmaschine-mit-schuesselheber-66-l-artisan-5ksm70shx-pebbled-palm",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5k45ss",
+   "hersteller": "KitchenAid",
+   "name": "Classic 5K45SS (4,3 l)",
+   "werte": {
+    "hefeteig_kg": 1.7,
+    "mehl_kg": 0.9,
+    "ruehrteig_kg": 2.5,
+    "schuessel_l": 4.3,
+    "garantie_jahre": 2,
+    "spuelmaschinenfest": "spuel_teilweise",
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false,
+    "leistung_w": 275
+   },
+   "belege": {
+    "hefeteig_kg": "kitchenaid-5k45ss",
+    "mehl_kg": "kitchenaid-5k45ss",
+    "ruehrteig_kg": "kitchenaid-5k45ss",
+    "schuessel_l": "kitchenaid-5k45ss",
+    "garantie_jahre": "kitchenaid-5k45ss",
+    "spuelmaschinenfest": "kitchenaid-5k45ss",
+    "schnitzler": "kitchenaid-5k45ss",
+    "mixer": "kitchenaid-5k45ss",
+    "fleischwolf": "kitchenaid-5k45ss",
+    "flexiruehrer": "kitchenaid-5k45ss",
+    "leistung_w": "kitchenaid-5k45ss"
+   },
+   "tests": [
+    {
+     "url": "https://www.testberichte.de/p/kitchenaid-tests/k45-ss-ewh-testbericht.html",
+     "titel": "testberichte.de: KitchenAid Classic K45 SS Test"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "kitchenaid-5k45ssebm",
+     "name": "Matt schwarz",
+     "mpn": "5K45SSEBM",
+     "ean": [
+      "5413184602710"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 314.3,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859711577270/kuechenmaschine-mit-kippbarem-motorkopf-43-l-classic-5k45ss-matt-schwarz",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5k45ssepl",
+     "name": "Porcelain white",
+     "mpn": "5K45SSEPL",
+     "ean": [
+      "5413184602710"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 314.3,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/mittel/859711729740/kuechenmaschine-mit-kippbarem-motorkopf-43-l-classic-5k45ss-porcelain-white",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5ksm55sxx",
+   "hersteller": "KitchenAid",
+   "name": "Heavy Duty 5KSM55SXX (5,2 l, Schüsselheber)",
+   "werte": {
+    "mehl_kg": 0.5,
+    "schuessel_l": 5.2,
+    "garantie_jahre": 2,
+    "leistung_w": 325
+   },
+   "belege": {
+    "mehl_kg": "kitchenaid-5ksm55sxx",
+    "schuessel_l": "kitchenaid-5ksm55sxx",
+    "garantie_jahre": "kitchenaid-5ksm55sxx",
+    "leistung_w": "kitchenaid-5ksm55sxx"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kitchenaid-5ksm55sxxebm",
+     "name": "Matt schwarz",
+     "mpn": "5KSM55SXXEBM",
+     "ean": [
+      "5413184802028"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 551.85,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711644960/kuechenmaschine-mit-schuesselheber-52-l-heavy-duty-5ksm55sxx-matt-schwarz",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm55sxxewh",
+     "name": "Weiss",
+     "mpn": "5KSM55SXXEWH",
+     "ean": [
+      "5413184802028"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 551.85,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711644930/kuechenmaschine-mit-schuesselheber-52-l-heavy-duty-5ksm55sxx-weiss",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm55sxxeer",
+     "name": "Empire rot",
+     "mpn": "5KSM55SXXEER",
+     "ean": [
+      "5413184802028"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 551.85,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711644940/kuechenmaschine-mit-schuesselheber-52-l-heavy-duty-5ksm55sxx-empire-rot",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "kitchenaid-5ksm70jpx",
+   "hersteller": "KitchenAid",
+   "name": "Heavy Duty 5KSM70JPX (6,6 l, Schüsselheber)",
+   "werte": {
+    "mehl_kg": 1.0,
+    "schuessel_l": 6.6,
+    "garantie_jahre": 2,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false,
+    "leistung_w": 325
+   },
+   "belege": {
+    "mehl_kg": "kitchenaid-5ksm70jpx",
+    "schuessel_l": "kitchenaid-5ksm70jpx",
+    "garantie_jahre": "kitchenaid-5ksm70jpx",
+    "schnitzler": "kitchenaid-5ksm70jpx",
+    "mixer": "kitchenaid-5ksm70jpx",
+    "fleischwolf": "kitchenaid-5ksm70jpx",
+    "flexiruehrer": "kitchenaid-5ksm70jpx",
+    "leistung_w": "kitchenaid-5ksm70jpx"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "kitchenaid-5ksm70jpxeer",
+     "name": "Empire rot",
+     "mpn": "5KSM70JPXEER",
+     "ean": [
+      "5413184908607"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 949.0,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689580/kuechenmaschine-mit-schuesselheber-66-l-heavy-duty-5ksm70jpx-empire-rot",
+      "stand": "2026-12-03"
+     }
+    },
+    {
+     "id": "kitchenaid-5ksm70jpxecu",
+     "name": "Kontur silber",
+     "mpn": "5KSM70JPXECU",
+     "ean": [
+      "5413184908607"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": {
+      "eur": 949.0,
+      "haendler": "KitchenAid",
+      "url": "https://www.kitchenaid.de/kuechenmaschine/gross/859711689590/kuechenmaschine-mit-schuesselheber-66-l-heavy-duty-5ksm70jpx-kontur-silber",
+      "stand": "2026-12-03"
+     }
+    }
+   ]
+  },
+  {
+   "id": "smeg-smf02",
+   "hersteller": "Smeg",
+   "name": "SMF02 50's Style",
+   "werte": {
+    "hefeteig_kg": 1.3,
+    "ruehrteig_kg": 2.8,
+    "schuessel_l": 4.8,
+    "leistung_w": 800,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": false
+   },
+   "belege": {
+    "hefeteig_kg": "smeg-smf02pkeu-datenblatt",
+    "ruehrteig_kg": "smeg-smf02pkeu-datenblatt",
+    "schuessel_l": "smeg-smf02pkeu-datenblatt",
+    "leistung_w": "smeg-smf02pkeu-datenblatt",
+    "schnitzler": "smeg-smf02pkeu-datenblatt",
+    "mixer": "smeg-smf02pkeu-datenblatt",
+    "fleischwolf": "smeg-smf02pkeu-datenblatt",
+    "flexiruehrer": "smeg-smf02pkeu-datenblatt"
+   },
+   "tests": [],
+   "varianten": [
+    {
+     "id": "smeg-smf02pkeu",
+     "name": "SMF02PKEU",
+     "mpn": "SMF02PKEU",
+     "ean": [
+      "8017709269180"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": null
+    }
+   ]
+  },
+  {
+   "id": "smeg-smf03",
+   "hersteller": "Smeg",
+   "name": "SMF03 50's Style",
+   "werte": {
+    "hefeteig_kg": 1.3,
+    "ruehrteig_kg": 2.8,
+    "schuessel_l": 4.8,
+    "leistung_w": 800,
+    "schnitzler": false,
+    "mixer": false,
+    "fleischwolf": false,
+    "flexiruehrer": true
+   },
+   "belege": {
+    "hefeteig_kg": "smeg-smf03bleu-datenblatt",
+    "ruehrteig_kg": "smeg-smf03bleu-datenblatt",
+    "schuessel_l": "smeg-smf03bleu-datenblatt",
+    "leistung_w": "smeg-smf03bleu-datenblatt",
+    "schnitzler": "smeg-smf03bleu-datenblatt",
+    "mixer": "smeg-smf03bleu-datenblatt",
+    "fleischwolf": "smeg-smf03bleu-datenblatt",
+    "flexiruehrer": "smeg-smf03bleu-datenblatt"
+   },
+   "tests": [
+    {
+     "url": "https://www.testberichte.de/p/smeg-tests/smf03-testbericht.html",
+     "titel": "Smeg SMF03 Testberichte (testberichte.de)"
+    }
+   ],
+   "varianten": [
+    {
+     "id": "smeg-smf03bleu",
+     "name": "SMF03BLEU",
+     "mpn": "SMF03BLEU",
+     "ean": [
+      "8017709269142"
+     ],
+     "werte": {},
+     "belege": {},
+     "preis": null
+    }
+   ]
+  }
+ ]
+}

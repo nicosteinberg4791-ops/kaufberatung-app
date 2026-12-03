@@ -36,6 +36,9 @@ PREIS_SHOPS = ("www.saturn.de", "www.alternate.de", "www.proshop.de")
 HERSTELLERSHOPS = {
     "samsung": {"www.samsung.com"}, "lg": {"www.lg.com"}, "ecovacs": {"www.ecovacs.com"}, "sonos": {"www.sonos.com"},
     "bosch": {"www.bosch-home.com"}, "shark": {"www.sharkninja.de"}, "ninja": {"www.sharkninja.de"}, "bose": {"www.bose.de"},
+    # D33 (Besitzer 03.12.2026): Küchenmaschinen, Vertrieb fast nur direkt; Monsieur Cuisine = Lidl-Marke SilverCrest
+    "vorwerk": {"www.vorwerk.com"}, "silvercrest": {"www.lidl.de"}, "kenwood": {"www.kenwoodworld.com"},
+    "kitchenaid": {"www.kitchenaid.de"}, "ankarsrum": {"www.ankarsrum.com"},
 }
 PERSOENLICH = [re.compile(p, re.I) for p in (r"[\w.+-]+@[\w-]+\.[\w.]+", r"[a-z]:\\\\users\\\\", r"/users/[a-z]", r"github\.com/[a-z0-9-]+/")]
 

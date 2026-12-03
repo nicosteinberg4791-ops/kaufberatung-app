@@ -113,6 +113,20 @@ class Schranke(unittest.TestCase):
         p["url"] = "https://shop.samsung.com.example.org/x"
         self.assertTrue(any("nicht freigegeben" in f for f in self.pruefen(d)))
 
+    def test_kuechenmaschinen_shops_d33(self):
+        # D33: Lidl nur für SilverCrest (Monsieur Cuisine), Kenwood-Shop nicht für KitchenAid
+        d = beispiel()
+        p = d["modelle"][0]["varianten"][0]["preis"]
+        for hersteller, url in (("SilverCrest", "https://www.lidl.de/p/x/p1"), ("Vorwerk", "https://www.vorwerk.com/de/de/s/shop/x"),
+                                ("Kenwood", "https://www.kenwoodworld.com/de-de/x/p/X1"), ("KitchenAid", "https://www.kitchenaid.de/x/1"),
+                                ("Ankarsrum", "https://www.ankarsrum.com/de/x/")):
+            d["modelle"][0]["hersteller"], p["url"], p["haendler"] = hersteller, url, hersteller
+            self.assertEqual(self.pruefen(d), [], hersteller)
+        d["modelle"][0]["hersteller"], p["url"] = "KitchenAid", "https://www.kenwoodworld.com/de-de/x/p/X1"
+        self.assertTrue(any("nicht freigegeben" in f for f in self.pruefen(d)))
+        d["modelle"][0]["hersteller"], p["url"] = "Bosch", "https://www.lidl.de/p/x/p1"
+        self.assertTrue(any("nicht freigegeben" in f for f in self.pruefen(d)))
+
     def test_echte_daten_ohne_fehler(self):
         _, fehler, _ = datenbank.alle_pruefen()
         self.assertEqual(fehler, [])
@@ -414,6 +428,7 @@ class BauMetadaten(unittest.TestCase):
 
 
 FASSUNG1_STAND = "2026-11-26"   # F-1: Fassung 1 = heutige Werte, vom Besitzer am 26.11.2026 freigegeben
+NEU_D33, NEU_D33_STAND = {"kuechenmaschine", "kuechenmaschine_kochen"}, "2026-12-03"   # Küchenmaschinen (D33)
 
 
 def kat_von(s, kid="fernseher"):
@@ -459,7 +474,8 @@ class Gewichtsfassung(unittest.TestCase):
     def test_pflicht_und_fassung_1(self):            # Test 3, F-1
         s = echtes_schema()
         for k in s["kategorien"]:
-            self.assertEqual(k.get("gewichte_version"), {"nummer": 1, "stand": FASSUNG1_STAND}, k["id"])
+            stand = NEU_D33_STAND if k["id"] in NEU_D33 else FASSUNG1_STAND   # D33: später aufgenommen, eigene Fassung 1
+            self.assertEqual(k.get("gewichte_version"), {"nummer": 1, "stand": stand}, k["id"])
         self.assertEqual(datenbank.schema_fehler(s), [])
         del kat_von(s)["gewichte_version"]
         self.assertTrue(any("fernseher" in f and "gewichte_version" in f for f in datenbank.schema_fehler(s)))

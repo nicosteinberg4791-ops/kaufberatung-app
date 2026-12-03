@@ -1098,6 +1098,8 @@ const PY = process.env.PYTHON || "python";
 const git = (...a) => execFileSync("git", ["-C", PROJEKT, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const VOR_P2A2 = "dbfdca67a49387371846d2587f69363574175bed";   // letzter Stand vor P2a-2 (ohne gewichte_version)
 const MIT_FASSUNG1 = "6bc96605a622fe05d2b10c358d39f3916eaab0ce";   // erster Stand mit Fassung 1 (P2a-2 gebaut)
+// D33 (03.12.2026): nach Fassung 1 neu aufgenommene Kategorien; sie fehlen in älteren Ständen und werden dort nicht verglichen
+const NEU_NACH_FASSUNG1 = new Set(["kuechenmaschine", "kuechenmaschine_kochen"]);
 const bauNeu = ziel => execFileSync(PY, ["-I", path.join(PROJEKT, "werkzeuge", "datenbank.py"), "bauen", ziel], { stdio: "pipe" });
 /* Bau mit Werkzeug und Schema eines Commits, aber den heutigen Produktdaten und Freigaben (gleiche Eingabe, alte Regeln) */
 function bauMitStand(commit, tmp, ziel) {
@@ -1107,6 +1109,8 @@ function bauMitStand(commit, tmp, ziel) {
   fs.writeFileSync(path.join(w, "daten", "schema", "kategorien.json"), git("show", commit + ":daten/schema/kategorien.json"));
   fs.copyFileSync(path.join(PROJEKT, "daten", "quellen.json"), path.join(w, "daten", "quellen.json"));
   fs.cpSync(path.join(PROJEKT, "daten", "produkte"), path.join(w, "daten", "produkte"), { recursive: true });
+  // D33: Produktdateien später aufgenommener Kategorien kennt das alte Schema nicht (der alte Bau bricht sonst ab)
+  for (const id of NEU_NACH_FASSUNG1) fs.rmSync(path.join(w, "daten", "produkte", id + ".json"), { force: true });
   execFileSync(PY, ["-I", path.join(w, "werkzeuge", "datenbank.py"), "bauen", ziel], { stdio: "pipe" });
 }
 /* Vorgabe und jede einzelne Antwort (wie Test 21), für jedes Modell direkt über bewerteModell */
@@ -1118,10 +1122,14 @@ test("P2a-2 (42): Fassung 1 – alle Modelle, alle Vorgaben, Note vor und nach d
     bauMitStand(VOR_P2A2, tmp, path.join(tmp, "vor.json")); bauNeu(path.join(tmp, "nach.json"));
     const vor = B.datenPruefen(JSON.parse(fs.readFileSync(path.join(tmp, "vor.json"), "utf8")));
     const nach = B.datenPruefen(JSON.parse(fs.readFileSync(path.join(tmp, "nach.json"), "utf8")));
-    const sollNoten = nach.kategorien.reduce((s, k) => s + k.modelle.length * eingabenVon(k).length * 2, 0);
+    // D33: später ergänzte Kategorien gab es vor P2a-2 nicht; verglichen werden die 14 Kategorien von damals (per id)
+    const gleich = nach.kategorien.filter(k => !NEU_NACH_FASSUNG1.has(k.id));
+    assert.deepEqual(nach.kategorien.filter(k => NEU_NACH_FASSUNG1.has(k.id)).map(k => k.id).sort(), [...NEU_NACH_FASSUNG1].sort());
+    const sollNoten = gleich.reduce((s, k) => s + k.modelle.length * eingabenVon(k).length * 2, 0);
     let noten = 0, kategorien = 0;
     assert.deepEqual(nach.regeln, vor.regeln);
-    nach.kategorien.forEach((k, i) => {
+    assert.equal(gleich.length, vor.kategorien.length, "Kategorien von damals");
+    gleich.forEach((k, i) => {
       const a = vor.kategorien[i];
       assert.equal(k.id, a.id);
       assert.equal(a.gewichte_version, null, "vorher ohne Fassung");
@@ -1183,10 +1191,14 @@ function vergleich37(herkunft, zusatz = [], opts = {}) {
       bearbeitet++;
       if (name === "main") assert.ok(!n.fehler, "main rechnet auf der neuen Datei: " + n.fehler);
       if (n.fehler) return;
-      assert.equal(n.d.kategorien.length, a.d.kategorien.length, name + ": Kategorienzahl");
-      soll += n.d.kategorien.reduce((s, k) => s + k.modelle.length * eingabenVon(k).length * 2, 0);
-      n.d.kategorien.forEach((k, ki) => {
-        const ak = a.d.kategorien[ki];
+      // D33: Kategorien, die es in der Vergleichsdatei noch nicht gab, nur aus NEU_NACH_FASSUNG1; die übrigen per id
+      const altIds = new Set(a.d.kategorien.map(k => k.id));
+      const gemeinsam = n.d.kategorien.filter(k => altIds.has(k.id));
+      assert.ok(n.d.kategorien.every(k => altIds.has(k.id) || NEU_NACH_FASSUNG1.has(k.id)), name + ": nur erlaubte neue Kategorien");
+      assert.equal(gemeinsam.length, a.d.kategorien.length, name + ": Kategorienzahl");
+      soll += gemeinsam.reduce((s, k) => s + k.modelle.length * eingabenVon(k).length * 2, 0);
+      gemeinsam.forEach(k => {
+        const ak = a.d.kategorien.find(x => x.id === k.id);
         assert.equal(k.modelle.length, ak.modelle.length, name + " " + k.id);
         const prio = V.PRIO_FAKTOREN ? { [k.felder.find(f => f.gewicht > 0).id]: 3 } : undefined;
         for (const antworten of eingabenVon(k)) for (const p of [undefined, prio]) {

@@ -150,7 +150,7 @@ class Bau(unittest.TestCase):
 
     def test_finder_daten(self):
         j = json.loads((self.dist / "finder-daten.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(j["kategorien"]), 14)
+        self.assertEqual(len(j["kategorien"]), 16)  # D33: + kuechenmaschine, kuechenmaschine_kochen
         self.assertGreater(sum(len(k["modelle"]) for k in j["kategorien"]), 200)
         liste, _ = self.dateien()
         for d in ("finder-daten.json", "finder-preise.json", "preise.json"):

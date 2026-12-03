@@ -638,6 +638,76 @@
           {"id": "nein", "text": "Nein", "gewichte": {}, "mindest": {}}
         ]}
       ]
+    },
+    {
+      "id": "kuechenmaschine",
+      "name": "Küchenmaschine",
+      "gewichte_version": {"nummer": 1, "stand": "2026-12-03"},
+      "felder": [
+        {"id": "hefeteig_kg", "name": "Hefe-/Brotteig höchstens (Herstellerangabe)", "einheit": "kg", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[1.0, 0], [1.5, 40], [2.0, 70], [3.0, 100]]}, "gewicht": 20},
+        {"id": "mehl_kg", "name": "Mehl höchstens (Herstellerangabe)", "einheit": "kg", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[0.5, 0], [0.8, 50], [1.0, 75], [1.5, 100]]}, "gewicht": 10},
+        {"id": "ruehrteig_kg", "name": "Rühr-/Kuchenteig höchstens (Herstellerangabe)", "einheit": "kg", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[1.5, 0], [2.5, 60], [3.5, 100]]}, "gewicht": 10},
+        {"id": "schuessel_l", "name": "Schüsselvolumen", "einheit": "l", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[3.5, 0], [4.8, 60], [5.5, 80], [7, 100]]}, "gewicht": 10},
+        {"id": "garantie_jahre", "name": "Herstellergarantie auf das ganze Gerät", "einheit": "Jahre", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[2, 0], [5, 70], [7, 90], [10, 100]]}, "gewicht": 10},
+        {"id": "spuelmaschinenfest", "name": "Spülmaschinenfest", "einheit": "", "typ": "stufe", "kurve": {"art": "stufen", "punkte": [["spuel_alles", 100], ["spuel_teilweise", 60], ["spuel_schuessel", 20], ["spuel_nein", 20]]}, "gewicht": 10},
+        {"id": "schnitzler", "name": "Durchlaufschnitzler oder Reib-/Schneidscheiben dabei", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 10},
+        {"id": "mixer", "name": "Mixaufsatz dabei", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 5},
+        {"id": "fleischwolf", "name": "Fleischwolf dabei", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 5},
+        {"id": "flexiruehrer", "name": "Rührer mit Silikonkante dabei", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 5},
+        {"id": "waage", "name": "Waage eingebaut", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 5},
+        {"id": "leistung_w", "name": "Leistung", "einheit": "W", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[0, 0], [3000, 0]]}, "gewicht": 0}
+      ],
+      "fragen": [
+        {"id": "teig", "text": "Wie oft machst du Brot- oder Hefeteig?", "antworten": [
+          {"id": "nie", "text": "nie, eher Kuchen und Sahne", "gewichte": {"hefeteig_kg": 0.5, "ruehrteig_kg": 1.5}, "mindest": {}},
+          {"id": "manchmal", "text": "ab und zu", "gewichte": {}, "mindest": {}},
+          {"id": "oft", "text": "oft oder große Mengen", "gewichte": {"hefeteig_kg": 2.0, "mehl_kg": 1.5}, "mindest": {"hefeteig_kg": 1.6}}
+        ]},
+        {"id": "extra", "text": "Was soll sie außer Rühren und Kneten noch können?", "antworten": [
+          {"id": "nichts", "text": "nichts weiter", "gewichte": {}, "mindest": {}},
+          {"id": "schneiden", "text": "Gemüse schneiden und raspeln", "gewichte": {"schnitzler": 3.0}, "mindest": {}},
+          {"id": "mixen", "text": "mixen (Smoothies, Suppen)", "gewichte": {"mixer": 3.0}, "mindest": {}},
+          {"id": "wolfen", "text": "Fleisch wolfen", "gewichte": {"fleischwolf": 3.0}, "mindest": {}}
+        ]},
+        {"id": "reinigung", "text": "Wie wichtig ist dir einfaches Putzen?", "antworten": [
+          {"id": "normal", "text": "normal", "gewichte": {}, "mindest": {}},
+          {"id": "sehr", "text": "sehr wichtig", "gewichte": {"spuelmaschinenfest": 2.0}, "mindest": {}}
+        ]}
+      ]
+    },
+    {
+      "id": "kuechenmaschine_kochen",
+      "name": "Küchenmaschine mit Kochfunktion",
+      "gewichte_version": {"nummer": 1, "stand": "2026-12-03"},
+      "felder": [
+        {"id": "temp_max_c", "name": "Höchsttemperatur (beliebiger Modus)", "einheit": "°C", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[100, 0], [120, 30], [130, 45], [160, 80], [180, 95], [200, 100]]}, "gewicht": 20},
+        {"id": "fuellmenge_l", "name": "Füllmenge zum Kochen höchstens", "einheit": "l", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[1.5, 20], [2.2, 60], [3.0, 100]]}, "gewicht": 20},
+        {"id": "rezepte", "name": "Rezepte ohne Abo", "einheit": "", "typ": "stufe", "kurve": {"art": "stufen", "punkte": [["alle_kostenlos", 100], ["grundbestand_abo", 30]]}, "gewicht": 15},
+        {"id": "dampfgaren", "name": "Dampfgaraufsatz dabei", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 10},
+        {"id": "schneidzubehoer", "name": "Reib- oder Schneidzubehör dabei", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 10},
+        {"id": "spuelmaschinenfest", "name": "Spülmaschinenfest", "einheit": "", "typ": "stufe", "kurve": {"art": "stufen", "punkte": [["spuel_alles", 100], ["spuel_teilweise", 60], ["spuel_schuessel", 20], ["spuel_nein", 20]]}, "gewicht": 10},
+        {"id": "display_zoll", "name": "Bildschirm (0 = nur Tasten)", "einheit": "Zoll", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[3, 0], [4, 50], [6, 80], [10, 100]]}, "gewicht": 10},
+        {"id": "waage", "name": "Waage eingebaut", "einheit": "", "typ": "bool", "kurve": {"art": "ja_nein", "punkte": [[true, 100], [false, 0]]}, "gewicht": 5},
+        {"id": "leistung_w", "name": "Leistung gesamt", "einheit": "W", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[0, 0], [3000, 0]]}, "gewicht": 0}
+      ],
+      "fragen": [
+        {"id": "abo", "text": "Kommt ein Rezept-Abo für dich infrage?", "antworten": [
+          {"id": "nein", "text": "nein", "gewichte": {"rezepte": 2.0}, "mindest": {}},
+          {"id": "egal", "text": "ja, kein Problem", "gewichte": {"rezepte": 0.5}, "mindest": {}}
+        ]},
+        {"id": "anbraten", "text": "Willst du in der Maschine auch anbraten?", "antworten": [
+          {"id": "ja", "text": "ja", "gewichte": {"temp_max_c": 2.0}, "mindest": {"temp_max_c": 160}},
+          {"id": "nein", "text": "nein, nur kochen und dämpfen", "gewichte": {}, "mindest": {}}
+        ]},
+        {"id": "personen", "text": "Für wie viele Personen kochst du meistens?", "antworten": [
+          {"id": "p13", "text": "1 bis 3", "gewichte": {}, "mindest": {}},
+          {"id": "p4", "text": "4 oder mehr", "gewichte": {"fuellmenge_l": 1.5}, "mindest": {"fuellmenge_l": 2.2}}
+        ]},
+        {"id": "reinigung", "text": "Wie wichtig ist dir einfaches Putzen?", "antworten": [
+          {"id": "normal", "text": "normal", "gewichte": {}, "mindest": {}},
+          {"id": "sehr", "text": "sehr wichtig", "gewichte": {"spuelmaschinenfest": 2.0}, "mindest": {}}
+        ]}
+      ]
     }
   ]
 }

@@ -138,6 +138,14 @@ Energieklasse 18 · Geräusch 14 · Wasserschutz 12 · Besteckschublade 10 · au
 Begründung: EU-Label (VO 2019/2017): Klasse, kWh/100 Zyklen, Maßgedecke, Eco-Dauer, Wasser je Zyklus, Geräusch. WT: Eco-, Automatik-, Kurzprogramm je 20 %, Handhabung 20 %, Sicherheit/Verarbeitung 10 %, Geräusch 10 %. Reinigung und Trocknung sind nicht ablesbar; die automatische Türöffnung ist ein Ausstattungshinweis für bessere Trocknung, kein Messwert.
 Fragen: Personen, Breite (45/60 cm), Einbauart, offene Küche, nasses Plastik.
 
+### 5.14 Küchenmaschinen Kneten/Rühren und mit Kochfunktion (zwei Kategorien, D33, 03.12.2026)
+Getrennt wie bei Stiftung Warentest; gemeinsam würden die Kochfelder jede Knetmaschine unter die 70-%-Abdeckung drücken. Grundlage: [Recherchebericht](recherche-kuechenmaschinen/reports/Küchenmaschinen%20Kaufberatung%202026.md), Abschnitte „Feldvorschlag“ und „Nutzerfragen“.
+Kneten/Rühren (`kuechenmaschine`): Hefe-/Brotteig 20 · Mehl 10 · Rühr-/Kuchenteig 10 · Schüssel 10 · Gerätegarantie 10 · spülmaschinenfest 10 · Schnitzler/Scheiben 10 · Mixer 5 · Fleischwolf 5 · Rührer mit Silikonkante 5 · Waage 5 · Leistung 0.
+Mit Kochfunktion (`kuechenmaschine_kochen`): Höchsttemperatur 20 · Füllmenge Kochen 20 · Rezepte ohne Abo 15 · Dampfgaraufsatz 10 · Reib-/Schneidzubehör 10 · spülmaschinenfest 10 · Bildschirm 10 · Waage 5 · Leistung 0.
+Begründung: Watt sagt wenig (KitchenAid 300 W für 1 kg Mehl, Kenwood 1200 W für 0,91 kg) und zählt deshalb nicht. Die drei Mengenfelder werden nur befüllt, wenn der Hersteller die Menge genau so nennt; nichts wird umgerechnet („Teig gesamt“ zählt nicht). Lieferumfang „nein“ nur bei vollständiger Herstellerliste. Garantie nur auf das ganze Gerät (reine Motorgarantie zählt nicht). Knet- und Kochergebnis sind nicht ablesbar → **Lücke**. Der Bildschirm ist in Zoll eine lineare Kurve (3 → 0 … 10 → 100) statt der Stufen im Bericht.
+**Annahmen ohne Beleg (KM3, offen beim Besitzer):** Mindest-Hefeteig 1,6 kg bei „oft/große Mengen“, Mindest-Füllmenge 2,2 l ab 4 Personen, Gewicht 5 für den Rührer mit Silikonkante. Die Frage nach dem Abstand zum Oberschrank fehlt, bis Maßfelder mit P6 kommen (D30).
+Fragen Kneten/Rühren: Brot-/Hefeteig (nie · ab und zu · oft), Zusatzfunktion (schneiden · mixen · wolfen, Faktor 3), einfaches Putzen. Mit Kochfunktion: Rezept-Abo, Anbraten (mindestens 160 °C), Personen, einfaches Putzen.
+
 ## 6. Abschlag für Datenblatt-Noten
 
 **Vorschlag:**

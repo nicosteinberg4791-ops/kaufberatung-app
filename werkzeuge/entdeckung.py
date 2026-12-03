@@ -50,6 +50,9 @@ KATEGORIEN = {
     "trockner": "trockner-1515.html",
     "kuehlschrank": "k%C3%BChlschr%C3%A4nke-1235.html",
     "geschirrspueler": "geschirrsp%C3%BCler-1214.html",
+    # D33, 03.12.2026 aus der Saturn-Suche (Kategorieseiten „Küchenmaschinen“ und „… mit Kochfunktion“)
+    "kuechenmaschine": "k%C3%BCchenmaschinen-1239.html",
+    "kuechenmaschine_kochen": "k%C3%BCchenmaschinen-mit-kochfunktion-1769.html",
 }
 
 
