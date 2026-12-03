@@ -91,3 +91,25 @@ Ergebnis und Datum stehen je Quelle in `daten/quellen.json`. Eine nicht freigege
 7. Testlauf in GitHub Actions (eigener Workflow, nur `workflow_dispatch`, Ergebnis als Actions-Artefakt). Das braucht einen Push auf `main` und damit eine Freigabe des Besitzers.
 8. Messen über 3–5 Tage: Trefferquote je Quelle, Abweichung zum Marktbestpreis, Sperren aus Actions-IPs.
 9. Erst danach: Anzeige im Inhalt (Artifact-Projekt), Codex-Prüfung, Entscheidung über das Ersetzen von `preise.json`.
+
+## 9. Nachprüfung und neue Quellen (03.12.2026, D34)
+
+Auftrag Besitzer: mehr Quellen in die Preise. Gleiches Vorgehen wie in 2. und 8.: ehrlicher User-Agent (`Kaufberatung-Preispilot`), je Seite ein Abruf, robots.txt mit `urllib.robotparser` für die konkrete URL, AGB/Nutzungsbedingungen im Volltext per urllib gelesen und nach Crawler, Bot, Scraping, automatisiert, Data Mining, TDM, Vervielfältigung durchsucht. Keine Rechtsberatung.
+
+| Quelle | robots.txt | Produktseite | AGB/Nutzungsbedingungen | Ergebnis |
+|---|---|---|---|---|
+| MediaMarkt | 200 (21.11. noch 403) | 200, JSON-LD mit EAN, Verkäufer nur über MMS-Preisfeld | Stand 09/2025, keine Klausel | **freigegeben** (wie Saturn, Präfix `Media:de:`) |
+| Galaxus | 200, Produktseiten frei | 200, JSON-LD mit EAN, Verkäufer über `shopOfferType` im Seitenzustand | AGB Stand 08/2026, keine Klausel; TDM nur als eigenes Recht an Community-Inhalten | **freigegeben** (neuer Nachweis) |
+| idealo | 200 (21.11. noch 403) | nicht abgerufen | Ziffer 10.2: automatisierter Zugriff, „vor allem Scraping“, verboten | nur Link |
+| billiger.de | 200 | 200, JSON-LD mit EAN und Angeboten vieler Händler (auch Amazon, Coolblue), ohne Lieferbarkeit/Versand | kein Abrufverbot, aber Vervielfältigung von Suchergebnissen nur mit Genehmigung | nur Link, Besitzer (O14) |
+| MEDIMAX, EP: | 200 | 200, JSON-LD mit EAN und Preis, ohne Verkäufer | keine Klausel; Verkäufer = selbständiger Markt/Händler | nur Link, Besitzer (O14) |
+| Coolblue | 200 (20.11. noch 403) | 200, JSON-LD ohne EAN | keine Klausel | nur Link (EAN-Regel nicht erfüllbar) |
+| expert | 200 | 200, kein JSON-LD-Produkt | nicht geprüft | nicht nutzbar |
+| Netto | 200 | 200, kein JSON-LD-Produkt | nicht geprüft | nicht nutzbar |
+| Otto | 200 | 400 für den ehrlichen User-Agent | nicht geprüft | nicht nutzbar |
+| Euronics | 405 | 405 | – | nicht nutzbar |
+| Cyberport, computeruniverse, Kaufland, Conrad, Galeria, XXXLutz, geizhals, guenstiger | 403 (Cloudflare) | – | – | gesperrt, nicht umgangen |
+
+Livelauf (`shopabfrage.py --zeige mediamarkt`, 03.12.2026): Samsung GQ65S90H 1.399 €, Ninja AF500EU 224,99 €, Dreame Z30 339,99 € jeweils eigenes Angebot (Preisfeld = JSON-LD, Versand 0 €); Galaxy S26 Ultra 256 GB dort Marktplatz → verworfen. Galaxus Ninja AF500: RETAIL 202,54 € = JSON-LD, aber Galaxus führt die EAN 0622356270366 statt 0622356270373 des Pilotmodells → bleibt ohne Treffer, bis die zweite EAN belegt ist.
+
+Grenzen: MediaMarkt war am 21.11. per Cloudflare gesperrt; kommt die Sperre wieder, gilt die Quelle im Lauf als nicht abrufbar. Galaxus nennt keinen Versand auf der Produktseite („zzgl. Versand“). Ob Galaxus und MediaMarkt GitHub-Actions-IPs sperren, ist nicht geprüft (Saturn und Proshop tun es, siehe `docs/uebergabe-finder.md`).

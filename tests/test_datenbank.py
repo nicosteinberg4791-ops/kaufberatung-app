@@ -61,11 +61,23 @@ class Schranke(unittest.TestCase):
 
     def test_preisquelle_nur_link(self):
         gesperrt = datenbank.nur_link_domains()
-        self.assertIn("www.mediamarkt.de", gesperrt)
+        self.assertIn("www.idealo.de", gesperrt)   # D34: MediaMarkt freigegeben, idealo bleibt Link
         self.assertNotIn("www.saturn.de", gesperrt)
+        self.assertNotIn("www.mediamarkt.de", gesperrt)
         d = beispiel()
-        d["modelle"][0]["varianten"][0]["preis"]["url"] = "https://www.mediamarkt.de/de/product/_x-1.html"
+        d["modelle"][0]["varianten"][0]["preis"]["url"] = "https://www.idealo.de/preisvergleich/OffersOfProduct/1.html"
         self.assertTrue(any("nur als Link" in f for f in self.pruefen(d)))
+
+    def test_preisquellen_d34(self):
+        """D34: MediaMarkt und Galaxus sind Preisquellen (Händlername = Name in quellen.json), MEDIMAX nicht."""
+        shops = datenbank.preis_shops()
+        self.assertEqual(shops.get("www.mediamarkt.de"), "MediaMarkt")
+        self.assertEqual(shops.get("www.galaxus.de"), "Galaxus")
+        self.assertNotIn("www.medimax.de", shops)
+        p = {"eur": 202.54, "haendler": "Galaxus", "url": "https://www.galaxus.de/de/s2/product/x-37855289", "stand": "2026-12-03"}
+        self.assertIsNone(datenbank.preisquelle_fehler(p, "ninja", shops))
+        self.assertIsNotNone(datenbank.preisquelle_fehler(dict(p, haendler="MediaMarkt"), "ninja", shops))
+        self.assertIsNotNone(datenbank.preisquelle_fehler(dict(p, url="https://www.medimax.de/p/1/x"), "ninja", shops))
 
     def test_testlink_ohne_noten(self):
         """F-01: Testlinks nur mit url und titel; übernommene Punkte oder Texte sind Fehler."""

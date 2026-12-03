@@ -1,5 +1,5 @@
 {
- "hinweis": "Quellenfreigabe Pilot Bestpreis-Mix (D7, docs/recherche-eigene-preissuche.md Abschnitt 8). automatisch=true nur nach dokumentierter Prüfung von robots.txt, Nutzungsbedingungen/AGB und technischer Erreichbarkeit; sonst erscheint die Quelle nur als Link. Keine Rechtsberatung. Prüfungen am 21.11.2026 mit Python urllib, ehrlicher User-Agent (Kaufberatung-Preispilot), ein Abruf je Seite.",
+ "hinweis": "Quellenfreigabe Pilot Bestpreis-Mix (D7, docs/recherche-eigene-preissuche.md Abschnitt 8). automatisch=true nur nach dokumentierter Prüfung von robots.txt, Nutzungsbedingungen/AGB und technischer Erreichbarkeit; sonst erscheint die Quelle nur als Link. Keine Rechtsberatung. Prüfungen am 21.11.2026 mit Python urllib, ehrlicher User-Agent (Kaufberatung-Preispilot), ein Abruf je Seite. Nachprüfung und neue Quellen am 03.12.2026 (D34): MediaMarkt und Galaxus freigegeben; idealo verbietet automatischen Abruf in den Nutzungsbedingungen; MEDIMAX, EP:, billiger.de offen beim Besitzer; Coolblue ohne EAN.",
  "quellen": [
   {
    "id": "saturn",
@@ -60,16 +60,21 @@
    "name": "MediaMarkt",
    "domain": "www.mediamarkt.de",
    "typ": "shop",
-   "automatisch": false,
-   "verkaeufer": ["MediaMarkt", "MEDIAMARKT", "MMS E-Commerce GmbH"],
+   "automatisch": true,
+   "verkaeufer": [],
    "versandregel": null,
    "pruefung": {
-    "datum": "2026-11-21",
-    "robots": "robots.txt liefert 403 (Server cloudflare, Sperrseite) – nicht prüfbar.",
-    "agb": "https://www.mediamarkt.de/de/legal/nutzungsbedingungen: 403, nicht prüfbar.",
-    "technik": "Cloudflare-Sperre gegen einfachen Abruf (am 20.11.2026 waren Produktseiten noch erreichbar). Nicht umgehen.",
-    "ergebnis": "nur Link"
-   }
+    "datum": "2026-12-03",
+    "robots": "200 (am 21.11.2026 noch 403); User-agent * sperrt u. a. *de/list/*_*, /api/…, Musik-CD-Produktseiten; Produktseiten /de/product/ sonst nicht gesperrt. Kommentar „allowing ai crawlers“.",
+    "agb": "https://www.mediamarkt.de/de/legal/nutzungsbedingungen (Stand September 2025, gleicher Stand wie Saturn): keine Klausel zu Crawlern, Bots, Scraping, Data Mining oder TDM-Vorbehalt gefunden (Volltext per urllib gelesen, Stichwortsuche).",
+    "technik": "Produktseiten 200 ohne Sperrseite mit JSON-LD und Preisfeld (03.12.2026, ehrlicher User-Agent). Bei 403/Challenge gilt die Quelle im Lauf als nicht abrufbar; die Cloudflare-Sperre vom 21.11.2026 kann wiederkommen.",
+    "ergebnis": "freigegeben",
+    "vorher": "21.11.2026 nur Link (robots.txt und Nutzungsbedingungen 403)"
+   },
+   "verkaeufer_nachweis": "mms_preisfeld",
+   "mms_praefix": "Media:de:",
+   "verkaeufer_hinweis": "Plattform wie Saturn: JSON-LD nennt keinen Verkäufer. Eigenes Angebot nur, wenn das eingebettete Preisfeld des Artikels (id Media:de:<sku>) isProductOfTypeMarketplace=false und denselben Preis zeigt. Beleg 03.12.2026: Seite …-134709790 (Ninja AF500EU): JSON-LD-Artikel sku 2925590 = eigenes Angebot 224,99 € (Preisfeld gleich, nicht Marktplatz); Artikel 134709790 derselben Seite = Marktplatz 216 €.",
+   "gesperrte_pfade": ["/de/search", "/de/list/", "/api/"]
   },
   {
    "id": "heise",
@@ -97,10 +102,96 @@
    "verkaeufer": [],
    "versandregel": null,
    "pruefung": {
-    "datum": "2026-11-21",
-    "robots": "robots.txt liefert 403 (Server AkamaiGHost, Sperrseite) – nicht prüfbar.",
-    "agb": "Nutzungsbedingungen von idealo.de nicht abrufbar (403), nicht geprüft.",
-    "technik": "Akamai-Sperre gegen einfachen Abruf. Nicht umgehen.",
+    "datum": "2026-12-03",
+    "robots": "03.12.2026: 200 (am 21.11.2026 noch 403).",
+    "agb": "https://www.idealo.de/legal/agb (03.12.2026 gelesen): Ziffer 10.2 verbietet Nutzenden ausdrücklich den automatisierten Zugriff auf die Vergleichsportale, „vor allem Scraping“.",
+    "technik": "nicht geprüft (Nutzungsbedingungen schließen den Abruf aus).",
+    "ergebnis": "nur Link"
+   }
+  },
+  {
+   "id": "galaxus",
+   "name": "Galaxus",
+   "domain": "www.galaxus.de",
+   "typ": "shop",
+   "automatisch": true,
+   "verkaeufer": ["Galaxus", "Galaxus Deutschland GmbH"],
+   "verkaeufer_nachweis": "galaxus_angebotstyp",
+   "verkaeufer_hinweis": "JSON-LD nennt keinen Verkäufer; Galaxus hat einen Marktplatz. Eigenes Angebot nur, wenn der Seitenzustand (__NEXT_DATA__) für den Artikel (databaseId = sku) shopOfferType RETAIL und denselben Preis zeigt. Beleg 03.12.2026: Ninja AF500 (37855289) RETAIL 202,54 € = JSON-LD; Händlerangebote dort MARKETPLACE.",
+   "gesperrte_pfade": ["/de/search", "/de/Search", "/de/explore", "/de/Explore", "/de/comparison/", "/de/Comparison/", "/de/user/", "/de/User/"],
+   "versandregel": null,
+   "pruefung": {
+    "datum": "2026-12-03",
+    "robots": "200; User-agent * sperrt u. a. */search, */explore, */comparison/, */user/, /Files; Produktseiten /de/s2/product/ nicht gesperrt.",
+    "agb": "https://www.galaxus.de/de/guide/5 (AGB, Stand August 2026): keine Klausel zu automatischem Abruf, Crawlern oder Scraping. Die Community-Nutzungsbedingungen (guide/24) nennen Text- und Data-Mining nur als eigenes Recht von Galaxus an Community-Inhalten (Texte, Bilder), kein Vorbehalt gegen das Lesen von Preisen (Volltext per urllib gelesen, Stichwortsuche).",
+    "technik": "Produktseiten 200 ohne Sperrseite mit JSON-LD (EAN, Preis, Verfügbarkeit) und Seitenzustand (03.12.2026, ehrlicher User-Agent). Versand nicht im JSON-LD: ohne Versandregel steht „zzgl. Versand“.",
+    "ergebnis": "freigegeben"
+   }
+  },
+  {
+   "id": "medimax",
+   "name": "MEDIMAX",
+   "domain": "www.medimax.de",
+   "typ": "shop",
+   "automatisch": false,
+   "verkaeufer": [],
+   "versandregel": null,
+   "pruefung": {
+    "datum": "2026-12-03",
+    "robots": "200; Produktseiten /p/<nr>/ nicht gesperrt.",
+    "agb": "https://www.medimax.de/agb-common: keine Klausel zu automatischem Abruf gefunden. Verkäufer ist laut Ziffer 1/2 der jeweilige rechtlich selbständige MEDIMAX-Markt, nicht die Zentrale.",
+    "technik": "Produktseiten 200 mit JSON-LD (EAN, Preis, InStock), aber ohne Verkäufer und ohne Zustand.",
+    "ergebnis": "nur Link",
+    "offen": "Besitzer: zählt ein Angebot eines selbständigen MEDIMAX-Markts als „Verkäufer = Shop selbst“? Dann braucht es eine eigene Nachweisregel."
+   }
+  },
+  {
+   "id": "ep",
+   "name": "EP:",
+   "domain": "www.ep.de",
+   "typ": "shop",
+   "automatisch": false,
+   "verkaeufer": [],
+   "versandregel": null,
+   "pruefung": {
+    "datum": "2026-12-03",
+    "robots": "200; gleiche Plattform und Regeln wie MEDIMAX; Produktseiten /p/<nr>/ nicht gesperrt.",
+    "agb": "https://www.ep.de/agb-common: keine Klausel zu automatischem Abruf gefunden. Verkäufer ist laut Ziffer 1/2 der jeweilige rechtlich selbständige EP:Händler.",
+    "technik": "Produktseiten 200 mit JSON-LD (EAN, Preis, InStock), aber ohne Verkäufer und ohne Zustand.",
+    "ergebnis": "nur Link",
+    "offen": "Besitzer: wie MEDIMAX."
+   }
+  },
+  {
+   "id": "billiger",
+   "name": "billiger.de",
+   "domain": "www.billiger.de",
+   "typ": "vergleich",
+   "automatisch": false,
+   "verkaeufer": [],
+   "versandregel": null,
+   "pruefung": {
+    "datum": "2026-12-03",
+    "robots": "200; Produktseiten /products/ nicht gesperrt.",
+    "agb": "https://www.billiger.de/info/legal/nutzungsbedingungen (ohne Datum): kein ausdrückliches Verbot automatischen Abrufs, aber „Reproduktion, Vervielfältigung oder Modifikation“ von Suchergebnissen und Texten nur mit schriftlicher Genehmigung von solute.",
+    "technik": "Produktseiten 200 mit JSON-LD (EAN, Angebote mit Händlernamen wie amazon.de und coolblue, Preis, Zustand); Lieferbarkeit und Versand fehlen im JSON-LD.",
+    "ergebnis": "nur Link",
+    "offen": "Besitzer (wie O8 bei heise): Vervielfältigungsklausel bewerten. Brächte Angebote von Shops mit Bot-Sperre (Amazon, Coolblue u. a.); bräuchte eigene Auswertung wie heise."
+   }
+  },
+  {
+   "id": "coolblue",
+   "name": "Coolblue",
+   "domain": "www.coolblue.de",
+   "typ": "shop",
+   "automatisch": false,
+   "verkaeufer": [],
+   "versandregel": null,
+   "pruefung": {
+    "datum": "2026-12-03",
+    "robots": "200 (am 20.11.2026 noch 403); Produktseiten /produkt/ nicht gesperrt.",
+    "agb": "https://www.coolblue.de/c/allgemeine-geschaeftsbedingungen.html: keine Klausel zu automatischem Abruf gefunden.",
+    "technik": "Produktseite 200, JSON-LD ohne EAN und ohne Verkäufer: Zuordnung über EAN (Grundregel) nicht möglich.",
     "ergebnis": "nur Link"
    }
   }

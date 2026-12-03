@@ -18,7 +18,11 @@ Regeln (Abschnitt 6, Punkt 5): Ein Angebot zählt nur, wenn
   - der Verkäufer der Shop selbst ist (Name aus quellen.json „verkaeufer“), kein Marktplatzhändler. Saturn nennt im
     JSON-LD keinen Verkäufer; dort gilt ein Angebot nur, wenn das eingebettete Preisfeld des Artikels
     (CofrPriceFeature, id Saturn:de:<sku>) isProductOfTypeMarketplace=false und denselben Preis zeigt
-    („verkaeufer_nachweis“: „mms_preisfeld“). Fehlt der Nachweis, zählt das Angebot nicht.
+    („verkaeufer_nachweis“: „mms_preisfeld“). Fehlt der Nachweis, zählt das Angebot nicht. MediaMarkt gleich, mit
+    Präfix Media:de: (D34). Galaxus nennt im JSON-LD ebenfalls keinen Verkäufer; dort gilt ein Angebot nur, wenn
+    der eingebettete Seitenzustand (__NEXT_DATA__) für den Artikel (databaseId = sku) überall shopOfferType RETAIL
+    und denselben Preis zeigt („verkaeufer_nachweis“: „galaxus_angebotstyp“, D34); MARKETPLACE, REFURBISHED oder
+    widersprüchliche Angaben zählen nicht.
 Versand: aus dem JSON-LD (shippingDetails, Ziel DE oder ohne Ziel), sonst Versandregel der Quelle (mit Beleg),
 sonst unbekannt („zzgl. Versand“). Die Herkunft steht in versand_herkunft.
 
@@ -372,6 +376,66 @@ def mms_preisfeld(text, praefix, sku):
     return funde.pop() if len(funde) == 1 else None
 
 
+_NEXT_TAG = re.compile(r"<script\b([^>]*)>", re.I)
+_NEXT_ID = re.compile(r"""\bid\s*=\s*["']?__NEXT_DATA__["']?(?=[\s>/]|$)""", re.I)
+_NEXT_TYP = re.compile(r"""\btype\s*=\s*["']?application/json["']?(?=[\s>/]|$)""", re.I)
+
+
+def next_zustand(text):
+    """D34: eingebetteten Seitenzustand von Galaxus (Next.js) lesen. Enge Positivliste nach der echten Seite vom
+    03.12.2026: genau ein Skript-Tag mit id="__NEXT_DATA__" und type="application/json", Inhalt bis zum nächsten
+    </script> ist vollständiges JSON-Objekt ohne doppelte Schlüssel; kein Skript-Tag mit mehrfach gesetztem Attribut
+    (wie D7-R8-01). Sonst None (kein Nachweis)."""
+    if seitenzerlegung(text).mehrdeutig:
+        return None
+    funde = []
+    for m in _NEXT_TAG.finditer(text):
+        attr = m.group(1)
+        if "__NEXT_DATA__" not in attr:
+            continue
+        if not (_NEXT_ID.search(attr) and _NEXT_TYP.search(attr)):
+            return None  # anders deklariert: mehrdeutig
+        ende = text.find("</script", m.end())
+        if ende < 0:
+            return None
+        funde.append(text[m.end():ende])
+    if len(funde) != 1:
+        return None
+    try:
+        zustand = json.loads(funde[0], object_pairs_hook=_ohne_doppelte)
+    except ValueError:  # auch DoppelterSchluessel
+        return None
+    return zustand if isinstance(zustand, dict) else None
+
+
+def galaxus_angebot(text, sku):
+    """Galaxus (D34): JSON-LD nennt keinen Verkäufer. Im Seitenzustand trägt jedes Produktobjekt des Artikels
+    (databaseId = sku) das Hauptangebot (offer.shopOfferType: RETAIL = Galaxus selbst, MARKETPLACE = Händler,
+    REFURBISHED) und dessen Preis (price.amountInclusive, currency EUR). Rückgabe (angebotstyp, betrag) oder None,
+    falls nicht eindeutig belegt: Alle Objekte des Artikels mit offer oder price müssen beides vollständig tragen und
+    übereinstimmen."""
+    if not isinstance(sku, str) or not re.fullmatch(r"[0-9]{1,12}", sku):
+        return None
+    zustand = next_zustand(text)
+    if zustand is None:
+        return None
+    ziel = int(sku)
+    funde = set()
+    for o in _alle_objekte(zustand):
+        did = o.get("databaseId")
+        if isinstance(did, bool) or did != ziel or not ("offer" in o or "price" in o):
+            continue
+        offer, preis = o.get("offer"), o.get("price")
+        if not (isinstance(offer, dict) and isinstance(offer.get("shopOfferType"), str)
+                and isinstance(preis, dict) and preis.get("currency") == "EUR"):
+            return None  # unvollständig: kein Nachweis
+        betrag = zahl(preis.get("amountInclusive"))
+        if not betrag_ok(betrag):
+            return None
+        funde.add((offer["shopOfferType"], betrag))
+    return funde.pop() if len(funde) == 1 else None
+
+
 def pruefe_angebot(o, modell, quelle, text="", sku=None):
     """(gueltig, grund, daten) für ein einzelnes Offer."""
     preis, cur = preis_von(o)
@@ -392,6 +456,17 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
             verk = quelle["name"]
             daten["verkaeufer"] = verk + " (Seitenzustand: kein Marktplatz)"
             daten["versand_seite"] = f[2]
+    if not verk and quelle.get("verkaeufer_nachweis") == "galaxus_angebotstyp" and preis is not None:
+        f = galaxus_angebot(text, sku)
+        if f is None:
+            daten["verkaeufer"] = None
+        elif f[0] != "RETAIL":
+            return False, f"Angebot nicht vom Shop ({f[0]}, Seitenzustand)", daten
+        elif not betrag_ok(preis) or abs(f[1] - preis) > 0.005:
+            return False, f"Preis im Seitenzustand ({f[1]}) passt nicht zum JSON-LD", daten
+        else:
+            verk = quelle["name"]
+            daten["verkaeufer"] = verk + " (Seitenzustand: Eigenangebot)"
     if not betrag_ok(preis):
         return False, "kein Preis", daten
     if cur != "EUR":

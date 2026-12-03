@@ -55,7 +55,7 @@ class Daten(unittest.TestCase):
             self.assertEqual(q["automatisch"], p["ergebnis"] == "freigegeben", q["id"])
 
     def test_gesperrte_quellen_nur_link(self):
-        for qid in ("mediamarkt", "idealo"):
+        for qid in ("idealo", "medimax", "ep", "billiger", "coolblue"):   # MediaMarkt seit D34 freigegeben
             self.assertFalse(QUELLEN[qid]["automatisch"], qid)
 
     def test_heise_freigabe_mit_besitzerentscheid(self):
@@ -280,8 +280,10 @@ class Lauf(unittest.TestCase):
     ROBOTS = {"preisvergleich.heise.de": "User-agent: *\nDisallow: /redir/\n",
               "www.saturn.de": "User-Agent: *\nDisallow: /de/search\n",
               "www.alternate.de": "User-agent: *\nDisallow: /rest/\n",
-              "www.proshop.de": "User-agent: *\nDisallow: /Basket/\n"}
-    SEITEN = {"alternate": "alternate_lg65.html", "saturn": "saturn_s90h.html", "proshop": "proshop_ninja.html"}
+              "www.proshop.de": "User-agent: *\nDisallow: /Basket/\n",
+              "www.mediamarkt.de": "User-Agent: *\nDisallow: /de/search\n"}
+    SEITEN = {"alternate": "alternate_lg65.html", "saturn": "saturn_s90h.html", "proshop": "proshop_ninja.html",
+              "mediamarkt": "saturn_s90h.html"}   # D34: gleiche Plattform, Präfix im Seitenzustand angepasst
 
     def holen_fabrik(self, gesperrt=()):
         aufrufe = []
@@ -295,8 +297,10 @@ class Lauf(unittest.TestCase):
                 return self.ROBOTS[host]
             if host == "preisvergleich.heise.de":
                 return '<script>var x = {"offers": [{"raw_price": 9999.0, "merchant_name": "Teuer"}]};</script>'
-            qid = {"www.saturn.de": "saturn", "www.alternate.de": "alternate", "www.proshop.de": "proshop"}[host]
-            return vorlage(self.SEITEN[qid])
+            qid = {"www.saturn.de": "saturn", "www.alternate.de": "alternate", "www.proshop.de": "proshop",
+                   "www.mediamarkt.de": "mediamarkt"}[host]
+            text = vorlage(self.SEITEN[qid])
+            return text.replace("Saturn:de:", "Media:de:") if qid == "mediamarkt" else text
         return holen, aufrufe
 
     def modelle(self):
@@ -312,8 +316,9 @@ class Lauf(unittest.TestCase):
         self.assertEqual(m["lg_c6elb_65"]["quellen"]["idealo"]["status"], "nur Link")
         self.assertEqual(m["lg_c6elb_65"]["quellen"]["heise"]["status"], "kein gültiges Angebot")  # 9999 € > Korridor
         # keine nicht freigegebene Quelle abgerufen, robots.txt je Quelle einmal
-        self.assertFalse([u for u in aufrufe if "idealo" in u or "mediamarkt" in u])
-        self.assertEqual(sum(u.endswith("robots.txt") for u in aufrufe), 4)
+        self.assertFalse([u for u in aufrufe if "idealo" in u])
+        self.assertEqual(sum(u.endswith("robots.txt") for u in aufrufe), 5)   # D34: MediaMarkt dazu
+        self.assertEqual(m["sam_s90h_65"]["quellen"]["mediamarkt"]["angebote"][0]["haendler"], "MediaMarkt")
         self.assertEqual(erg["stand"], "2026-11-21T06:00:00+00:00")
 
     def test_sperre_gilt_fuer_ganzen_lauf(self):
@@ -518,9 +523,10 @@ class Runde2(unittest.TestCase):
                 q["automatisch"] = "false"
         self.assertTrue(any("true oder false" in f for f in s.pruefe_daten(quellen, list(MODELLE.values()))))
         aufrufe = []
-        erg = s.lauf(quellen, [MODELLE["lg_c6elb_65"]], holen=lambda u: aufrufe.append(u) or "User-agent: *\n", pause=0)
+        # D34: Modell mit fester MediaMarkt-URL (LG hat keine mehr)
+        erg = s.lauf(quellen, [MODELLE["sam_s90h_65"]], holen=lambda u: aufrufe.append(u) or "User-agent: *\n", pause=0)
         self.assertFalse([u for u in aufrufe if "mediamarkt" in u])
-        self.assertEqual(erg["modelle"]["lg_c6elb_65"]["quellen"]["mediamarkt"]["status"], "nur Link")
+        self.assertEqual(erg["modelle"]["sam_s90h_65"]["quellen"]["mediamarkt"]["status"], "nur Link")
 
     def test_d7_07_aehnliche_namen_ohne_alias_getrennt(self):
         a = lambda h, v: {"quelle": "heise", "haendler": h, "preis": 969, "versand": v, "gesamt": 969 + v}
@@ -1032,6 +1038,90 @@ class Runde8(unittest.TestCase):
         for typ in ("text/not-ld+json", "application/ld+jsonx", "x-application/ld+json"):
             self.assertTrue(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), typ)
         self.assertFalse(s.ist_challenge("<script type=' Application/LD+JSON '>{}</script>" + captcha, "text/html"))
+
+
+class NeueQuellenD34(unittest.TestCase):
+    """D34 (03.12.2026): MediaMarkt über das MMS-Preisfeld (Präfix Media:de:), Galaxus über den Angebotstyp im
+    Seitenzustand (__NEXT_DATA__). Vorlage galaxus_ninja.html: gekürzte echte Seite vom 03.12.2026."""
+    # Galaxus führt die AF500 unter einer anderen EAN als das Pilotmodell; für die Auswertung ein Modell mit dieser EAN
+    m_gx = dict(MODELLE["af_ninja_af500"], eans=["0622356270366"])
+
+    def gx(self, text=None):
+        return s.auswerten_seite(text if text is not None else vorlage("galaxus_ninja.html"), self.m_gx,
+                                 QUELLEN["galaxus"], "L", "Z")
+
+    def test_freigaben(self):
+        for qid in ("mediamarkt", "galaxus"):
+            self.assertTrue(QUELLEN[qid]["automatisch"], qid)
+            self.assertEqual(QUELLEN[qid]["pruefung"]["datum"], "2026-12-03")
+        self.assertEqual(QUELLEN["mediamarkt"]["mms_praefix"], "Media:de:")
+        self.assertEqual(QUELLEN["galaxus"]["verkaeufer_nachweis"], "galaxus_angebotstyp")
+        for qid in ("medimax", "ep", "billiger", "coolblue"):
+            self.assertFalse(QUELLEN[qid]["automatisch"], qid)
+        self.assertIn("Scraping", QUELLEN["idealo"]["pruefung"]["agb"])
+
+    def test_mediamarkt_preisfeld_mit_eigenem_praefix(self):
+        text = vorlage("saturn_ninja.html").replace("Saturn:de:", "Media:de:")
+        g, _ = s.auswerten_seite(text, MODELLE["af_ninja_af500"], QUELLEN["mediamarkt"], "L", "Z")
+        self.assertEqual([(a["haendler"], a["gesamt"]) for a in g], [("MediaMarkt", 219.99)])
+        # Saturn-Präfix auf einer MediaMarkt-Quelle ist kein Nachweis
+        g, prot = s.auswerten_seite(vorlage("saturn_ninja.html"), MODELLE["af_ninja_af500"], QUELLEN["mediamarkt"], "L", "Z")
+        self.assertEqual(g, [])
+        self.assertIn("Verkäufer fehlt oder nicht belegt", [p["grund"] for p in prot])
+
+    def test_galaxus_eigenangebot(self):
+        g, _ = self.gx()
+        self.assertEqual([(a["haendler"], a["preis"], a["versand"], a["gesamt"]) for a in g], [("Galaxus", 202.54, None, None)])
+
+    def test_galaxus_ean_des_pilotmodells_passt_nicht(self):
+        g, prot = s.auswerten_seite(vorlage("galaxus_ninja.html"), MODELLE["af_ninja_af500"], QUELLEN["galaxus"], "L", "Z")
+        self.assertEqual(g, [])
+        self.assertTrue(prot[0]["grund"].startswith("EAN passt nicht"))
+
+    def test_galaxus_marktplatz_und_refurbished_verworfen(self):
+        for typ in ("MARKETPLACE", "REFURBISHED"):
+            g, prot = self.gx(vorlage("galaxus_ninja.html").replace('"shopOfferType":"RETAIL","id":"T2705624"',
+                                                                     f'"shopOfferType":"{typ}","id":"T2705624"'))
+            self.assertEqual(g, [], typ)
+            self.assertIn(f"Angebot nicht vom Shop ({typ}, Seitenzustand)", [p["grund"] for p in prot])
+
+    def test_galaxus_preis_abweichend(self):
+        g, prot = self.gx(vorlage("galaxus_ninja.html").replace('"amountInclusive":202.54', '"amountInclusive":182.28'))
+        self.assertEqual(g, [])
+        self.assertTrue(any("passt nicht zum JSON-LD" in p["grund"] for p in prot), prot)
+
+    def test_galaxus_kein_eindeutiger_nachweis(self):
+        t = vorlage("galaxus_ninja.html")
+        zustand = t[t.index('<script id="__NEXT_DATA__"'):t.index("</body>")]
+        varianten = {
+            "ohne_zustand": t.replace(zustand, ""),
+            "zwei_zustaende": t.replace(zustand, zustand + zustand),
+            # nur ein Objekt des Artikels widerspricht (Variante mit anderem Typ bzw. Preis)
+            "widerspruch_typ": t.replace('"shopOfferType":"RETAIL","id":"T2705624"}}}', '"shopOfferType":"MARKETPLACE","id":"T2705624"}}}', 1),
+            "widerspruch_preis": t.replace('"amountInclusive":202.54,"currency":"EUR","amountExclusive":170.2}', '"amountInclusive":199,"currency":"EUR","amountExclusive":170.2}', 1),
+            "doppelter_schluessel": t.replace('"databaseId":37855289,"gtin"', '"databaseId":37855289,"databaseId":37855289,"gtin"'),
+            "ohne_waehrung": t.replace('"currency":"EUR","amountExclusive":170.2,"__typename"', '"currency":"CHF","amountExclusive":170.2,"__typename"'),
+            "nur_angebot_ohne_preis": t.replace('"price":{"amountInclusive":202.54,"currency":"EUR","amountExclusive":170.2,"__typename":"VatMoney"},', ""),
+            "anderer_typ_attribut": t.replace('type="application/json"', 'type="text/javascript"'),
+            "attribut_doppelt": t.replace('<script id="__NEXT_DATA__"', '<script id="__NEXT_DATA__" id="x"'),
+            "unvollstaendig": t.replace("}}}}}}}}</script>", "}}}}}}}</script>"),
+        }
+        for name, text in varianten.items():
+            self.assertNotEqual(text, t, name)
+            self.assertIsNone(s.galaxus_angebot(text, "37855289"), name)
+            g, prot = self.gx(text)
+            self.assertEqual(g, [], name)
+
+    def test_galaxus_sku_und_databaseid_streng(self):
+        t = vorlage("galaxus_ninja.html")
+        for sku in (None, "", "37855289 ", "0x1", "１２", 37855289):
+            self.assertIsNone(s.galaxus_angebot(t, sku), repr(sku))
+        self.assertIsNone(s.galaxus_angebot(t.replace('"databaseId":37855289', '"databaseId":"37855289"'), "37855289"))
+        self.assertIsNone(s.galaxus_angebot(t.replace('"databaseId":37855289', '"databaseId":true'), "1"))
+        self.assertEqual(s.galaxus_angebot(t, "46702185"), ("RETAIL", 219.0))
+
+    def test_galaxus_vorlage_unverdaechtig(self):
+        self.assertFalse(s.ist_challenge(vorlage("galaxus_ninja.html"), "text/html"))
 
 
 if __name__ == "__main__":

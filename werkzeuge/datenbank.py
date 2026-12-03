@@ -32,7 +32,8 @@ TEST_SCHLUESSEL = {"url", "titel"}   # F-01: Testberichte nur als Link, keine ü
 # F-07: Positivliste der Preisquellen. Shops: Domain muss in daten/quellen.json mit automatisch: true stehen (Händlername
 # = Name dort). Herstellershops: nur für Modelle genau dieses Herstellers. Neue Einträge nur hier im Code (Prüfung nötig);
 # die Datenpflege-Routine darf nur daten/produkte/*.json ändern und kann die Liste nicht erweitern.
-PREIS_SHOPS = ("www.saturn.de", "www.alternate.de", "www.proshop.de")
+PREIS_SHOPS = ("www.saturn.de", "www.alternate.de", "www.proshop.de",
+               "www.mediamarkt.de", "www.galaxus.de")   # D34 (03.12.2026): MediaMarkt, Galaxus nach Quellenprüfung
 HERSTELLERSHOPS = {
     "samsung": {"www.samsung.com"}, "lg": {"www.lg.com"}, "ecovacs": {"www.ecovacs.com"}, "sonos": {"www.sonos.com"},
     "bosch": {"www.bosch-home.com"}, "shark": {"www.sharkninja.de"}, "ninja": {"www.sharkninja.de"}, "bose": {"www.bose.de"},

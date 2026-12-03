@@ -482,6 +482,16 @@ def main():
         aus["saturn_eigenes_angebot"] = (None if f is None else
                                          {"marktplatz": f[0], "preis": f[1], "versand": f[2],
                                           "als_preis_nutzbar": (f[0] is False and f[1] is not None)})
+    # Galaxus-Produktseite (D34): eigenes Angebot nur, wenn der Seitenzustand RETAIL und denselben Preis wie das
+    # JSON-LD zeigt (sonst Marktplatz, Refurbished oder unklar)
+    m = re.search(r"/product/[^/?#]*-(\d+)$", urllib.parse.urlsplit(url).path)
+    if m and urllib.parse.urlsplit(url).hostname == "www.galaxus.de":
+        f = sa.galaxus_angebot(text or "", m.group(1))
+        ld = {sa.preis_von(o)[0] for b in sa.jsonld_bloecke(text or "") for p in sa.produkte(b)
+              if str(p.get("sku")) == m.group(1) for o in sa.angebote_von(p)}
+        aus["galaxus_eigenes_angebot"] = (None if f is None else
+                                          {"angebotstyp": f[0], "preis": f[1],
+                                           "als_preis_nutzbar": f[0] == "RETAIL" and ld == {f[1]}})
     if n_text:
         aus["text"] = sichtbarer_text(text or "")[:n_text]
     print(json.dumps(aus, ensure_ascii=False, indent=1, default=str))
