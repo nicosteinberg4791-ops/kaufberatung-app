@@ -188,7 +188,9 @@ KURZ = {"lg_c6elb": "LG C6ELB", "lg_c69lb": "LG C69LB", "sam_s90h": "Samsung S90
         "af_cosori_tt": "Cosori Turbo Tower", "af_medion_p20": "Medion P20 XXL", "af_cosori_r901": "Cosori R901",
         "af_caso_3186": "Caso DuoChef", "af_aeg_aafd11b": "AEG AAFD11B", "af_rh_27680": "Russell Hobbs 27680", "af_ninja_dz400": "Ninja DZ400",
         "af_tefal_ey942": "Tefal EY942", "af_gastroback_42586": "Gastroback 42586", "af_ninja_af500": "Ninja AF500"}
-ENDE = "2026-12-01"
+# Nur Anzeige im Ratgeber („läuft … bis einschließlich“); der Workflow hat seit 03.12.2026 keine Laufzeitgrenze mehr
+# (Besitzer: ohne Enddatum, Anzeige weit entfernt). Vor diesem Datum neu entscheiden.
+ENDE = "2027-12-31"
 
 
 WARTE_429 = 30          # Sekunden nach HTTP 429 ohne brauchbares Retry-After

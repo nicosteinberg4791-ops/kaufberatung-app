@@ -5,7 +5,7 @@
 # Versand, bleibt der alte Stand online und der nächste Lauf meldet dasselbe Ereignis erneut.
 # Secrets: NTFY_TOPIC (Pflicht), WUNSCHPREISE (optional, JSON), Web Push an die App (optional, D6): VAPID_PRIVAT
 # (privater Absenderschlüssel als JWK) und PUSH_ABO (Abo aus der App, „Push einrichten“). Werte stehen nie im Repo oder Log.
-# Endet am 01.12.2026 (der Lauf beendet sich danach selbst; Workflow dann deaktivieren).
+# Ohne Laufzeitgrenze (Besitzer 03.12.2026; vorher bis 01.12.2026). Angezeigtes Ende im Ratgeber: ENDE in preiswecker.py.
 name: Preisabfrage
 
 on:
@@ -36,16 +36,7 @@ jobs:
     env:
       TZ: Europe/Berlin
     steps:
-      - name: Laufzeit prüfen (bis 01.12.2026)
-        id: ende
-        run: |
-          if [ "$(date +%F)" \> "2026-12-01" ]; then
-            echo "Preiswecker beendet (lief bis 01.12.2026), nichts zu tun."
-            echo "aus=1" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Secret NTFY_TOPIC vorhanden
-        if: steps.ende.outputs.aus != '1'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
@@ -55,11 +46,9 @@ jobs:
           fi
 
       - name: Repo holen
-        if: steps.ende.outputs.aus != '1'
         uses: actions/checkout@v5
 
       - name: gh-pages als eigenen Arbeitsbaum einbinden
-        if: steps.ende.outputs.aus != '1'
         run: |
           git fetch --no-tags --depth=1 origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
           git worktree add -B gh-pages .veroeffentlichung origin/gh-pages
@@ -68,7 +57,6 @@ jobs:
 
       - name: Preise abrufen und preise.json schreiben (noch kein Push)
         id: abfrage
-        if: steps.ende.outputs.aus != '1'
         env:
           WUNSCHPREISE: ${{ secrets.WUNSCHPREISE }}
         run: |
@@ -79,7 +67,6 @@ jobs:
           [ "$rc" = 0 ] || [ "$rc" = 3 ]
 
       - name: Benachrichtigung über ntfy
-        if: steps.ende.outputs.aus != '1'
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TESTNACHRICHT: ${{ inputs.testnachricht }}
@@ -105,7 +92,6 @@ jobs:
 
       - name: Benachrichtigung per Web Push an die App
         id: webpush
-        if: steps.ende.outputs.aus != '1'
         env:
           PUSH_ABO: ${{ secrets.PUSH_ABO }}
           VAPID_PRIVAT: ${{ secrets.VAPID_PRIVAT }}
@@ -139,17 +125,16 @@ jobs:
           fi
 
       - name: preise.json auf gh-pages pushen (erst nach erfolgreichem Versand)
-        if: steps.ende.outputs.aus != '1'
         run: python3 -X utf8 -I werkzeuge/preise_aktualisieren.py --nur-push
 
       - name: Totalausfall melden
-        if: steps.ende.outputs.aus != '1' && steps.abfrage.outputs.rc == '3'
+        if: steps.abfrage.outputs.rc == '3'
         run: |
           echo "::error::Kein einziges Modell gelesen (siehe Schritt Preise abrufen). heise-Sperre nicht umgehen, der Besitzer prüft."
           exit 1
 
       - name: Ungültiges Web-Push-Abo melden
-        if: steps.ende.outputs.aus != '1' && steps.webpush.outputs.ungueltig == '1'
+        if: steps.webpush.outputs.ungueltig == '1'
         run: |
           echo "::error::Web-Push-Abo ungültig (404/410). In der App „Push einrichten“ tippen und Secret PUSH_ABO erneuern."
           exit 1

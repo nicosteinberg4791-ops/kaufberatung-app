@@ -3,6 +3,7 @@
 Rahmen der Live-Seite, preise_aktualisieren mit Testabruf. Nur Standardbibliothek; node nur für die Syntaxprüfung (falls da).
 Aufruf: powershell -File tests/alle-tests.ps1  (oder python -I -m unittest discover -s tests)"""
 import base64
+import datetime
 import json
 import os
 import re
@@ -1687,6 +1688,17 @@ class Workflow(unittest.TestCase):
         for verboten in ("ein bis zwei Minuten", "Damit es zuverlässig ankommt"):
             self.assertNotIn(verboten, a)
         self.assertIn("Eine Zustellung ist nicht garantiert", a)
+
+    def test_ohne_laufzeitgrenze(self):
+        """Besitzer 03.12.2026: Preiswecker ohne Enddatum. Keine Datumsabschaltung im Workflow, kein Schritt-Überspringen;
+        das angezeigte Ende (preiswecker.ENDE, Ratgeber „bis einschließlich …“) ist ein gültiges Datum in der Zukunft."""
+        self.assertNotIn("date +%F", self.t)
+        self.assertNotIn("steps.ende", self.t)
+        self.assertNotRegex(self.t, r"\b20\d\d-\d\d-\d\d\b")
+        m = re.search(r'(?m)^ENDE = "(\d{4}-\d{2}-\d{2})"$',
+                      (WURZEL / "werkzeuge" / "preiswecker.py").read_text(encoding="utf-8"))
+        self.assertIsNotNone(m)
+        self.assertGreater(datetime.date.fromisoformat(m.group(1)), datetime.date.today())
 
 
 class WebPush(unittest.TestCase):
