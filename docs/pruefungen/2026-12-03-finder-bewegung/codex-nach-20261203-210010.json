@@ -1,0 +1,46 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Commit e22c19e verfehlt zwei Fertigkriterien. Die Pille animiert weiterhin Breite und Höhe, und die Commit-Nachricht enthält eine Mailadresse. Die Finder-Tests bestanden mit 71 von 71. Beide ursprünglichen Fehlerpfade von D38-04 sind korrigiert, beim Teilneuaufbau der Ergebnisliste bleibt jedoch ein weiterer Fall derselben Klasse offen.",
+  "befunde": [
+    {
+      "id": "D38-01",
+      "schwere": "schwer",
+      "titel": "Die Pille animiert weiterhin Breite und Höhe",
+      "datei": "app/finder/finder.js",
+      "zeile": 647,
+      "beleg": "In `docs/pruefungen/2026-12-03-finder-bewegung/auftrag.md:11` gilt weiterhin „Pille gleitet nur per `transform`“. Die Keyframes in `finder.js:648–649` enthalten zusätzlich `width` und `height`. Die absolute Positionierung hält die Pille aus dem Layoutfluss der Geschwister. Die Begründung zur Form der Eckradien und zur Schriftebene erklärt die Implementierungsentscheidung, lässt das Fertigkriterium aber unverändert.",
+      "auswirkung": "Bei unterschiedlich großen Chips interpoliert WAAPI neben der Position auch die Abmessungen. Das ausdrücklich festgelegte Bewegungsverhalten bleibt unerfüllt.",
+      "vorschlag": "Die Bewegung auf `transform` begrenzen oder das Fertigkriterium mit ausdrücklicher Freigabe des Besitzers anpassen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-06",
+      "schwere": "schwer",
+      "titel": "Mailadresse im Co-Autor-Trailer des Commits",
+      "datei": "Git-Commit e22c19e2509386745242d93bb58dcd825ca31e12",
+      "zeile": 0,
+      "beleg": "Das Fertigkriterium lautet „Keine Namen, lokalen Pfade oder Mailadressen in `git diff 709d8a5..HEAD` und `git log 709d8a5..HEAD`“. `git log 709d8a5..e22c19e --format=%B` enthält in Zeile 13 einen `Co-Authored-By`-Trailer mit einer Mailadresse.",
+      "auswirkung": "Die ursprünglichen Namensnennungen sind entfernt, die separate Vorgabe für die zu veröffentlichende Historie bleibt unerfüllt.",
+      "vorschlag": "Den Co-Autor-Trailer vor der Veröffentlichung bereinigen und den gesamten Commit-Bereich erneut prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-07",
+      "schwere": "mittel",
+      "titel": "Teilneuaufbau lässt Animationen entfernter Auswahlgruppen weiterlaufen",
+      "datei": "app/finder/finder.js",
+      "zeile": 750,
+      "beleg": "`fuelleErgebnis` merkt sich die sichtbare Pillenlage und leert danach die alten Teilbäume. `pillSetzen` erreicht nur Animationen an den neuen Elementen und behält laufende Einträge in `pillLauf`. Der Abschluss-Callback in Z. 653 überspringt entfernte Gruppen. Eine lesende Node-Probe mit dem vorhandenen DOM-Ersatz ergab nach fünf schnellen Sortierwechseln eine laufende Pille am aktuellen Element und vier laufende Pillen an entfernten Elementen.",
+      "auswirkung": "Schnelle Sortierwechsel halten überholte Animationen und deren Ziele mindestens bis zum Ende der Bewegung. Fertige Einträge können bis zum nächsten Aufräumaufruf referenziert bleiben.",
+      "vorschlag": "Nach dem Erfassen der sichtbaren Lage die Animationen der zu ersetzenden Gruppen abbrechen und aus `pillLauf` entfernen. Stehenbleibende Gruppen wie die Budget-Schnellwahl dabei weiterlaufen lassen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "D38-02",
+    "D38-03",
+    "D38-04",
+    "D38-05"
+  ],
+  "pruefgrenzen": "D38-02 ist anhand der Highlight-Regel in `finder.css:363`, der späteren Randregel und der ausgeblendeten Pille nachvollziehbar. Der gerenderte Kontrastmodus stammt aus der dokumentierten Selbstprüfung. Beim neuen Abräumen sind die Abbrüche auf die jeweilige Gruppe begrenzt. Der ResizeObserver kehrt bei laufender Pille vorher zurück. Die Ranglistenanimationen stehen in `gleitend`, das vor dem nächsten Ranglistenlauf geleert wird. Unter den geprüften Medienabfragen hängt nur die inzwischen korrigierte Pixeldichteabfrage von einem veränderlichen Abfragewert ab. Für D38-01 und D38-02 nennt die Einordnung keine Fehlerklasse. Alle aufgeführten mittleren Altbefunde waren als korrigiert eingeordnet. Den PowerShell-Gesamtlauf habe ich wegen seiner Dateioperationen im Nur-Lese-Auftrag nicht wiederholt. Dafür liegt die dokumentierte Selbstprüfung im Commit-Hook vor."
+}

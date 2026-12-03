@@ -1421,6 +1421,47 @@ test("Stufe 2 (Codex D38-04): freier Betrag mitten im Gleiten räumt Pille, Farb
   }
 });
 
+test("Stufe 2 (Codex D38-07): schnelle Sortierwechsel lassen nur die Pille der aktuellen Gruppe laufen", async () => {
+  const laeufe = [];
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: 90, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) {
+    const a = { kf, opt, id: opt && opt.id, ziel: this, playState: "running", cancel() { this.playState = "idle"; } };
+    laeufe.push(a); this._laeufe = (this._laeufe || []).concat([a]); return a;
+  };
+  Element.prototype.getAnimations = function () { return (this._laeufe || []).filter(a => a.playState !== "idle"); };
+  klonEinbauen();
+  try {
+    const farbe = e => ({ color: e.getAttribute("aria-pressed") === "true" || e.checked ? "rgb(255, 255, 255)" : "rgb(14, 18, 24)" });
+    const { dok } = await starte("#k=fernseher&s=ergebnis&b=500", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const sorten = () => alle(dok.body).filter(e => e.tagName === "INPUT" && e.attr.name === "sortierung");
+    const werte = sorten().map(e => e.attr.value);
+    assert.ok(werte.length >= 2, "mindestens zwei Sortierungen");
+    for (let n = 1; n <= 5; n++) {   // ohne dass eine Bewegung endet
+      const e = sorten().find(x => x.attr.value === werte[n % werte.length]);
+      e.checked = true; e.ausloesen("change");
+    }
+    const pillen = laeufe.filter(a => a.playState === "running" && /(^|\s)pille(\s|$)/.test(a.ziel.className || ""));
+    assert.equal(pillen.length, 1, "genau eine Pille läuft");
+    const drin = e => { for (let x = e; x; x = x.parentNode) if (x === dok.body) return true; return false; };
+    assert.ok(drin(pillen[0].ziel), "die laufende Pille hängt in der Seite");
+    assert.equal(laeufe.filter(a => a.playState === "running" && !drin(a.ziel)).length, 0, "keine Bewegung an entfernten Elementen");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; delete Element.prototype.getAnimations; klonAusbauen();
+  }
+});
+
 test("Stufe 2: Glasrand des Ratgebers auf nicht gewählten Auswahlflächen, Ziel behält Rand und Fläche unter der Pille", () => {
   const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const regel = sel => { const m = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[1].split(",").map(t => t.trim()).includes(sel)); return m.map(x => x[2]).join(";"); };

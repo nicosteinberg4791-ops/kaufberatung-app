@@ -595,6 +595,17 @@
       pillenVorher.set(g.getAttribute("data-pille"), l);
     }
   }
+  /* Gruppen, die gleich ersetzt werden (Teilneuaufbau): ihre Bewegungen nach dem Merken abbrechen und austragen, sonst
+     liefen überholte Pillen an entfernten Elementen bis zum Ende weiter (Codex D38-07). Stehenbleibende Gruppen
+     (Budget-Schnellwahl) gehen nicht hier durch; dort räumt pillSetzen ab. */
+  function pillenAbraeumen(teile) {
+    for (const g of pillenIn(teile)) {
+      for (const a of unsere(pillVon(g))) a.cancel();
+      for (const k of pillEintraege(g)) for (const a of unsere(k)) a.cancel();
+      schriftWeg(g);
+    }
+    pillLauf = pillLauf.filter(x => x.playState !== "finished" && x.playState !== "idle");
+  }
   function pillenStoppen() {
     for (const a of pillLauf) { try { a.cancel(); } catch (e) { /* schon beendet */ } }
     pillLauf = [];
@@ -747,6 +758,7 @@
     const vorher = gleiten ? rangLagen(unten) : new Map();
     const offen = offeneBereiche([koerper, unten]);
     pillenMerken([koerper, unten]);
+    pillenAbraeumen([koerper, unten]);
     leeren(koerper);
     if (unten) leeren(unten);
     const ziel = unten || koerper;
