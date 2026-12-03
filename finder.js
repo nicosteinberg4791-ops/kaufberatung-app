@@ -13,7 +13,7 @@
   /* Kategorien in Gruppen, mit eigenen Strichsymbolen (24er-Raster, nur Pfade, currentColor) */
   const GRUPPEN = [
     ["Wohnzimmer", ["fernseher", "soundbar"]],
-    ["Küche", ["airfryer", "kuehlschrank", "geschirrspueler"]],
+    ["Küche", ["airfryer", "kuechenmaschine", "kuechenmaschine_kochen", "kuehlschrank", "geschirrspueler"]],
     ["Haushalt", ["akkusauger", "saugroboter", "waschmaschine", "trockner"]],
     ["Unterwegs", ["smartphone", "tablet", "laptop", "kopfhoerer_inear", "kopfhoerer_overear"]],
   ];
@@ -22,6 +22,8 @@
     fernseher: ["M3.5 4.5h17a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 15.5V6a1.5 1.5 0 0 1 1.5-1.5z", "M8 20.5h8", "M12 17v3.5"],
     soundbar: ["M3.5 9h17a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 13.5v-3A1.5 1.5 0 0 1 3.5 9z", "M7 12h.01", "M12 12h.01", "M17 12h.01", "M6 18.5h12"],
     airfryer: ["M7 3.5h10a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 18V6A2.5 2.5 0 0 1 7 3.5z", "M4.5 10h15", "M9.5 14.5h5", "M8.5 6.8h.01"],
+    kuechenmaschine: ["M4.5 20.5h15", "M6.5 20.5V6a2.5 2.5 0 0 1 2.5-2.5h8a2.5 2.5 0 0 1 2.5 2.5v2.5h-13", "M9.5 12h9l-1.2 5.5h-6.6z", "M14 8.5V12"],
+    kuechenmaschine_kochen: ["M4.5 20.5h15", "M6.5 9.5h11", "M7.5 9.5l1 8h7l1-8", "M10.5 7h3", "M10 3.5c-.6.8.6 1.4 0 2.2", "M14 3.5c-.6.8.6 1.4 0 2.2"],
     kuehlschrank: [KASTEN, "M4.5 9h15", "M8 5v2", "M8 11.5v3.5"],
     geschirrspueler: [KASTEN, "M4.5 7h15", "M7.5 4.8h3", "M7.5 12.5h9", "M7.5 16.5h9", "M9.5 12.5v4", "M14.5 12.5v4"],
     akkusauger: ["M15.5 2.5l-4.2 14.5", "M6 17h7.5a2 2 0 0 1 2 2v1.5H6a1 1 0 0 1-1-1V18a1 1 0 0 1 1-1z", "M13.6 6.6l2.9 1v3.2l-3.8-.3"],
@@ -61,6 +63,8 @@
     vollschutz: "Vollschutz", teilschutz: "Teilschutz",
     frontlader: "Frontlader", toplader: "Toplader", einbau: "Einbau", stand: "frei stehend", unterbau: "Unterbau",
     side_by_side: "Side-by-Side", vollintegriert: "vollintegriert", teilintegriert: "teilintegriert", freistehend: "frei stehend", tisch: "Tischgerät",
+    spuel_alles: "Schüssel und alle Werkzeuge", spuel_teilweise: "teilweise", spuel_schuessel: "nur die Schüssel", spuel_nein: "nein",
+    alle_kostenlos: "alle Rezepte ohne Abo", grundbestand_abo: "Grundbestand frei, mehr nur im Abo",
   };
 
   let daten = null;
@@ -361,12 +365,15 @@
     const teile = [
       kopf(kat, "budget"),
       titel("Wie viel möchtest du höchstens ausgeben?"),
-      budgetFeld(kat, false),
-      h("p", { id: "budget-" + kat.id + "-hilfe", class: "hilfe" }, ["Betrag in Euro eintippen oder unten wählen. Leer lassen heißt: egal."]),
-      budgetChips(kat, false),
+      // Look-Angleichung 01.12.2026: jede Frage steht in einem Glasblatt wie die Einstiegsfragen im Ratgeber
+      h("div", { class: "glas-blatt budget-blatt" }, [
+        budgetFeld(kat, false),
+        h("p", { id: "budget-" + kat.id + "-hilfe", class: "hilfe" }, ["Betrag in Euro eintippen oder unten wählen. Leer lassen heißt: egal."]),
+        budgetChips(kat, false),
+      ]),
     ];
     if (kat.id === "fernseher") {
-      teile.push(h("fieldset", { class: "frage" }, [
+      teile.push(h("fieldset", { class: "frage glas-blatt" }, [
         h("legend", null, ["Welche Größe soll er haben?"]),
         h("div", { class: "chips" }, [chip("Egal", !zustand.g, () => setze({ g: null }, false), { "data-fokus": "g-egal" })]
           .concat(GROESSEN.map(g => chip(g.text, zustand.g === g.id, () => setze({ g: g.id }, false), { "data-fokus": "g-" + g.id })))),
@@ -374,7 +381,7 @@
     }
     const bauarten = bauartWerte(kat);
     if (bauarten.length > 1) {
-      teile.push(h("fieldset", { class: "frage" }, [
+      teile.push(h("fieldset", { class: "frage glas-blatt" }, [
         h("legend", null, ["Welche Bauart?"]),
         h("div", { class: "chips" }, [chip("Egal", !zustand.ba, () => setze({ ba: null }, false), { "data-fokus": "ba-egal" })]
           .concat(bauarten.map(b => chip(stufeText(b), zustand.ba === b, () => setze({ ba: b }, false), { "data-fokus": "ba-" + b })))),
@@ -394,7 +401,7 @@
       const name = "frage-" + f.id;
       const hatEgal = f.antworten.some(x => x.id === "egal");
       const optionen = (hatEgal ? [] : [{ id: "", text: "Egal / weiß nicht" }]).concat(f.antworten.map(a => ({ id: a.id, text: a.text })));
-      return h("fieldset", { class: "frage" }, [
+      return h("fieldset", { class: "frage glas-blatt" }, [
         h("legend", null, [f.text]),
         h("div", { class: "optionen" }, optionen.map(o => {
           const oid = name + "-" + (o.id || "egal");

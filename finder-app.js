@@ -51,3 +51,101 @@
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", swAnmelden); else swAnmelden();
 })();
+
+/* 3. Hintergrund „Nebel“ wie im Ratgeber (Look-Angleichung 01.12.2026): gleiche Logik wie dort (ratgeber.html, Skript
+   „Hintergrund Nebel“, V29). Nur im dunklen Thema, fest hinter dem Inhalt: Türkis unten links, Lila oben rechts, kaum
+   sichtbare stehende Sterne. Beim Laden gleitet der Nebel einmal 1,6 s ausklingend in die Ruhelage, dann steht er;
+   bei „Bewegung reduzieren“ sofort die Ruhelage. Verdeckter Tab bricht das Gleiten ab. */
+(function () {
+  "use strict";
+  function himmel() {
+    if (document.getElementById("himmel")) return;
+    const c = document.createElement("canvas");
+    c.id = "himmel"; c.className = "himmel"; c.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(c, document.body.firstChild);
+    if (!c.getContext) return;
+    const g = c.getContext("2d");
+    if (!g) return;
+    const T = [63, 224, 214], L = [157, 116, 255], W = [220, 232, 250];
+    const rgba = (f, a) => "rgba(" + f[0] + "," + f[1] + "," + f[2] + "," + a + ")";
+    const mqDunkel = matchMedia("(prefers-color-scheme: dark)");
+    const mqRuhig = matchMedia("(prefers-reduced-motion: reduce)");
+    // veraltet: Größe erst beim ersten Zeichnen setzen, hell und im verdeckten Tab bleibt der Puffer klein (Codex F04, 02.12.2026)
+    let w = 0, h = 0, d = 1, sterne = [], veraltet = true;
+    const neb = document.createElement("canvas"), gn = neb.getContext("2d");
+    const NS = 4;   // Nebel in viertel Auflösung, beim Hochskalieren geglättet
+    function zufall(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+    function groesse() {
+      w = innerWidth; h = innerHeight; d = Math.min(2, devicePixelRatio || 1);
+      c.width = Math.round(w * d); c.height = Math.round(h * d);
+      neb.width = Math.max(1, Math.round(w / NS)); neb.height = Math.max(1, Math.round(h / NS));
+      const z = zufall(7), n = Math.round(40 * Math.pow(Math.max(1, (w * h) / (340 * 700)), .5));
+      sterne = Array.from({ length: n }, () => ({ x: z() * w, y: z() * h, r: .3 + z() * .8, f: .3 + z() * .7 }));
+    }
+    function fleck(k, x, y, r, f, a) {
+      const v = k.createRadialGradient(x, y, 0, x, y, r);
+      v.addColorStop(0, rgba(f, a)); v.addColorStop(1, rgba(f, 0));
+      k.fillStyle = v; k.fillRect(0, 0, w, h);
+    }
+    function zeichne(t) {
+      if (veraltet) { groesse(); veraltet = false; }
+      const s = 1 / NS;
+      gn.setTransform(s, 0, 0, s, 0, 0);
+      gn.fillStyle = "#000"; gn.fillRect(0, 0, w, h);
+      const b = Math.max(Math.min(w, h * .6), w * .45);
+      fleck(gn, w * (.15 + .08 * Math.sin(t / 23)), h * (.82 + .04 * Math.cos(t / 29)), b, T, .16 + .04 * Math.sin(t / 11));
+      fleck(gn, w * (.9 + .07 * Math.cos(t / 31)), h * (.35 + .06 * Math.sin(t / 37)), b * .95, L, .18 + .04 * Math.cos(t / 13));
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+      g.drawImage(neb, 0, 0, c.width, c.height);
+      g.setTransform(d, 0, 0, d, 0, 0);
+      for (const st of sterne) { g.fillStyle = rgba(W, .25 * st.f); g.fillRect(st.x, st.y, st.r, st.r); }
+    }
+    const RUHE = 20, VON = 8, DAUER = 1600;
+    const aus = x => 1 - Math.pow(1 - x, 3);
+    let start = 0, letzt = 0, lauf = 0, gelaufen = false;
+    const aktiv = () => mqDunkel.matches && !document.hidden;
+    function bild(jetzt) {
+      lauf = 0;
+      if (!aktiv()) { ruhe(); return; }
+      if (!start) start = jetzt;
+      const x = Math.min(1, (jetzt - start) / DAUER);
+      if (x >= 1) { zeichne(RUHE); return; }
+      lauf = requestAnimationFrame(bild);
+      if (jetzt - letzt < 33) return;   // rund 30 Bilder pro Sekunde
+      letzt = jetzt;
+      zeichne(VON + (RUHE - VON) * aus(x));
+    }
+    function ruhe() { cancelAnimationFrame(lauf); lauf = 0; gelaufen = true; if (aktiv()) zeichne(RUHE); }
+    function steuere() {
+      if (lauf && aktiv() && !mqRuhig.matches) return;
+      if (!gelaufen && aktiv() && !mqRuhig.matches) { gelaufen = true; start = 0; letzt = 0; lauf = requestAnimationFrame(bild); return; }
+      ruhe();
+    }
+    let rz = 0;
+    addEventListener("resize", () => {
+      clearTimeout(rz);
+      rz = setTimeout(() => {
+        // Adressleiste am Handy: kleine Höhenänderung nicht neu aufbauen
+        if (innerWidth !== w || Math.abs(innerHeight - h) > 150) { veraltet = true; if (aktiv() && !lauf) zeichne(RUHE); }
+      }, 150);
+    });
+    document.addEventListener("visibilitychange", steuere);
+    [mqDunkel, mqRuhig].forEach(m => m.addEventListener ? m.addEventListener("change", steuere) : m.addListener(steuere));
+    steuere();
+  }
+  // Höhe der Glasleiste messen: bei großer Schrift bricht sie um; mit festen 52 px läge der klebende Vergleichskopf
+  // darunter und Sprungziele unter der Leiste (Codex F03, 02.12.2026). Ohne ResizeObserver bleibt der CSS-Wert.
+  function leisteMessen() {
+    const l = document.querySelector(".leiste-band");
+    if (!l || typeof ResizeObserver !== "function") return;
+    const setze = () => document.documentElement.style.setProperty("--leiste-h", Math.ceil(l.getBoundingClientRect().height) + "px");
+    new ResizeObserver(setze).observe(l, { box: "border-box" });   // auch Rand (Kontrastmodus) zählt
+    setze();
+  }
+  function start() {
+    try { leisteMessen(); } catch (e) { /* CSS-Wert bleibt */ }
+    try { himmel(); } catch (e) { /* ohne Himmel bleibt die Seite schwarz */ }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();

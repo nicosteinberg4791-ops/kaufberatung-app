@@ -4,11 +4,11 @@
    zuerst vom Netz (frisch, sonst letzter gültiger Stand aus dem Cache),
    Google-Schrift aus dem Laufzeit-Cache (veraltet-und-erneuern). Neue Fassung wartet, bis die Seite "jetzt" sagt. */
 "use strict";
-const VERSION = "2bbd4fd3adf5";
+const VERSION = "5d3455dd2ab7";
 const APP = "kb-app-" + VERSION;
 const LAUFZEIT = "kb-laufzeit";
 const DATEN = "kb-daten";            // preise.json, finder-*.json, Wunschpreise (Spiegel aus der Seite), gemeldete Treffer
-const DATEIEN = ["./", "index.html", "ratgeber.html", "app.js?v=2bbd4fd3adf5", "app.css?v=2bbd4fd3adf5", "finder.css?v=2bbd4fd3adf5", "bewertung.js?v=2bbd4fd3adf5", "finder-app.js?v=2bbd4fd3adf5", "finder.js?v=2bbd4fd3adf5", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+const DATEIEN = ["./", "index.html", "ratgeber.html", "app.js?v=5d3455dd2ab7", "app.css?v=5d3455dd2ab7", "finder.css?v=5d3455dd2ab7", "bewertung.js?v=5d3455dd2ab7", "finder-app.js?v=5d3455dd2ab7", "finder.js?v=5d3455dd2ab7", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 const SCHRIFT = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 // Dieselbe Strukturprüfung wie die Seite (F-08): eine beschädigte finder-daten.json ersetzt die Cachekopie nicht
 importScripts("bewertung.js?v=" + VERSION);
