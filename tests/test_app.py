@@ -1703,14 +1703,16 @@ class Workflow(unittest.TestCase):
 
     def test_ohne_laufzeitgrenze(self):
         """Besitzer 03.12.2026: Preiswecker ohne Enddatum. Keine Datumsabschaltung im Workflow, kein Schritt-Überspringen;
-        das angezeigte Ende (preiswecker.ENDE, Ratgeber „bis einschließlich …“) ist ein gültiges Datum in der Zukunft."""
+        das angezeigte Ende (preiswecker.ENDE, Ratgeber „bis einschließlich …“) ist ein gültiges Datum nach der alten
+        Grenze 01.12.2026. Bewusst nicht gegen das heutige Datum (PW-R2-02: sonst wird der Test am Stichtag von selbst
+        rot); die Neuentscheidung vor dem angezeigten Ende steht in STATUS.md."""
         self.assertNotIn("date +%F", self.t)
         self.assertNotIn("steps.ende", self.t)
         self.assertNotRegex(self.t, r"\b20\d\d-\d\d-\d\d\b")
         m = re.search(r'(?m)^ENDE = "(\d{4}-\d{2}-\d{2})"$',
                       (WURZEL / "werkzeuge" / "preiswecker.py").read_text(encoding="utf-8"))
         self.assertIsNotNone(m)
-        self.assertGreater(datetime.date.fromisoformat(m.group(1)), datetime.date.today())
+        self.assertGreater(datetime.date.fromisoformat(m.group(1)), datetime.date(2026, 12, 1))
 
 
 class WebPush(unittest.TestCase):
