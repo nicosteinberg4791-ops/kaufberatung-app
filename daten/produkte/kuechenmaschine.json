@@ -7,11 +7,6 @@
    "titel": "Ankarsrum Benutzerhandbuch Assistent Original AKM6230 (N30)",
    "gelesen": "2026-12-03"
   },
-  "ankarsrum-garantie": {
-   "url": "https://www2.ankarsrum.com/de/garantiebestimmungen/",
-   "titel": "Ankarsrum Garantiebestimmungen Assistent Original 6230",
-   "gelesen": "2026-12-03"
-  },
   "ankarsrum-original-shop": {
    "url": "https://www2.ankarsrum.com/de/product/assistent-original-black-b/",
    "titel": "Ankarsrum Shop Assistent Original (Black)",
@@ -210,7 +205,6 @@
    "name": "Assistent Original AKM6230",
    "werte": {
     "schuessel_l": 7,
-    "garantie_jahre": 7,
     "spuelmaschinenfest": "spuel_teilweise",
     "schnitzler": false,
     "mixer": false,
@@ -219,7 +213,6 @@
    },
    "belege": {
     "schuessel_l": "ankarsrum-anleitung",
-    "garantie_jahre": "ankarsrum-garantie",
     "spuelmaschinenfest": "ankarsrum-anleitung",
     "schnitzler": "ankarsrum-original-shop",
     "mixer": "ankarsrum-original-shop",

@@ -53,8 +53,7 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 - O13, O10, O5, O6, O7: Wortlaut im Verlauf; O12 entschieden (D28), Rechtsfrage Heimrechner offen.
 - Nicht auf echtem Android-Handy geprüft: Icons, Push-Zustellung, Besitzer-Merker.
 - **KM1/KM2:** entschieden (D33).
-- **KM3 Annahmen ohne Beleg** im Fragenvorschlag (Hefeteig ≥ 1,6 kg für „große Mengen“, 50 cm Oberschrank-Abstand, 2,2 l ab 4 Personen, Flexi-Rührer 5 Punkte) → Besitzer.
-- **KM4 Einzelfälle (Besitzer):** Ankarsrum-Garantie (7 Jahre laut Garantiebestimmungen, laut Produktseite „Motor“ – zählt sie?), Shop leitet auf `www2.ankarsrum.com` um (Domain ergänzen?), Bosch MUMS6EW13D 349 € ist Aktionspreis „solange Vorrat“.
+- **KM3/KM4:** entschieden (D35, Besitzer 03.12.2026): Annahmen bleiben als markierter Vorschlag; Ankarsrum ohne Garantiewert, keine www2-Freigabe; Smeg ohne Preis aufgenommen.
 
 ## Nächster Schritt
 
