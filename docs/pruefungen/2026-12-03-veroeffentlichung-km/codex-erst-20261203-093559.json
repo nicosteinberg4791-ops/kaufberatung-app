@@ -1,0 +1,65 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Commit 60f3ed536a0c109ceefbdc42d21d9e7216414082 ist für Push und Veröffentlichung noch nicht freigabefähig. Falsche Kenwood-Ausstattungswerte wirken auf die Noten. Hinzu kommen ein ungenauer Quellenverweis und eine irreführende Vorauswahl bei der Rezept-Abo-Frage.",
+  "befunde": [
+    {
+      "id": "KM-01",
+      "schwere": "kritisch",
+      "titel": "Zwei Kenwood-Kochmaschinen verlieren Punkte für mitgeliefertes Schneidzubehör",
+      "datei": "daten/produkte/kuechenmaschine_kochen.json",
+      "zeile": 114,
+      "beleg": "Für KCL96.424BK steht `schneidzubehoer: false`. KCL95.424SI erbt denselben Wert aus Zeile 136. Kenwood führt bei beiden Varianten den Multi-Zerkleinerer im Lieferumfang auf und beschreibt ihn als Aufsatz mit Scheiben zum Schneiden und Raspeln. Damit erfüllt er das Kriterium „Reib- oder Schneidzubehör dabei“ aus `daten/schema/kategorien.json:687`. [KCL96.424BK](https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-sally-s-edition-black-kcl96.424bk/KCL96.424BK.html) · [KCL95.424SI](https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-xl-kcl95.424si/KCL95.424SI.html?pid=0W20011476) · [Kenwood zum Multi-Zerkleinerer](https://www.kenwoodworld.com/de-de/e/inspiration/5-attachments-to-use-with-your-kenwood-stand-mixer)",
+      "auswirkung": "Der Finder zeigt für beide Pakete fehlendes Schneidzubehör und vergibt für das mit 10 gewichtete Feld 0 statt 100 Teilpunkte. Das kann Noten und Reihenfolge verändern.",
+      "vorschlag": "Schneidzubehör für die beiden belegten Pakete auf Variantenebene mit `true` erfassen. Die Basisvarianten anhand ihres eigenen Lieferumfangs belegen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "KM-02",
+      "schwere": "kritisch",
+      "titel": "Prospero+ erhält Punkte für eine eingebaute Waage",
+      "datei": "daten/produkte/kuechenmaschine.json",
+      "zeile": 1020,
+      "beleg": "Für KHC29A.X0SI steht `waage: true`. Das Schema fragt in Zeile 657 nach „Waage eingebaut“. Kenwood führt die EasyWeigh-Waage im Lieferumfang auf und beschreibt sie als separat montierbaren Aufsatz mit eigenen Batterien. [Prospero+-Lieferumfang](https://www.kenwoodworld.com/de-de/p/prospero_plus-prospero-silber-khc29a.x0si/KHC29A.X0SI.html) · [Kenwood EasyWeigh KAP00.000GY](https://www.kenwoodworld.com/de-de/p/prospero-zubehorteile-prospero-easyweigh-waage-kap00.000gy/KAP00.000GY.html?pid=AW20010053)",
+      "auswirkung": "Der Finder zeigt eine eingebaute Waage an und vergibt dafür 100 Teilpunkte bei einem Basisgewicht von 5.",
+      "vorschlag": "`waage` für das Gerät mit passendem Herstellerbeleg auf `false` setzen. Den mitgelieferten Waagenaufsatz bei Bedarf als Zubehör beschreiben.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "KM-03",
+      "schwere": "kritisch",
+      "titel": "Beim Kenwood Chef XL sind mehr Teile spülmaschinenfest als angegeben",
+      "datei": "daten/produkte/kuechenmaschine.json",
+      "zeile": 898,
+      "beleg": "Für KVL4110S steht `spuel_schuessel`, angezeigt als „nur die Schüssel“ (`app/finder/finder.js:66`). Die verlinkte Produktseite bestätigt die Eignung der Schüssel. Die Kenwood-Bedienungsanleitung erlaubt im Abschnitt „Care & Cleaning“ außerdem die Spülmaschinenreinigung der Rührwerkzeuge und des Spritzschutzes. [Kenwood-Produktseite](https://www.kenwoodworld.com/de-de/p/chef-chef-xl-kvl4110s/KVL4110S.html?pid=0W20011163) · [Kopie der Kenwood-Bedienungsanleitung](https://manuzoid.it/manuals/JQ81p-Kenwood%20KVL4110S%20Manuale%20del%20proprietario)",
+      "auswirkung": "Der Finder unterschätzt die Reinigungsmöglichkeiten im Vergleich und in der Note. „Nur die Schüssel“ bringt 20 Teilpunkte, „teilweise“ bereits 60.",
+      "vorschlag": "Die Reinigungsstufe anhand der Anleitungen für Grundgerät und mitgelieferten Mixaufsatz bestimmen und die passende Anleitung als Beleg hinterlegen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "KM-04",
+      "schwere": "schwer",
+      "titel": "Der KCL96-Beleg für drei Liter führt zur allgemeinen Handbuchsuche",
+      "datei": "daten/produkte/kuechenmaschine_kochen.json",
+      "zeile": 26,
+      "beleg": "Das Fertigkriterium lautet „jeder Wert in `daten/produkte/kuechenmaschine*.json` mit Beleg“. Der Wert `fuellmenge_l: 3` in Zeile 78 verweist über Zeile 86 auf `/de-de/manuals`. Die hinterlegte Seite ist der allgemeine Handbucheinstieg. Kenwood verlinkt das konkrete KCL96-Handbuch auf der Modell-Hilfeseite. In der Anleitung steht die 3-l-Grenze beim Induktionskochen. [Hinterlegte Handbuchsuche](https://www.kenwoodworld.com/de-de/manuals) · [Kenwood-Modellhilfe](https://www.kenwoodworld.com/de-de/e/qsg/cooking-chef) · [Spiegel der Anleitung](https://manualsfile.com/product/k5g6u1ztjsh.html?page=3)",
+      "auswirkung": "Aus dem im Finder hinterlegten Beleg lässt sich ein Merkmal mit Gewicht 20 und Einfluss auf die Auswahl für vier oder mehr Personen nicht direkt nachvollziehen.",
+      "vorschlag": "Die konkrete KCL96-Anleitung mit Abschnitt oder Seitenangabe verlinken und die Gültigkeit für beide Varianten belegen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "KM-05",
+      "schwere": "schwer",
+      "titel": "Finder wählt ungefragt „ja, kein Problem“ zur Abo-Frage",
+      "datei": "daten/schema/kategorien.json",
+      "zeile": 696,
+      "beleg": "Mit den gebauten Daten im DOM-Test reproduziert. „Küchenmaschine mit Kochfunktion“ öffnen, zu den Fragen gehen und direkt „Ergebnis zeigen“ wählen. „ja, kein Problem“ ist bereits ausgewählt und taucht im Ergebnis unter den Angaben nicht auf. `app/finder/finder.js:237` setzt `egal` als Vorgabe, Zeile 403 blendet deshalb „Egal / weiß nicht“ aus und Zeile 646 unterdrückt die Antwort im Ergebnis. Die Frage sollte im unbeantworteten Zustand gemäß der Hilfe in Zeile 424 eine als „egal“ erkennbare Vorgabe anzeigen.",
+      "auswirkung": "Ohne Eingabe rechnet die App mit der als Zustimmung beschrifteten Antwort. Das Gewicht für Rezepte ohne Abo sinkt von 15 auf rund 8,1 Prozent. Die Auswahl ist im Ergebnis nicht nachvollziehbar.",
+      "vorschlag": "Die geplante `egal`-Vorgabe erkennbar neutral beschriften. Falls ein ausdrückliches Ja angeboten werden soll, eine eigene Antwort-ID verwenden und die Auswahl im Ergebnis anzeigen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "Finder-Look F08 aus Runde 4. Die drei zu pushenden Commits wurden auf die zuvor betroffenen Namens- und Pfadangaben geprüft. Keine Treffer."
+  ],
+  "pruefgrenzen": "Die Datenbankschranke meldete 16 Dateien, 369 Modelle, 0 Fehler und 83 Abdeckungswarnungen. Die Marke-Domain-Gegenproben lehnten Bosch auf Lidl, KitchenAid auf Kenwood und www2.ankarsrum.com ab. Die 14 bisherigen Schemadefinitionen sind unverändert. Der App-Bau im Speicher erzeugte 16 Finder-Kategorien und die versionierten Service-Worker-Verweise. Die Freigabeschranke gegen den lokalen origin/gh-pages-Stand war fehlerfrei. Artifact-Version 30 und Versionsverlauf blieben unverändert. 59 Finder-, DOM- und Service-Worker-Tests bestanden. Der vollständige Testlauf und der reguläre Bau nach dist wurden wegen der Schreibsperre nicht unabhängig bestätigt. Herstellerangaben und Preisbeträge wurden stichprobenartig geprüft. In den geänderten Dateien und acht Screenshots fanden sich keine persönlichen Daten, lokalen Pfade, Konto-URLs oder Geheimnisse. Die bekannten Finder-Look-Befunde F04–F06 bleiben offen."
+}

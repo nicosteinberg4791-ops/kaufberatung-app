@@ -678,7 +678,7 @@
     {
       "id": "kuechenmaschine_kochen",
       "name": "Küchenmaschine mit Kochfunktion",
-      "gewichte_version": {"nummer": 1, "stand": "2026-12-03"},
+      "gewichte_version": {"nummer": 2, "stand": "2026-12-04"},
       "felder": [
         {"id": "temp_max_c", "name": "Höchsttemperatur (beliebiger Modus)", "einheit": "°C", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[100, 0], [120, 30], [130, 45], [160, 80], [180, 95], [200, 100]]}, "gewicht": 20},
         {"id": "fuellmenge_l", "name": "Füllmenge zum Kochen höchstens", "einheit": "l", "typ": "zahl", "kurve": {"art": "linear", "punkte": [[1.5, 20], [2.2, 60], [3.0, 100]]}, "gewicht": 20},
@@ -692,8 +692,9 @@
       ],
       "fragen": [
         {"id": "abo", "text": "Kommt ein Rezept-Abo für dich infrage?", "antworten": [
+          {"id": "egal", "text": "egal", "gewichte": {}, "mindest": {}},
           {"id": "nein", "text": "nein", "gewichte": {"rezepte": 2.0}, "mindest": {}},
-          {"id": "egal", "text": "ja, kein Problem", "gewichte": {"rezepte": 0.5}, "mindest": {}}
+          {"id": "ja", "text": "ja, kein Problem", "gewichte": {"rezepte": 0.5}, "mindest": {}}
         ]},
         {"id": "anbraten", "text": "Willst du in der Maschine auch anbraten?", "antworten": [
           {"id": "ja", "text": "ja", "gewichte": {"temp_max_c": 2.0}, "mindest": {"temp_max_c": 160}},

@@ -429,6 +429,16 @@ class BauMetadaten(unittest.TestCase):
 
 FASSUNG1_STAND = "2026-11-26"   # F-1: Fassung 1 = heutige Werte, vom Besitzer am 26.11.2026 freigegeben
 NEU_D33, NEU_D33_STAND = {"kuechenmaschine", "kuechenmaschine_kochen"}, "2026-12-03"   # Küchenmaschinen (D33)
+# Spätere Fassungen echter Kategorien (Schranke: geänderte Projektion → höhere Nummer, neuer Stand)
+FASSUNG_SPAETER = {"kuechenmaschine_kochen": {"nummer": 2, "stand": "2026-12-04"}}   # KM-05 Abo-Frage, Besitzer 03.12.2026
+
+
+def als_erstfassung(s):
+    """Echtes Schema als Erstfassung (alle Nummern 1), für Vergleiche gegen eine Referenz ohne Fassung (Altschema)."""
+    for k in s["kategorien"]:
+        if k["id"] in FASSUNG_SPAETER:
+            k["gewichte_version"] = {"nummer": 1, "stand": NEU_D33_STAND if k["id"] in NEU_D33 else FASSUNG1_STAND}
+    return s
 
 
 def kat_von(s, kid="fernseher"):
@@ -475,7 +485,8 @@ class Gewichtsfassung(unittest.TestCase):
         s = echtes_schema()
         for k in s["kategorien"]:
             stand = NEU_D33_STAND if k["id"] in NEU_D33 else FASSUNG1_STAND   # D33: später aufgenommen, eigene Fassung 1
-            self.assertEqual(k.get("gewichte_version"), {"nummer": 1, "stand": stand}, k["id"])
+            erwartet = FASSUNG_SPAETER.get(k["id"], {"nummer": 1, "stand": stand})
+            self.assertEqual(k.get("gewichte_version"), erwartet, k["id"])
         self.assertEqual(datenbank.schema_fehler(s), [])
         del kat_von(s)["gewichte_version"]
         self.assertTrue(any("fernseher" in f and "gewichte_version" in f for f in datenbank.schema_fehler(s)))
@@ -588,7 +599,7 @@ class Gewichtsfassung(unittest.TestCase):
         r1["schema_version"] = 1
         for k in r1["kategorien"]:
             k.pop("gewichte_version", None)
-        k = echtes_schema()
+        k = als_erstfassung(echtes_schema())
         self.gruen(k, r1, "gleiche Projektion, Nummer 1")
         self.rot(hochzaehlen(copy.deepcopy(k), "fernseher"), r1, "gleiche Projektion, Nummer 2")
         g = copy.deepcopy(k); feld_von(g, "bildtechnik")["gewicht"] = 31
@@ -607,7 +618,7 @@ class Gewichtsfassung(unittest.TestCase):
         self.gruen(_mit_nummer(copy.deepcopy(k3), 4), r3, "Gegenprobe: dieselbe Änderung mit Nummer 4")
 
     def test_referenz_fassung_explizit_ungueltig(self):   # P2A2-BAU-03
-        k = echtes_schema()
+        k = als_erstfassung(echtes_schema())
         for wert, version in ((None, 2), (None, 1), ("fehlt", 2), ("fehlt", True), ("fehlt", 3)):
             with self.subTest(wert=wert, version=version):
                 r = echtes_schema(); r["schema_version"] = version
@@ -628,7 +639,7 @@ class Gewichtsfassung(unittest.TestCase):
     def test_referenz_gerundet_und_ohne_projektion(self):   # P2A2-BAU-03 r2
         """Altschema nur bei der ganzen Zahl 1 (auch nach strengem Lesen: 0.99999999999999999 wird 1.0), und bei
         ungültigen Fassungsangaben der Referenz läuft keine Projektion."""
-        k = echtes_schema()
+        k = als_erstfassung(echtes_schema())
         roh = json.dumps({**echtes_schema(), "kategorien": [{x: v for x, v in kat.items() if x != "gewichte_version"}
                                                               for kat in echtes_schema()["kategorien"]]})
         for text in ("0.99999999999999999", "1.0", "1e0", "1.00000000000000001"):

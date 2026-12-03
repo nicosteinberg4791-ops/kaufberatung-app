@@ -112,6 +112,11 @@
    "titel": "Bosch Produktseite MUMS8ZS00",
    "gelesen": "2026-12-03"
   },
+  "kenwood-easyweigh-kap00": {
+   "url": "https://www.kenwoodworld.com/de-de/p/prospero-zubehorteile-prospero-easyweigh-waage-kap00.000gy/KAP00.000GY.html",
+   "titel": "Kenwood Zubehör Prospero+ EasyWeigh Waage KAP00.000GY (separater Aufsatz mit eigenen Batterien, nicht im Gerät eingebaut; beim KHC29A.X0SI im Lieferumfang)",
+   "gelesen": "2026-12-03"
+  },
   "kenwood-khc29a-seite": {
    "url": "https://www.kenwoodworld.com/de-de/prosperoplus-silber-khc29a-x0si/p/KHC29A.X0SI",
    "titel": "Kenwood Produktseite Prospero+ KHC29A.X0SI (Technische Spezifikationen, Lieferumfang)",
@@ -130,6 +135,11 @@
   "kenwood-kvc85-124si-seite": {
    "url": "https://www.kenwoodworld.com/de-de/titanium-chef-baker-silber-kvc85-124si/p/KVC85.124SI",
    "titel": "Kenwood Produktseite Silber mit Glasmixer (KVC85.124SI)",
+   "gelesen": "2026-12-03"
+  },
+  "kenwood-kvl4110s-anleitung": {
+   "url": "https://library.delonghigroup.com/assetbank-delonghi/action/directLinkImage?assetId=317101",
+   "titel": "Kenwood Anleitung TYPE KVL40 (Support Center KVL4110S), Deutsch S. 53 Pflege und Reinigung: Schüssel spülmaschinenfest, Rührelemente und Spritzschutz von Hand",
    "gelesen": "2026-12-03"
   },
   "kenwood-kvl4110s-seite": {
@@ -906,7 +916,7 @@
     "mehl_kg": "kenwood-kvl4110s-seite",
     "ruehrteig_kg": "kenwood-kvl4110s-seite",
     "schuessel_l": "kenwood-kvl4110s-seite",
-    "spuelmaschinenfest": "kenwood-kvl4110s-seite",
+    "spuelmaschinenfest": "kenwood-kvl4110s-anleitung",
     "schnitzler": "kenwood-kvl4110s-seite",
     "mixer": "kenwood-kvl4110s-seite",
     "fleischwolf": "kenwood-kvl4110s-seite",
@@ -1017,7 +1027,7 @@
     "mixer": true,
     "fleischwolf": true,
     "flexiruehrer": false,
-    "waage": true,
+    "waage": false,
     "leistung_w": 1000
    },
    "belege": {
@@ -1028,7 +1038,7 @@
     "mixer": "kenwood-khc29a-seite",
     "fleischwolf": "kenwood-khc29a-seite",
     "flexiruehrer": "kenwood-khc29a-seite",
-    "waage": "kenwood-khc29a-seite",
+    "waage": "kenwood-easyweigh-kap00",
     "leistung_w": "kenwood-khc29a-seite"
    },
    "tests": [],
