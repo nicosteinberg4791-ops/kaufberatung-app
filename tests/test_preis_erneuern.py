@@ -47,13 +47,24 @@ class Netz:
     def __init__(self, uhr, seiten):
         self.uhr, self.seiten, self.aufrufe = uhr, seiten, []
 
-    def __call__(self, url):
-        self.aufrufe.append((url, self.uhr()))
-        self.uhr.t += 1
+    def __call__(self, url, vor_versuch=None):
         x = self.seiten.get(url, ROBOTS if url.endswith("/robots.txt") else sa.NichtAbrufbar("HTTP 404"))
+        # Wiederholt(x): erster Request 5xx, Wiederholung wie shopabfrage.abrufen (zwei Requests, je vor_versuch)
+        versuche = 2 if isinstance(x, Wiederholt) else 1
+        for _ in range(versuche):
+            if vor_versuch is not None:
+                vor_versuch()
+            self.aufrufe.append((url, self.uhr()))
+            self.uhr.t += 1
+        x = x.ergebnis if isinstance(x, Wiederholt) else x
         if isinstance(x, Exception):
             raise x
         return x
+
+
+class Wiederholt:
+    def __init__(self, ergebnis):
+        self.ergebnis = ergebnis
 
 
 def laufen(jobs, seiten, **kw):
@@ -153,6 +164,69 @@ class Bewerten(unittest.TestCase):
         j = job("v", "www.alternate.de", AL + "1", 100.0, [NINJA])
         self.assertEqual(pe.bewerten("<html><body>leer</body></html>", j, QUELLEN["www.alternate.de"])[0], "verworfen")
 
+    def test_d36_03_entfall_nur_mit_merkmal(self):
+        """Entfällt nur bei belegtem Merkmal; unbekannter Zustand oder Angebotstyp bleibt unklar (verworfen)."""
+        j = job("v", "www.alternate.de", AL + "1", 1500.0, ["8806096835395"])
+        t = vorlage("alternate_lg65.html")
+        neu = '"itemCondition": "NewCondition"'
+        self.assertIn(neu, t)
+        for wert, soll in (("UnknownCondition", "verworfen"), ("Zustand", "verworfen"), ("NewConditionX", "verworfen"),
+                           ("UsedCondition", "entfaellt"), ("https://schema.org/RefurbishedCondition", "entfaellt"),
+                           ("DamagedCondition", "entfaellt")):
+            with self.subTest(zustand=wert):
+                self.assertEqual(pe.bewerten(t.replace(neu, f'"itemCondition": "{wert}"'), j,
+                                             QUELLEN["www.alternate.de"])[0], soll)
+        for wert in ("PreOrder", "PreSale", "BackOrder", "InStoreOnly"):   # Besitzerentscheidung 03.12.2026
+            with self.subTest(lieferbar=wert):
+                self.assertEqual(pe.bewerten(t.replace('"availability": "InStock"', f'"availability": "{wert}"'), j,
+                                             QUELLEN["www.alternate.de"])[0], "entfaellt")
+        g = job("v", "www.galaxus.de", "https://www.galaxus.de/de/s2/product/x-37855289", 200.0, ["0622356270366"])
+        gt = vorlage("galaxus_ninja.html")
+        for typ, soll in (("MARKETPLACE", "entfaellt"), ("REFURBISHED", "entfaellt"), ("SONDERFALL", "verworfen")):
+            with self.subTest(typ=typ):
+                self.assertEqual(pe.bewerten(gt.replace('"shopOfferType":"RETAIL"', f'"shopOfferType":"{typ}"'), g,
+                                             QUELLEN["www.galaxus.de"])[0], soll)
+
+    def test_d36_04_gueltig_neben_ungeklaert(self):
+        seite = ('<script type="application/ld+json">{"@type":"Product","gtin13":"%s","offers":['
+                 '{"@type":"Offer","price":"110","priceCurrency":"EUR","availability":"https://schema.org/InStock",'
+                 '"seller":{"name":"ALTERNATE"}},'
+                 '{"@type":"Offer","price":"%s","priceCurrency":"%s","availability":"https://schema.org/%s",'
+                 '"seller":{"name":"ALTERNATE"}}]}</script>')
+        j = job("v", "www.alternate.de", AL + "1", 100.0, [NINJA])
+        q = QUELLEN["www.alternate.de"]
+        for preis, cur, verf in (("999", "EUR", "InStock"), ("110", "USD", "InStock"), ("110", "EUR", "LimitedAvailability")):
+            with self.subTest(preis=preis, cur=cur, verf=verf):
+                st, p, grund, _ = pe.bewerten(seite % (NINJA, preis, cur, verf), j, q)
+                self.assertEqual((st, p), ("verworfen", None))
+                self.assertIn("mehrdeutig", grund)
+        # Daneben ein eindeutig weggefallenes Angebot (ausverkauft) stört nicht
+        self.assertEqual(pe.bewerten(seite % (NINJA, "120", "EUR", "OutOfStock"), j, q)[:2], ("erneuert", 110.0))
+        # Angebot einer anderen EAN (Zubehör) zählt nicht als ungeklärt
+        anderes = seite.replace('{"@type":"Product","gtin13":"%s","offers":[', '[{"@type":"Product","gtin13":"%s","offers":[', 1)
+        anderes = anderes.replace("]}</script>", ']},{"@type":"Product","gtin13":"4006381333931","offers":'
+                                  '{"@type":"Offer","price":"5","priceCurrency":"EUR"}}]</script>')
+        self.assertEqual(pe.bewerten(anderes % (NINJA, "120", "EUR", "OutOfStock"), j, q)[:2], ("erneuert", 110.0))
+
+    def test_d34_01_galaxus_nachweis_pflicht(self):
+        """Ein Verkäufername im JSON-LD ersetzt den RETAIL-Nachweis im Seitenzustand nie."""
+        g = job("v", "www.galaxus.de", "https://www.galaxus.de/de/s2/product/x-37855289", 200.0, ["0622356270366"])
+        q = QUELLEN["www.galaxus.de"]
+        t = vorlage("galaxus_ninja.html")
+        ohne = t[:t.index('<script id="__NEXT_DATA__"')] + "</body></html>"
+        mit_name = '"availability": "InStock", "seller": {"@type": "Organization", "name": "%s"},'
+        self.assertIn('"availability": "InStock",', t)
+        for name in ("Galaxus", "Galaxus Deutschland GmbH"):
+            with self.subTest(name=name):
+                self.assertEqual(pe.bewerten(ohne.replace('"availability": "InStock",', mit_name % name), g, q)[0],
+                                 "verworfen")
+                self.assertEqual(pe.bewerten(t.replace('"availability": "InStock",', mit_name % name), g, q)[:2],
+                                 ("erneuert", 202.54))
+        # fremder Name trotz RETAIL im Seitenzustand → verworfen (Widerspruch)
+        self.assertEqual(pe.bewerten(t.replace('"availability": "InStock",', mit_name % "Fremdhandel"), g, q)[0],
+                         "verworfen")
+        self.assertEqual(pe.bewerten(ohne, g, q)[0], "verworfen")
+
 
 class Lauf(unittest.TestCase):
     def test_takt_reihum_robots_zuerst(self):
@@ -223,6 +297,8 @@ class Lauf(unittest.TestCase):
             "j": "https://www.saturn.de/de/product/x.json",                 # Pfadsperre abruf.py (.json)
             "h": "https://saturn.de/de/product/_x-1.html",                  # anderer Host
             "s": "https://www.saturn.de/de/product/_x 1.html",              # Leerzeichen
+            "e": "https://www.saturn.de/de/product/_x-1.html?",             # D36-06: leeres Query
+            "e2": "https://www.saturn.de/de/product/_x-1.html?#",           # leeres Query und Fragment
         }
         jobs = [job(k, "www.saturn.de", u, 200.0, [NINJA]) for k, u in faelle.items()]
         erg, abrufe, _, netz = laufen(jobs, {})
@@ -242,11 +318,35 @@ class Lauf(unittest.TestCase):
 
     def test_nur_seite(self):
         for m in ("HTTP 404", "HTTP 410", "HTTP 400", "Antwort unvollständig oder Rahmen unklar (X)",
-                  "Antwort über der Lesegrenze (abgeschnitten)"):
+                  "Antwort über der Lesegrenze (abgeschnitten)", "HTTP 404 (Rahmen unklar)"):
             self.assertTrue(pe.nur_seite(m), m)
         for m in ("HTTP 401", "HTTP 403", "HTTP 429", "HTTP 503", "HTTP 500", "HTTP 206 (keine vollständige Antwort)",
-                  "Bot-Prüfung/Challenge-Seite", "Netzfehler: x", "kein Ergebnis", "HTTP 4040"):
+                  "Bot-Prüfung/Challenge-Seite", "Netzfehler: x", "kein Ergebnis", "HTTP 4040",
+                  "HTTP 429 (Rahmen unklar)", "HTTP 403 (Rahmen unklar)", "HTTP 502 (Rahmen unklar)"):
             self.assertFalse(pe.nur_seite(m), m)
+
+    def test_d36_01_budget_je_request(self):
+        """Wiederholung in abrufen() zählt als eigener Request; die Grenze gilt vor jedem Request."""
+        jobs = [job(f"a{i}", "www.alternate.de", AL + str(i), 1500.0, ["8806096835395"]) for i in range(3)]
+        seiten = {AL + "0": Wiederholt(vorlage("alternate_lg65.html")), AL + "1": vorlage("alternate_lg65.html"),
+                  AL + "2": vorlage("alternate_lg65.html")}
+        # Grenze 3: robots + 2 Requests für a0 (mit Wiederholung) → a1/a2 nicht mehr
+        erg, abrufe, gesperrt, netz = laufen(jobs, seiten, grenze=3)
+        self.assertEqual((abrufe["www.alternate.de"], len(netz.aufrufe)), (3, 3))
+        self.assertEqual([erg[f"a{i}"]["status"] for i in range(3)], ["erneuert", "nicht_abgefragt", "nicht_abgefragt"])
+        # Grenze 2: die Wiederholung selbst würde die Grenze reißen → abgebrochen vor dem Request, keine Sperre
+        erg, abrufe, gesperrt, netz = laufen(jobs, seiten, grenze=2)
+        self.assertEqual((abrufe["www.alternate.de"], len(netz.aufrufe)), (2, 2))
+        self.assertEqual(gesperrt, {})
+        self.assertEqual({erg[f"a{i}"]["status"] for i in range(3)}, {"nicht_abgefragt"})
+        self.assertIn("Obergrenze", erg["a0"]["grund"])
+        # Hochgerechnet auf die echte Grenze: 249 Requests verbraucht, nächster mit Wiederholung → höchstens 250
+        jobs = [job(f"b{i}", "www.alternate.de", AL + f"b{i}", 1500.0, ["8806096835395"]) for i in range(249)]
+        seiten = {AL + f"b{i}": vorlage("alternate_lg65.html") for i in range(248)}
+        seiten[AL + "b248"] = Wiederholt(vorlage("alternate_lg65.html"))
+        erg, abrufe, _, netz = laufen(jobs, seiten)
+        self.assertEqual((abrufe["www.alternate.de"], len(netz.aufrufe)), (250, 250))
+        self.assertEqual(erg["b248"]["status"], "nicht_abgefragt")
 
 
 def daten_beispiel():
@@ -307,6 +407,64 @@ class KandidatenUndAusgabe(unittest.TestCase):
         self.assertTrue({j["domain"] for j in jobs} <= set(db.PREIS_SHOPS))
         self.assertTrue(all(j["eans"] for j in jobs))
         self.assertTrue(all(j["haendler"] == shops[j["domain"]] for j in jobs))
+
+
+class LeereGrundlage(unittest.TestCase):
+    """D36-07: ohne Produktdateien gibt es keinen gültigen Stand (weder pruefen noch pruefen-preise noch Lauf)."""
+
+    def test_leerer_produktordner(self):
+        import tempfile
+        from pathlib import Path
+        alt = db.PRODUKTE
+        with tempfile.TemporaryDirectory() as leer:
+            db.PRODUKTE = Path(leer)
+            try:
+                daten, fehler, _ = db.alle_pruefen()
+                self.assertEqual(daten, [])
+                self.assertTrue(any("keine Produktdateien" in f for f in fehler), fehler)
+                with self.assertRaises(SystemExit):
+                    pe.grundlagen()
+            finally:
+                db.PRODUKTE = alt
+        self.assertTrue(db.alle_pruefen()[0])   # Gegenprobe: echte Daten
+
+    def test_schranke_ohne_daten(self):
+        for text in ('{"stand": "2026-12-03", "preise": {}}', '{"stand": null, "preise": {}}'):
+            with self.subTest(text=text):
+                self.assertTrue(any("keine geprüften Produktdaten" in f
+                                    for f in db.preise_datei_fehler(text, [], {"www.alternate.de": "Alternate"})))
+        self.assertEqual(db.preise_datei_fehler('{"stand": "2026-12-03", "preise": {}}', daten_beispiel(),
+                                                {"www.alternate.de": "Alternate"}), [])
+
+
+class DatenpflegeHinweis(unittest.TestCase):
+    """D34-02: abruf.py meldet ein eigenes Angebot nur als nutzbar, wenn es geprüft lieferbare Neuware in EUR ist."""
+    GX = "https://www.galaxus.de/de/s2/product/testprodukt-37855289"
+    SA = "https://www.saturn.de/de/product/_testprodukt-2925590.html"   # Artikel mit Preisfeld Saturn:de:2925590
+
+    def test_galaxus(self):
+        import abruf
+        t = vorlage("galaxus_ninja.html")
+        self.assertTrue(abruf.eigenes_angebot(t, self.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"])
+        for alt, neu in (('"availability": "InStock"', '"availability": "OutOfStock"'),
+                         ('"priceCurrency": "EUR", "availability"', '"priceCurrency": "USD", "availability"'),
+                         ('"itemCondition": "NewCondition"', '"itemCondition": "UsedCondition"'),
+                         ('"availability": "InStock",', '"availability": "InStock", "seller": {"name": "Fremd"},')):
+            with self.subTest(neu=neu):
+                self.assertIn(alt, t)
+                h = abruf.eigenes_angebot(t.replace(alt, neu, 1), self.GX)["galaxus_eigenes_angebot"]
+                self.assertFalse(h["als_preis_nutzbar"], h)
+                self.assertTrue(h["gruende"])
+        self.assertEqual(abruf.eigenes_angebot(t, "https://www.galaxus.ch/de/s2/product/testprodukt-37855289"), {})
+
+    def test_saturn(self):
+        import abruf
+        t = vorlage("saturn_ninja.html")
+        h = abruf.eigenes_angebot(t, self.SA)["saturn_eigenes_angebot"]
+        self.assertTrue(h["als_preis_nutzbar"], h)
+        self.assertIn("schema.org/InStock", t)
+        h = abruf.eigenes_angebot(t.replace("schema.org/InStock", "schema.org/OutOfStock"), self.SA)["saturn_eigenes_angebot"]
+        self.assertFalse(h["als_preis_nutzbar"], h)
 
 
 class WorkflowMessphase(unittest.TestCase):

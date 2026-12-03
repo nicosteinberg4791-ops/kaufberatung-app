@@ -16,14 +16,17 @@ Regeln je Variante:
   - EAN Pflicht (Variante „ean“); ohne EAN kein Abruf („ean_fehlt“). Kein Abgleich über Namen oder MPN.
   - Angebot zählt nur mit passender EAN im JSON-LD und nach shopabfrage.pruefe_angebot (Neuware, InStock, EUR, Verkäufer
     = Shop bzw. Seitenzustand-Nachweis Saturn/MediaMarkt/Galaxus) und im Korridor 0,5–1,5 × Datenpflege-Preis.
-    Mehrere gültige Angebote mit verschiedenen Preisen auf einer Seite: mehrdeutig, verworfen.
-  - Ausverkauft oder nur Marktplatz/gebraucht (eindeutig belegt) → {"entfaellt": true, "stand"} (E5 b, App blendet aus).
+    Mehrere gültige Angebote mit verschiedenen Preisen auf einer Seite oder ein gültiges neben einem ungeklärten
+    Angebot derselben EAN: mehrdeutig, verworfen.
+  - Ausverkauft, Vorbestellung/Nachlieferung oder nur Marktplatz/gebraucht (eindeutig belegt über das Merkmal
+    „entfall“ aus shopabfrage.pruefe_angebot) → {"entfaellt": true, "stand"} (E5 b, App blendet aus).
     Alles Unklare (EAN passt nicht, kein Verkäufernachweis, Korridor, Weiterleitung, 404) → verworfen, alter Preis bleibt.
 Abruf (E3): je Domain zuerst robots.txt live (nicht lesbar → Domain nicht abrufbar), dann je Seite 10 s Abstand je
-Domain, Domains reihum, nie zwei Abrufe gleichzeitig; höchstens 250 Abrufe (inkl. robots.txt) je Domain und Lauf.
+Domain, Domains reihum, nie zwei Abrufe gleichzeitig; höchstens 250 Requests (inkl. robots.txt und Wiederholungen,
+gezählt vor jedem Request) je Domain und Lauf.
 URL nur https, Host gleich Domain, ohne Query/Fragment/Steuerzeichen, erlaubt nach robots.txt (urllib.robotparser und
 RFC 9309 mit Platzhaltern wie abruf.py) und nach den Pfadsperren aus quellen.json und abruf.py.
-401/403/429/503, Captcha/Challenge, Netz- und Serverfehler: Domain für den Rest des Laufs gesperrt, keine Umgehung
+401/403/429/503 (auch mit unklarem Antwortrahmen), Captcha/Challenge, Netz- und Serverfehler: Domain für den Rest des Laufs gesperrt, keine Umgehung
 (kein anderer User-Agent, keine andere IP); ihre Varianten behalten den bisherigen Preis. Eine Wiederholung nur bei
 Zeitüberschreitung oder 5xx außer 503 (in shopabfrage.abrufen, Pause dort hier auf 10 s gesetzt).
 Ausgabe: {"stand", "preise": {varianten-id: {eur, haendler, url, stand} | {entfaellt, stand}}}; Bericht nur mit
@@ -47,19 +50,20 @@ import shopabfrage as sa  # noqa: E402
 import abruf  # noqa: E402  (nur robots_erlaubt und GESPERRT_PFADE; legt beim Import Ordner im Temp-Verzeichnis an)
 
 TAKT = 10.0      # E3: Sekunden zwischen zwei Abrufen derselben Domain
-GRENZE = 250     # E3: höchstens so viele Abrufe je Domain und Lauf (robots.txt zählt mit)
-# Eindeutig nicht beim Shop als Neuware kaufbar (sonst unklar → verworfen)
-AUSVERKAUFT = {"OutOfStock", "SoldOut", "Discontinued", "PreOrder", "PreSale", "BackOrder", "InStoreOnly"}
-MARKTPLATZ = re.compile(r"^(Marktplatzangebot \(Seitenzustand\)|Angebot nicht vom Shop \(|Zustand )")
+GRENZE = 250     # E3: höchstens so viele Requests je Domain und Lauf (robots.txt und Wiederholungen zählen mit)
+
+
+class Obergrenze(sa.NichtAbrufbar):
+    """D36-01: Abrufbudget der Domain erschöpft, vor dem Request abgebrochen."""
 
 
 def nur_seite(meldung):
     """True, wenn ein Abruffehler nur diese eine Seite betrifft (HTTP 4xx außer 401/403/429, unvollständige oder zu
-    große Antwort). Alles andere – 401/403/429/503, Challenge, Netz- und Serverfehler, unbekannte Meldungen – sperrt
-    die Domain für den Rest des Laufs (im Zweifel weniger abrufen)."""
-    m = re.fullmatch(r"HTTP (\d{3})", meldung)
+    große Antwort). Alles andere – 401/403/429/503 (auch mit unklarem Rahmen, D36-02), Challenge, Netz- und
+    Serverfehler, unbekannte Meldungen – sperrt die Domain für den Rest des Laufs (im Zweifel weniger abrufen)."""
+    m = re.match(r"HTTP (\d{3})(?:$| \()", meldung)
     if m:
-        return 400 <= int(m[1]) < 500 and int(m[1]) not in (401, 403, 429)
+        return 400 <= int(m[1]) < 500 and int(m[1]) not in sa.SPERR_STATUS
     return meldung.startswith(("Antwort unvollständig", "Antwort über der Lesegrenze"))
 
 
@@ -137,12 +141,14 @@ def bewerten(text, job, quelle):
             protokoll.append(dict(d, grund=grund))
             if ok:
                 gueltig.add(round(d["preis"], 2))
-            elif MARKTPLATZ.match(grund) or (grund.startswith("nicht lieferbar") and d.get("lieferbar") in AUSVERKAUFT):
+            elif d.get("entfall"):   # D36-03: strukturiertes Merkmal aus pruefe_angebot, nie aus dem Fehlertext
                 klar_weg += 1
             else:
                 unklar += 1
     if not prods:
         return "verworfen", None, "kein Product im JSON-LD", protokoll
+    if gueltig and unklar:   # D36-04: ungeklärtes Angebot derselben EAN neben einem gültigen → nicht eindeutig
+        return "verworfen", None, f"mehrdeutig: {unklar} ungeklärte(s) Angebot(e) neben gültigem Preis", protokoll
     if len(gueltig) == 1:
         preis = gueltig.pop()
         return ("bestaetigt" if abs(preis - job["basis"]) < 0.005 else "erneuert"), preis, "ok", protokoll
@@ -170,6 +176,15 @@ def lauf(jobs, quellen, holen=sa.abrufen, uhr=time.monotonic, schlafen=time.slee
         if w > 0:
             schlafen(w)
 
+    def budget(d):
+        """D36-01: vor jedem einzelnen Request (auch Wiederholung in shopabfrage.abrufen) zählen; Grenze erreicht →
+        Obergrenze ohne Request."""
+        def vor_versuch():
+            if abrufe[d] >= grenze:
+                raise Obergrenze(f"Obergrenze {grenze} Abrufe je Lauf")
+            abrufe[d] += 1
+        return vor_versuch
+
     while any(schlangen.values()):
         d = min((x for x in schlangen if schlangen[x]), key=lambda x: (naechst[x], x))
         if d in gesperrt:
@@ -183,9 +198,8 @@ def lauf(jobs, quellen, holen=sa.abrufen, uhr=time.monotonic, schlafen=time.slee
             gelesen = {}
 
             def holen_merken(url):
-                gelesen["text"] = holen(url)
+                gelesen["text"] = holen(url, vor_versuch=budget(d))
                 return gelesen["text"]
-            abrufe[d] += 1
             try:
                 rp = sa.robots_fuer(q, holen_merken)
             finally:
@@ -204,9 +218,11 @@ def lauf(jobs, quellen, holen=sa.abrufen, uhr=time.monotonic, schlafen=time.slee
             erg[j["id"]] = {"status": "nicht_abgefragt", "domain": d, "grund": f"Obergrenze {grenze} Abrufe je Lauf"}
             continue
         warten(d)
-        abrufe[d] += 1
         try:
-            text = holen(j["url"])
+            text = holen(j["url"], vor_versuch=budget(d))
+        except Obergrenze as e:
+            erg[j["id"]] = {"status": "nicht_abgefragt", "domain": d, "grund": str(e)}
+            continue
         except sa.Weitergeleitet as e:
             erg[j["id"]] = {"status": "verworfen", "domain": d, "grund": str(e)}
             continue

@@ -450,6 +450,47 @@ def sichtbarer_text(t):
     return re.sub(r"\s+", " ", html.unescape(t)).strip()
 
 
+def _angebot_nutzbar(text, quelle, sku):
+    """D34-02: Hinweis „als_preis_nutzbar“ nur aus vollständig geprüften Angeboten (shopabfrage.pruefe_angebot: Neuware,
+    InStock, EUR, Verkäufernachweis über den Seitenzustand), ohne Korridor (die Datenpflege setzt den Preis erst).
+    Rückgabe (nutzbar, gruende): nutzbar nur, wenn es zum Artikel (sku) Angebote gibt, alle gültig sind und genau ein
+    Preis bleibt."""
+    erg = [sa.pruefe_angebot(o, {"korridor": [0, math.inf]}, quelle, text, sku)
+           for b in sa.jsonld_bloecke(text) for p in sa.produkte(b) if str(p.get("sku")) == sku
+           for o in sa.angebote_von(p)]
+    preise = {round(d["preis"], 2) for ok, _, d in erg if ok}
+    nutzbar = bool(erg) and all(ok for ok, _, _ in erg) and len(preise) == 1
+    return nutzbar, sorted({g for ok, g, _ in erg if not ok})
+
+
+def eigenes_angebot(text, url):
+    """Datenpflege-Hinweise zum eigenen Angebot von Saturn/MediaMarkt (Preisfeld) und Galaxus (Seitenzustand, D34).
+    Rückgabe: {"saturn_eigenes_angebot": …} bzw. {"galaxus_eigenes_angebot": …} oder {}."""
+    t = urllib.parse.urlsplit(url)
+    quellen = {q["domain"]: q for q in sa.lade(sa.QUELLEN)["quellen"]}
+    aus = {}
+    # Saturn/MediaMarkt-Produktseite: eigenes Angebot nur mit Nachweis im eingebetteten Preisfeld (sonst Marktplatz/unklar)
+    m = re.search(r"/de/product/[^/]*-(\d+)\.html$", t.path)
+    if m and t.hostname in ("www.saturn.de", "www.mediamarkt.de"):
+        q = quellen[t.hostname]
+        f = sa.mms_preisfeld(text, q["mms_praefix"], m.group(1))
+        nutzbar, gruende = _angebot_nutzbar(text, q, m.group(1))
+        aus["saturn_eigenes_angebot"] = (None if f is None else
+                                         {"marktplatz": f[0], "preis": f[1], "versand": f[2],
+                                          "als_preis_nutzbar": f[0] is False and f[1] is not None and nutzbar,
+                                          "gruende": gruende})
+    # Galaxus-Produktseite (D34): eigenes Angebot nur, wenn der Seitenzustand RETAIL und denselben Preis wie das
+    # JSON-LD zeigt und das Angebot lieferbare Neuware in EUR ist (sonst Marktplatz, Refurbished oder unklar)
+    m = re.search(r"/product/[^/?#]*-(\d+)$", t.path)
+    if m and t.hostname == "www.galaxus.de":
+        f = sa.galaxus_angebot(text, m.group(1))
+        nutzbar, gruende = _angebot_nutzbar(text, quellen["www.galaxus.de"], m.group(1))
+        aus["galaxus_eigenes_angebot"] = (None if f is None else
+                                          {"angebotstyp": f[0], "preis": f[1],
+                                           "als_preis_nutzbar": f[0] == "RETAIL" and nutzbar, "gruende": gruende})
+    return aus
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2 or not sys.argv[1].startswith("https://"):
@@ -474,24 +515,7 @@ def main():
                          "angebote": [{"preis": sa.preis_von(o), "verkaeufer": sa.verkaeufer_von(o),
                                        "verfuegbar": o.get("availability")} for o in angebote][:5]})
     aus = {"url": url, "status": status, "datei": str(datei), "bytes": len(text or ""), "produkte_jsonld": prod[:30]}
-    # Saturn/MediaMarkt-Produktseite: eigenes Angebot nur mit Nachweis im eingebetteten Preisfeld (sonst Marktplatz/unklar)
-    m = re.search(r"/de/product/[^/]*-(\d+)\.html", url)
-    if m and ("saturn.de" in url or "mediamarkt.de" in url):
-        praefix = "Saturn:de:" if "saturn.de" in url else "Media:de:"
-        f = sa.mms_preisfeld(text or "", praefix, m.group(1))
-        aus["saturn_eigenes_angebot"] = (None if f is None else
-                                         {"marktplatz": f[0], "preis": f[1], "versand": f[2],
-                                          "als_preis_nutzbar": (f[0] is False and f[1] is not None)})
-    # Galaxus-Produktseite (D34): eigenes Angebot nur, wenn der Seitenzustand RETAIL und denselben Preis wie das
-    # JSON-LD zeigt (sonst Marktplatz, Refurbished oder unklar)
-    m = re.search(r"/product/[^/?#]*-(\d+)$", urllib.parse.urlsplit(url).path)
-    if m and urllib.parse.urlsplit(url).hostname == "www.galaxus.de":
-        f = sa.galaxus_angebot(text or "", m.group(1))
-        ld = {sa.preis_von(o)[0] for b in sa.jsonld_bloecke(text or "") for p in sa.produkte(b)
-              if str(p.get("sku")) == m.group(1) for o in sa.angebote_von(p)}
-        aus["galaxus_eigenes_angebot"] = (None if f is None else
-                                          {"angebotstyp": f[0], "preis": f[1],
-                                           "als_preis_nutzbar": f[0] == "RETAIL" and ld == {f[1]}})
+    aus.update(eigenes_angebot(text or "", url))
     if n_text:
         aus["text"] = sichtbarer_text(text or "")[:n_text]
     print(json.dumps(aus, ensure_ascii=False, indent=1, default=str))

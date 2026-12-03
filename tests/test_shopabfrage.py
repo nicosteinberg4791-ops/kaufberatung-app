@@ -1124,5 +1124,84 @@ class NeueQuellenD34(unittest.TestCase):
         self.assertFalse(s.ist_challenge(vorlage("galaxus_ninja.html"), "text/html"))
 
 
+class D36Abruf(unittest.TestCase):
+    """Codex r1 Preis-Erneuerer (03.12.2026): Budget je Request (D36-01), Sperrstatus bei unklarem Rahmen (D36-02),
+    leeres Query (D36-06). Lokaler Server, kein Netz."""
+
+    def setUp(self):
+        import http.server
+        import threading
+        self.treffer = []
+        treffer = self.treffer
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                treffer.append(self.path)
+                if self.path == "/fuenfhundert":
+                    self.send_response(500)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                status = {"/429_gzip": 429, "/403_gzip": 403, "/404_gzip": 404, "/502_gzip": 502}[self.path]
+                self.send_response(status)
+                self.send_header("Transfer-Encoding", "gzip, chunked")   # unklarer Rahmen
+                self.end_headers()
+                self.wfile.write(b"0\r\n\r\n")
+                self.close_connection = True
+
+            def log_message(self, *a):
+                pass
+        self.srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.basis = "http://127.0.0.1:%d" % self.srv.server_address[1]
+        self.alt = (os.environ.get("no_proxy"), s.PAUSE)
+        os.environ["no_proxy"] = "127.0.0.1"
+        s.PAUSE = 0.01
+
+    def tearDown(self):
+        self.srv.shutdown()
+        self.srv.server_close()
+        if self.alt[0] is None:
+            os.environ.pop("no_proxy", None)
+        else:
+            os.environ["no_proxy"] = self.alt[0]
+        s.PAUSE = self.alt[1]
+
+    def test_d36_01_vor_versuch_je_request(self):
+        zaehler = []
+        with self.assertRaises(s.NichtAbrufbar):
+            s.abrufen(self.basis + "/fuenfhundert", vor_versuch=lambda: zaehler.append(1))
+        self.assertEqual((len(zaehler), len(self.treffer)), (2, 2))       # 500 → eine Wiederholung, beide gezählt
+
+        class Halt(s.NichtAbrufbar):
+            pass
+        rest = [1]
+
+        def nur_einer():
+            if not rest:
+                raise Halt("Budget")
+            rest.pop()
+        self.treffer.clear()
+        with self.assertRaises(Halt):
+            s.abrufen(self.basis + "/fuenfhundert", vor_versuch=nur_einer)
+        self.assertEqual(len(self.treffer), 1)                             # Wiederholung ohne Budget: kein Request
+
+    def test_d36_02_sperrstatus_mit_unklarem_rahmen(self):
+        import preis_erneuern as pe
+        for pfad, sperrt in (("/429_gzip", True), ("/403_gzip", True), ("/502_gzip", True), ("/404_gzip", False)):
+            with self.subTest(pfad=pfad):
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + pfad)
+                self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+
+    def test_d36_06_leeres_query(self):
+        rp = s.urllib.robotparser.RobotFileParser()
+        rp.parse(["User-agent: *", "Allow: /"])
+        q = {"domain": "www.alternate.de"}
+        self.assertEqual(s.url_erlaubt("https://www.alternate.de/p/1", q, rp), (True, ""))
+        for url in ("https://www.alternate.de/p/1?", "https://www.alternate.de/p/1?a=1", "https://www.alternate.de/p?/1"):
+            self.assertFalse(s.url_erlaubt(url, q, rp)[0], url)
+
+
 if __name__ == "__main__":
     unittest.main()

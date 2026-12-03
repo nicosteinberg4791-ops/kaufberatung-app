@@ -379,6 +379,29 @@ test("Preise überlagern: entfällt-Eintrag (D36) blendet nur neueren Preis aus"
   assert.ok(r.rang.length === tv.modelle.length);
 });
 
+test("Preise überlagern D36-05: nur echte Kalenderdaten, Eintragsform exklusiv", () => {
+  const d = beispiel();
+  const tv = d.kategorien.find(k => k.id === "fernseher");
+  const [a, b, c, e] = tv.modelle;
+  const vorher = [a, b, c, e].map(m => ({ ...m.preis }));
+  const p = { eur: 99, haendler: "X", url: "https://example.org/a" };
+  const n = B.preiseUeberlagern(d, { stand: "2099-01-01", preise: {
+    [a.id]: { ...p, stand: "2099-99-99" },                                    // unmögliches Datum
+    [b.id]: { ...p, stand: "2099-02-30" },                                    // 30. Februar
+    [c.id]: { ...p, stand: "2099-01-01", entfaellt: true },                   // Mischeintrag Preis + entfällt
+    [e.id]: { ...p, stand: "2099-01-01", entfaellt: false },                  // entfaellt-Schlüssel mit Preis
+  } });
+  assert.equal(n, 0);
+  assert.deepEqual([a, b, c, e].map(m => ({ ...m.preis })), vorher);
+  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { entfaellt: true, stand: "2099-13-01" } } }), 0);
+  assert.deepEqual({ ...a.preis }, vorher[0]);
+  // Gegenprobe: gültige Daten (auch 29. Februar im Schaltjahr) wirken
+  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { ...p, stand: "2096-02-29" } } }), 1);
+  assert.equal(a.preis.eur, 99);
+  assert.equal(B.preiseUeberlagern(d, { preise: { [b.id]: { entfaellt: true, stand: "2099-12-31" } } }), 1);
+  assert.equal(b.preis, null);
+});
+
 test("Datenprüfung: kaputte Preise werden entfernt, falsches Format wirft", () => {
   const d = { regeln: REGELN, kategorien: [{ id: "x", name: "X", felder: [], modelle: [{ id: "m", hersteller: "H", name: "M", werte: {}, teilpunkte: {}, preis: { eur: "1", haendler: "", url: "http://x", stand: "gestern" } }] }] };
   B.datenPruefen(d);

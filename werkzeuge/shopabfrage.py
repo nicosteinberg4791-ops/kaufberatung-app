@@ -22,7 +22,10 @@ Regeln (Abschnitt 6, Punkt 5): Ein Angebot zählt nur, wenn
     Präfix Media:de: (D34). Galaxus nennt im JSON-LD ebenfalls keinen Verkäufer; dort gilt ein Angebot nur, wenn
     der eingebettete Seitenzustand (__NEXT_DATA__) für den Artikel (databaseId = sku) überall shopOfferType RETAIL
     und denselben Preis zeigt („verkaeufer_nachweis“: „galaxus_angebotstyp“, D34); MARKETPLACE, REFURBISHED oder
-    widersprüchliche Angaben zählen nicht.
+    widersprüchliche Angaben zählen nicht. Bei Quellen mit „verkaeufer_nachweis“ ist der Seitenzustand Pflicht, auch
+    wenn das JSON-LD einen Verkäufer nennt (D34-01); ein dort genannter fremder Verkäufer verwirft das Angebot.
+  Abgelehnte Angebote tragen in daten["entfall"] ein strukturiertes Merkmal, wenn sie eindeutig nicht beim Shop als
+  Neuware kaufbar sind („marktplatz“, „gebraucht“, „ausverkauft“; D36-03); alles andere bleibt unklar.
 Versand: aus dem JSON-LD (shippingDetails, Ziel DE oder ohne Ziel), sonst Versandregel der Quelle (mit Beleg),
 sonst unbekannt („zzgl. Versand“). Die Herkunft steht in versand_herkunft.
 
@@ -58,6 +61,11 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Kaufberatung-Preispilot (privat,
 UA_TOKEN = "Kaufberatung-Preispilot"  # Name für robots.txt-Regeln (sonst gilt User-agent *)
 PAUSE = 3.0
 TIMEOUT = 25
+# D36-03: nur diese Werte belegen „nicht beim Shop als Neuware kaufbar“ (Preis-Erneuerer: entfällt). Vorbestellung und
+# Nachlieferung gehören dazu (Besitzer, 03.12.2026); unbekannte Werte (z. B. UnknownCondition) bleiben unklar.
+ENTFALL_LIEFERBAR = {"OutOfStock", "SoldOut", "Discontinued", "PreOrder", "PreSale", "BackOrder", "InStoreOnly"}
+ENTFALL_ZUSTAND = {"UsedCondition", "RefurbishedCondition", "DamagedCondition"}
+ENTFALL_GALAXUS = {"MARKETPLACE": "marktplatz", "REFURBISHED": "gebraucht"}
 MAX_BYTES = 6_000_000
 # Sperrseitenerkennung (D7-03, D7-11, D7-17): HTML wird mit html.parser zerlegt in sichtbaren Text, Attributwerte
 # aktiver Elemente und Inhalt aktiver Inline-Skripte. Inhalte in <template>, <noscript>, Kommentaren und Skriptstrings
@@ -437,18 +445,27 @@ def galaxus_angebot(text, sku):
 
 
 def pruefe_angebot(o, modell, quelle, text="", sku=None):
-    """(gueltig, grund, daten) für ein einzelnes Offer."""
+    """(gueltig, grund, daten) für ein einzelnes Offer. daten["entfall"] nur bei eindeutig nicht beim Shop als
+    Neuware kaufbar (D36-03): „marktplatz“ (Seitenzustand), „gebraucht“ (ENTFALL_ZUSTAND), „ausverkauft“
+    (ENTFALL_LIEFERBAR)."""
     preis, cur = preis_von(o)
     zustand = _endung(o.get("itemCondition"))
     lieferbar = _endung(o.get("availability"))
     verk = verkaeufer_von(o)
     daten = {"preis": preis, "waehrung": cur, "zustand": zustand or None, "lieferbar": lieferbar or None,
              "verkaeufer": verk or None}
+    erlaubt = {_name_norm(n) for n in quelle.get("verkaeufer", [])}
+    if quelle.get("verkaeufer_nachweis") and preis is not None:
+        # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie, ein fremder Name verwirft
+        if verk and _name_norm(verk) not in erlaubt:
+            return False, f"Verkäufer {verk} (Marktplatz?)", daten
+        verk = ""
     if not verk and quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
         f = mms_preisfeld(text, quelle["mms_praefix"], sku)
         if f is None:
             daten["verkaeufer"] = None
         elif f[0]:
+            daten["entfall"] = "marktplatz"
             return False, "Marktplatzangebot (Seitenzustand)", daten
         elif f[1] is None or not betrag_ok(preis) or abs(f[1] - preis) > 0.005:
             return False, f"Preis im Seitenzustand ({f[1]}) passt nicht zum JSON-LD", daten
@@ -461,6 +478,8 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
         if f is None:
             daten["verkaeufer"] = None
         elif f[0] != "RETAIL":
+            if f[0] in ENTFALL_GALAXUS:
+                daten["entfall"] = ENTFALL_GALAXUS[f[0]]
             return False, f"Angebot nicht vom Shop ({f[0]}, Seitenzustand)", daten
         elif not betrag_ok(preis) or abs(f[1] - preis) > 0.005:
             return False, f"Preis im Seitenzustand ({f[1]}) passt nicht zum JSON-LD", daten
@@ -472,10 +491,13 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
     if cur != "EUR":
         return False, f"Währung {cur or 'fehlt'}", daten
     if zustand and zustand != "NewCondition":
+        if zustand in ENTFALL_ZUSTAND:
+            daten["entfall"] = "gebraucht"
         return False, f"Zustand {zustand}", daten
     if lieferbar != "InStock":
+        if lieferbar in ENTFALL_LIEFERBAR:
+            daten["entfall"] = "ausverkauft"
         return False, f"nicht lieferbar ({lieferbar or 'keine Angabe'})", daten
-    erlaubt = {_name_norm(n) for n in quelle.get("verkaeufer", [])}
     if not verk:
         return False, "Verkäufer fehlt oder nicht belegt", daten
     if "versand_seite" not in daten and _name_norm(verk) not in erlaubt:  # Seitenzustand-Nachweis ersetzt den Namen
@@ -679,7 +701,15 @@ class _KeineWeiterleitung(urllib.request.HTTPRedirectHandler):
 
 
 class UnklarerRahmen(http.client.HTTPException):
-    """Antwortende nicht eindeutig belegt (D7-02/D7-16)."""
+    """Antwortende nicht eindeutig belegt (D7-02/D7-16). status: HTTP-Status der Antwort (D36-02: eine Sperrantwort
+    wie 429 mit unklarem Rahmen bleibt eine Sperre)."""
+
+    def __init__(self, meldung, status=None):
+        super().__init__(meldung)
+        self.status = status
+
+
+SPERR_STATUS = (401, 403, 429, 503)   # nie umgehen: Quelle bzw. Domain für den Lauf gesperrt
 
 
 class _StrengeAntwort(http.client.HTTPResponse):
@@ -697,10 +727,10 @@ class _StrengeAntwort(http.client.HTTPResponse):
         laenge = self.headers.get_all("Content-Length") or []
         if werte:
             if len(werte) != 1 or werte[0].strip().lower() != "chunked" or laenge:
-                raise UnklarerRahmen(f"Transfer-Encoding {werte!r}, Content-Length {laenge!r}")
+                raise UnklarerRahmen(f"Transfer-Encoding {werte!r}, Content-Length {laenge!r}", self.status)
             self.chunked, self.chunk_left, self.length = True, None, None
         elif self.status == 200 and (len(laenge) != 1 or not LAENGE.fullmatch(laenge[0].strip(" \t"))):
-            raise UnklarerRahmen(f"weder chunked noch eindeutige Content-Length ({laenge!r})")
+            raise UnklarerRahmen(f"weder chunked noch eindeutige Content-Length ({laenge!r})", self.status)
 
     def _zeile(self):
         z = self.fp.readline(http.client._MAXLINE + 1)
@@ -755,11 +785,15 @@ class _HTTPSHandler(urllib.request.HTTPSHandler):
 _OPENER = urllib.request.build_opener(_KeineWeiterleitung, _HTTPHandler, _HTTPSHandler)
 
 
-def abrufen(url):
-    """GET mit ehrlichem User-Agent, ohne Weiterleitungen. 403/429/503/Challenge -> NichtAbrufbar (nie umgehen)."""
+def abrufen(url, vor_versuch=None):
+    """GET mit ehrlichem User-Agent, ohne Weiterleitungen. 403/429/503/Challenge -> NichtAbrufbar (nie umgehen).
+    vor_versuch(): wird vor jedem einzelnen Request aufgerufen, auch vor der Wiederholung (D36-01: Abrufbudget je
+    Request); eine Ausnahme daraus bricht ohne Request ab."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "de-DE,de;q=0.9",
                                                "Accept": "text/html,application/xhtml+xml"})
     for versuch in (1, 2):
+        if vor_versuch is not None:
+            vor_versuch()
         try:
             with _OPENER.open(req, timeout=TIMEOUT) as r:
                 roh = r.read(MAX_BYTES + 1)
@@ -777,11 +811,14 @@ def abrufen(url):
                 if r.geturl() != url:  # zweite Sicherung, falls doch eine Weiterleitung verfolgt wurde
                     raise Weitergeleitet(f"Weiterleitung auf {r.geturl()[:120]}")
         except http.client.HTTPException as e:  # D7-02/D7-16: vorzeitiges Ende oder unklarer Rahmen
+            st = getattr(e, "status", None)
+            if isinstance(st, int) and (st in SPERR_STATUS or st >= 500):   # D36-02: Sperrstatus nicht verlieren
+                raise NichtAbrufbar(f"HTTP {st} (Rahmen unklar)")
             raise NichtAbrufbar(f"Antwort unvollständig oder Rahmen unklar ({type(e).__name__})")
         except urllib.error.HTTPError as e:
             if 300 <= e.code < 400:
                 raise Weitergeleitet(f"Weiterleitung (HTTP {e.code}) auf {str(e.headers.get('Location') or '?')[:120]}")
-            if e.code in (401, 403, 429, 503):
+            if e.code in SPERR_STATUS:
                 raise NichtAbrufbar(f"HTTP {e.code}")
             if e.code >= 500 and versuch == 1:
                 time.sleep(PAUSE)
@@ -824,7 +861,7 @@ def url_erlaubt(url, quelle, rp):
     t = urllib.parse.urlsplit(url)
     if t.scheme != "https" or t.hostname != quelle["domain"]:
         return False, "URL nicht auf der Domain der Quelle"
-    if t.query:
+    if t.query or "?" in url:   # D36-06: auch leeres Query („…html?“)
         return False, "URL mit Query (nicht erlaubt)"
     for pfad in quelle.get("gesperrte_pfade", []):
         if t.path.startswith(pfad):

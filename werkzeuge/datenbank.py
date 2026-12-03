@@ -675,6 +675,8 @@ def alle_pruefen(dateien=None):
     if fehler:   # ein ungültiges Schema (P2a-1): keine Produktprüfung auf unsicherer Grundlage
         return [], fehler, []
     pfade = [Path(p) for p in dateien] if dateien else sorted(PRODUKTE.glob("*.json"))
+    if not pfade:   # D36-07: leere Grundlage ist kein gültiger Stand
+        return [], [f"keine Produktdateien in {PRODUKTE.name}/"], []
     gesperrt = frozenset(nur_link_domains())
     shops = preis_shops()
     for p in pfade:
@@ -695,6 +697,8 @@ def preise_datei_fehler(text, daten, shops):
     freigegebenen Shop liegt (Stufe 1, keine Herstellershops); ein Preis behält genau deren URL und Händler und liegt im
     Korridor; „entfaellt“ hat genau {entfaellt: true, stand}."""
     fehler = []
+    if not daten:   # D36-07: ohne geprüfte Produktdaten ist nichts belegt
+        fehler.append("keine geprüften Produktdaten (daten/produkte leer oder fehlerhaft)")
     for m in PERSOENLICH:
         if m.search(text):
             fehler.append(f"mögliche persönliche Angabe/Pfad ({m.pattern})")

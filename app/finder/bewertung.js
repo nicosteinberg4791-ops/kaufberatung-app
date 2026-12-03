@@ -26,6 +26,13 @@
   const istZahl = x => typeof x === "number" && isFinite(x);
   const istObjekt = x => x !== null && typeof x === "object" && !Array.isArray(x);
   const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+  /* D36-05: echtes Kalenderdatum (Form JJJJ-MM-TT und gültiger Tag), nicht nur die Form. */
+  function datumOk(s) {
+    if (typeof s !== "string" || !DATUM.test(s)) return false;
+    const [j, m, t] = s.split("-").map(Number);
+    const d = new Date(Date.UTC(j, m - 1, t));
+    return d.getUTCFullYear() === j && d.getUTCMonth() === m - 1 && d.getUTCDate() === t;
+  }
   const eigen = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
 
   /* Nicht anwendbare Felder (regeln.nicht_anwendbar): Gewicht entfällt ohne Abdeckungsverlust.
@@ -459,13 +466,12 @@
   function preisOk(p) {
     return istObjekt(p) && istZahl(p.eur) && p.eur >= 1 && p.eur <= 100000 && typeof p.haendler === "string"
       && p.haendler.trim() !== "" && p.haendler.length <= 80 && sichereUrl(p.url) !== null
-      && typeof p.stand === "string" && DATUM.test(p.stand);
+      && datumOk(p.stand);
   }
 
   /* D36 (E5 b): Eintrag des Preis-Erneuerers „ausverkauft oder nur Marktplatz“ – genau {entfaellt: true, stand}. */
   function entfaelltOk(p) {
-    return istObjekt(p) && p.entfaellt === true && typeof p.stand === "string" && DATUM.test(p.stand)
-      && Object.keys(p).length === 2;
+    return istObjekt(p) && p.entfaellt === true && datumOk(p.stand) && Object.keys(p).length === 2;
   }
 
   /* Aktuelle Preise überlagern (finder-preise.json: {stand, preise: {variantenId: {eur, haendler, url, stand} |
@@ -479,8 +485,8 @@
       for (const m of kat.modelle || []) {
         if (!Object.prototype.hasOwnProperty.call(datei.preise, m.id)) continue;
         const neu = datei.preise[m.id];
-        if (entfaelltOk(neu)) {
-          if (m.preis && preisOk(m.preis) && neu.stand > m.preis.stand) { m.preis = null; n++; }
+        if (eigen(neu, "entfaellt")) {   // D36-05: Eintragsform exklusiv – Mischeinträge zählen weder so noch so
+          if (entfaelltOk(neu) && m.preis && preisOk(m.preis) && neu.stand > m.preis.stand) { m.preis = null; n++; }
           continue;
         }
         if (!preisOk(neu)) continue;
@@ -599,7 +605,7 @@
   function datenPruefen(d) {
     pruefOderWirf(istObjekt(d) && Array.isArray(d.kategorien) && istObjekt(d.regeln), "format");
     // Kopfangaben (R2-03): stand nur null/Datum, herkunft nur Commit (40 Hex-Zeichen); sonst ganze Datei ungültig
-    pruefOderWirf(d.stand === undefined || d.stand === null || (typeof d.stand === "string" && DATUM.test(d.stand)), "stand");
+    pruefOderWirf(d.stand === undefined || d.stand === null || datumOk(d.stand), "stand");
     pruefOderWirf(d.herkunft === undefined || (typeof d.herkunft === "string" && /^[0-9a-f]{40}$/.test(d.herkunft)), "herkunft");
     regelnPruefen(d.regeln);
     for (const k of d.kategorien) {
