@@ -1,0 +1,51 @@
+# Preis-Erneuerer Stufe 1 (D36, Plan docs/preise-automatisch-plan.md §2): liest je Finder-Variante die bestehende
+# Preis-URL auf den freigegebenen Shops neu (werkzeuge/preis_erneuern.py, ohne KI) und prüft das Ergebnis mit der
+# Schranke datenbank.py pruefen-preise. MESSPHASE: nur manuell (workflow_dispatch), kein Zeitplan, kein Push; Ergebnis
+# finder-preise.json und Laufbericht nur als Actions-Artefakt. Zeitplan (ein Lauf täglich) und Push auf gh-pages erst
+# nach 3–5 Tagen Messung, Codex high und erneuter Freigabe des Besitzers (dann Concurrency-Gruppe mit den anderen
+# gh-pages-Schreibern teilen). Abruf: ehrlicher User-Agent, robots.txt, 10 s je Domain, höchstens 250 Abrufe je Domain,
+# Sperren (403/429/503/Captcha) werden nie umgangen.
+name: Finder-Preise (Messung)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finder-preise
+  cancel-in-progress: false
+
+jobs:
+  erneuern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60   # schlimmster Fall: 250 Abrufe × 10 s ≈ 42 min auf einer Domain
+    steps:
+      - name: Quelltext holen
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Tests Erneuerer, Shopabfrage, Schranke
+        run: |
+          python3 -X utf8 -I -B -m unittest discover -s tests -t tests -p 'test_preis_erneuern.py'
+          python3 -X utf8 -I -B -m unittest discover -s tests -t tests -p 'test_shopabfrage.py'
+          python3 -X utf8 -I -B -m unittest discover -s tests -t tests -p 'test_datenbank.py' -k PreisDatei
+
+      - name: Preise erneuern
+        run: python3 -X utf8 -I werkzeuge/preis_erneuern.py --aus "$RUNNER_TEMP/finder-preise.json" --bericht "$RUNNER_TEMP/bericht.json"
+
+      - name: Schranke pruefen-preise
+        run: python3 -X utf8 -I werkzeuge/datenbank.py pruefen-preise "$RUNNER_TEMP/finder-preise.json"
+
+      - name: Ergebnis als Artefakt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finder-preise
+          path: |
+            ${{ runner.temp }}/finder-preise.json
+            ${{ runner.temp }}/bericht.json
+          if-no-files-found: warn
+          retention-days: 14

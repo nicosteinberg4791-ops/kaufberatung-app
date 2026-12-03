@@ -462,9 +462,16 @@
       && typeof p.stand === "string" && DATUM.test(p.stand);
   }
 
-  /* Aktuelle Preise überlagern (finder-preise.json: {stand, preise: {variantenId: {eur, haendler, url, stand}}}).
-     Ersetzt den Preis nur, wenn der Eintrag gültig und neuer ist (stand später) oder bisher kein Preis da war.
-     Ändert daten an Ort und Stelle; Rückgabe: Zahl ersetzter Preise. */
+  /* D36 (E5 b): Eintrag des Preis-Erneuerers „ausverkauft oder nur Marktplatz“ – genau {entfaellt: true, stand}. */
+  function entfaelltOk(p) {
+    return istObjekt(p) && p.entfaellt === true && typeof p.stand === "string" && DATUM.test(p.stand)
+      && Object.keys(p).length === 2;
+  }
+
+  /* Aktuelle Preise überlagern (finder-preise.json: {stand, preise: {variantenId: {eur, haendler, url, stand} |
+     {entfaellt: true, stand}}}). Ersetzt den Preis nur, wenn der Eintrag gültig und neuer ist (stand später) oder bisher
+     kein Preis da war; ein entfällt-Eintrag entfernt einen vorhandenen Preis nur, wenn er neuer ist (D36: ein späterer
+     Datenpflege-Preis gewinnt). Ändert daten an Ort und Stelle; Rückgabe: Zahl ersetzter oder entfernter Preise. */
   function preiseUeberlagern(daten, datei) {
     if (!istObjekt(daten) || !istObjekt(datei) || !istObjekt(datei.preise)) return 0;
     let n = 0;
@@ -472,6 +479,10 @@
       for (const m of kat.modelle || []) {
         if (!Object.prototype.hasOwnProperty.call(datei.preise, m.id)) continue;
         const neu = datei.preise[m.id];
+        if (entfaelltOk(neu)) {
+          if (m.preis && preisOk(m.preis) && neu.stand > m.preis.stand) { m.preis = null; n++; }
+          continue;
+        }
         if (!preisOk(neu)) continue;
         const alt = m.preis;
         if (alt && preisOk(alt) && !(neu.stand > alt.stand)) continue;

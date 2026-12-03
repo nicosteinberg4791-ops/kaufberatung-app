@@ -23,6 +23,15 @@ Stand: 01.12.2026 · Branch `main` = origin/main 3d7083e (+ dieser STATUS-Commit
 
 Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Doku, Bau f365d26, Korrekturen r1/r2 (vor Push) · **Live:** gh-pages App 5744e775c1db aus 082c6a9 · Prüfstufe G1-Korrektur: selbst geprüft, unabhängig geprüft (Codex high Veröffentlichung bestanden mit Hinweisen, behoben), vom Besitzer freigegeben.
 
+## In Arbeit (03.12.2026, Preisquellen D34 und Preis-Erneuerer Stufe 1 D36, Branch `preis-erneuerer`, nicht gepusht)
+
+- **Freigaben Besitzer (03.12.):** D34 „mehr Quellen in die Preise“ (Commit übernommen vom Preis-Erneuerer-Lead, „Ja, übernehmen“); Plan [preise-automatisch-plan.md](docs/preise-automatisch-plan.md) E1–E6 „Ja, so freigeben“ → D36; Smeg nicht als Preisquelle → D37 (Disclaimer untersagt Verwendung durch Dritte). Nummern mit „Design-Status“ abgestimmt: Finder-Farbkonzept = D38.
+- **D34 gebaut:** MediaMarkt und Galaxus als Preisquellen (`PREIS_SHOPS`, `daten/quellen.json`), Verkäufernachweis `galaxus_angebotstyp` (`werkzeuge/shopabfrage.py`, `werkzeuge/datenpflege/abruf.py`), Pilot-URLs MediaMarkt feste Produktseiten, O14 (MEDIMAX/EP:/billiger.de), Recherche §9. Die Produktdaten haben noch keine MediaMarkt-/Galaxus-Preise (erst mit dem nächsten Datenpflege-Lauf).
+- **D36 gebaut:** `werkzeuge/preis_erneuern.py` (`--aus`, `--bericht`, `--liste`, `--zeige`; 10 s je Domain reihum, ≤ 250 Abrufe, robots.txt zuerst, Sperre je Domain, EAN Pflicht, Korridor 0,5–1,5, „entfällt“ nur bei eindeutig ausverkauft/Marktplatz/gebraucht), Schranke `datenbank.py pruefen-preise`, App blendet entfallene Preise aus (`app/finder/bewertung.js`), Workflow `.github/workflows/finder-preise.yml` nur `workflow_dispatch` mit Artefakt.
+- **Selbst geprüft:** `alle-tests.ps1` im Hauptordner Fehler 0 (1 Warnung „Stand verändert“ durch Parallelsitzungen); Commit-Hooks im sauberen Worktree je Commit (Ergebnis siehe Commit). Einzeln: `test_preis_erneuern.py` 20/20, `PreisDatei` 4/4, `test_bewertung.mjs` 69/69, `test_shopabfrage.py` 94/94; Mutanten Erneuerer 33/37 rot (3 gleichwertig/überdeckt, 1 Endlosschleife), Hülle 5/5, Galaxus-Nachweis 6/6. Live `--zeige` Alternate/Proshop, MediaMarkt, Galaxus. Nicht gelaufen: Gesamtlauf, Workflow in Actions, Browser.
+- **Bewusst offen (Besitzer):** 404/410 → „verworfen“ statt „entfällt“; Übernahme alter Einträge bei Domainsperre (`--bisher`) erst vor der Push-Phase; Zeitplan und Push nach 3–5 Tagen Messung, Codex high, neuer Freigabe.
+- **Nächster Schritt:** Codex medium mit [Auftrag](docs/pruefungen/2026-12-03-preis-erneuerer/auftrag.md) gegen Branch `preis-erneuerer` (Basis 60f3ed5), Befunde bewerten; danach auf `main` rebasen (D34/D36/D37 vor D38 einsortieren), erst nach dem Küchenmaschinen-Push auf `main` holen. Kein Push ohne Besitzer.
+
 ## In Arbeit (03.12.2026, Küchenmaschinen ins Schema, committet, Codex offen)
 
 - **Freigabe Besitzer (03.12.):** zwei Kategorien und Herstellershops Vorwerk, Lidl (SilverCrest), Kenwood, KitchenAid, Ankarsrum → D33 in [docs/entscheidungen.md](docs/entscheidungen.md).

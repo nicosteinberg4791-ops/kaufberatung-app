@@ -352,6 +352,33 @@ test("Preise überlagern: nur gültig und neuer; https-Pflicht", () => {
   assert.equal(B.sichereUrl("https://example.org/a"), "https://example.org/a");
 });
 
+test("Preise überlagern: entfällt-Eintrag (D36) blendet nur neueren Preis aus", () => {
+  const d = beispiel();
+  const tv = d.kategorien.find(k => k.id === "fernseher");
+  const [a, b, c, e] = tv.modelle;
+  const vorher = { b: { ...b.preis }, c: { ...c.preis }, e: { ...e.preis } };
+  const n = B.preiseUeberlagern(d, { stand: "2099-01-01", preise: {
+    [a.id]: { entfaellt: true, stand: "2099-01-01" },                         // neuer → ausgeblendet
+    [b.id]: { entfaellt: true, stand: "2000-01-01" },                         // älter als Datenpflege → bleibt
+    [c.id]: { entfaellt: "ja", stand: "2099-01-01" },                         // kein true → ignoriert
+    [e.id]: { entfaellt: true, stand: "2099-01-01", eur: 1 },                 // Zusatzschlüssel → ignoriert
+  } });
+  assert.equal(n, 1);
+  assert.equal(a.preis, null);
+  assert.deepEqual(b.preis, vorher.b);
+  assert.deepEqual(c.preis, vorher.c);
+  assert.deepEqual(e.preis, vorher.e);
+  // ohne Preis bleibt ohne Preis (nichts zu entfernen, zählt nicht)
+  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { entfaellt: true, stand: "2099-01-02" } } }), 0);
+  assert.equal(a.preis, null);
+  // ein gewöhnlicher Preis eines späteren Laufs setzt ihn wieder
+  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { eur: 99, haendler: "X", url: "https://example.org/a", stand: "2099-01-03" } } }), 1);
+  assert.equal(a.preis.eur, 99);
+  // ohne Preis Modelle bleiben in der Auswertung sichtbar
+  const r = B.auswerten(tv, d.regeln, { budget: null });
+  assert.ok(r.rang.length === tv.modelle.length);
+});
+
 test("Datenprüfung: kaputte Preise werden entfernt, falsches Format wirft", () => {
   const d = { regeln: REGELN, kategorien: [{ id: "x", name: "X", felder: [], modelle: [{ id: "m", hersteller: "H", name: "M", werte: {}, teilpunkte: {}, preis: { eur: "1", haendler: "", url: "http://x", stand: "gestern" } }] }] };
   B.datenPruefen(d);

@@ -847,5 +847,80 @@ class Gewichtsfassung(unittest.TestCase):
             self.assertTrue(any("Referenz" in f or "Kandidat" in f for f in self.vergleich(s, referenz())))
 
 
+class PreisDatei(unittest.TestCase):
+    """D36, Plan §2.5: Schranke pruefen-preise für finder-preise.json (je Regel ein Gegenbeispiel)."""
+    SHOPS = {"www.alternate.de": "Alternate"}
+    GUT = {"eur": 450, "haendler": "Alternate", "url": "https://www.alternate.de/x", "stand": "2026-12-03"}
+
+    def fehler(self, preise, stand="2026-12-03", daten=None, roh=None):
+        d = [beispiel()] if daten is None else daten
+        text = roh if roh is not None else json.dumps({"stand": stand, "preise": preise}, ensure_ascii=False)
+        return datenbank.preise_datei_fehler(text, d, self.SHOPS)
+
+    def test_gueltig(self):
+        self.assertEqual(self.fehler({"test-tv-55": self.GUT}), [])
+        self.assertEqual(self.fehler({"test-tv-55": {"entfaellt": True, "stand": "2026-12-03"}}), [])
+        self.assertEqual(self.fehler({}, stand=None), [])                       # Startstand der App
+        self.assertEqual(self.fehler({"test-tv-55": dict(self.GUT, eur=250)}), [])   # Korridorgrenzen gehören dazu
+        self.assertEqual(self.fehler({"test-tv-55": dict(self.GUT, eur=750)}), [])
+        self.assertEqual(self.fehler({"test-tv-55": dict(self.GUT, haendler=" alternate ")}), [])
+
+    def test_je_regel_ein_gegenbeispiel(self):
+        morgen = datenbank.date.fromordinal(datenbank.date.today().toordinal() + 1).isoformat()
+        faelle = {
+            "Variante unbekannt": {"gibt-es-nicht": self.GUT},
+            "Schlüssel unbekannt": {"test-tv-55": dict(self.GUT, versand=0)},
+            "Schlüssel fehlt": {"test-tv-55": {k: v for k, v in self.GUT.items() if k != "haendler"}},
+            "eur Text": {"test-tv-55": dict(self.GUT, eur="450")},
+            "eur bool": {"test-tv-55": dict(self.GUT, eur=True)},
+            "eur 0": {"test-tv-55": dict(self.GUT, eur=0)},
+            "eur zu groß": {"test-tv-55": dict(self.GUT, eur=100001)},
+            "stand Zukunft": {"test-tv-55": dict(self.GUT, stand=morgen)},
+            "stand kein Datum": {"test-tv-55": dict(self.GUT, stand="gestern")},
+            "neue URL": {"test-tv-55": dict(self.GUT, url="https://www.alternate.de/y")},
+            "anderer Händler": {"test-tv-55": dict(self.GUT, haendler="Saturn")},
+            "Korridor unten": {"test-tv-55": dict(self.GUT, eur=249.99)},
+            "Korridor oben": {"test-tv-55": dict(self.GUT, eur=750.01)},
+            "entfällt false": {"test-tv-55": {"entfaellt": False, "stand": "2026-12-03"}},
+            "entfällt mit eur": {"test-tv-55": {"entfaellt": True, "stand": "2026-12-03", "eur": 1}},
+            "entfällt ohne stand": {"test-tv-55": {"entfaellt": True}},
+            "Eintrag kein Objekt": {"test-tv-55": 450},
+        }
+        for name, preise in faelle.items():
+            with self.subTest(name=name):
+                self.assertTrue(self.fehler(preise), name)
+
+    def test_datei_und_basis(self):
+        self.assertTrue(self.fehler({"test-tv-55": self.GUT}, stand=None))          # Preise ohne Dateistand
+        self.assertTrue(self.fehler({}, stand="2099-01-01"))
+        self.assertTrue(self.fehler(None, roh='{"stand": "2026-12-03", "preise": {}, "x": 1}'))
+        self.assertTrue(self.fehler(None, roh='{"stand": "2026-12-03", "preise": []}'))
+        self.assertTrue(self.fehler(None, roh='{"stand": "2026-12-03", "preise": {}, "preise": {}}'))   # doppelt
+        self.assertTrue(self.fehler(None, roh='{"stand": "2026-12-03", "preise": {"test-tv-55": {"eur": NaN}}}'))
+        self.assertTrue(self.fehler(None, roh="kein json"))
+        persoenlich = json.dumps({"stand": "2026-12-03", "preise": {}}) + " jemand@example.org"
+        self.assertTrue(any("persönliche" in f for f in self.fehler(None, roh=persoenlich)))
+        # Datenpflege-Preis auf einem Herstellershop (Stufe 2) oder ohne Preis: kein Eintrag erlaubt
+        d = beispiel()
+        d["modelle"][0]["hersteller"] = "Samsung"
+        d["modelle"][0]["varianten"][0]["preis"]["url"] = "https://www.samsung.com/de/x/"
+        self.assertTrue(self.fehler({"test-tv-55": {"entfaellt": True, "stand": "2026-12-03"}}, daten=[d]))
+        d["modelle"][0]["varianten"][0].pop("preis")
+        self.assertTrue(self.fehler({"test-tv-55": {"entfaellt": True, "stand": "2026-12-03"}}, daten=[d]))
+
+    def test_befehl(self):
+        """Befehl pruefen-preise: Startstand grün, Fehler rot (Exitcode), unlesbare Datei rot."""
+        import subprocess
+        with tempfile.TemporaryDirectory() as t:
+            gut, schlecht = Path(t) / "gut.json", Path(t) / "schlecht.json"
+            gut.write_text('{"stand": null, "preise": {}}\n', encoding="utf-8")
+            schlecht.write_text('{"stand": null, "preise": {"gibt-es-nicht": {}}}\n', encoding="utf-8")
+            aufruf = [sys.executable, "-X", "utf8", "-I", str(WURZEL / "werkzeuge" / "datenbank.py"), "pruefen-preise"]
+            self.assertEqual(subprocess.run(aufruf + [str(gut)], capture_output=True).returncode, 0)
+            self.assertEqual(subprocess.run(aufruf + [str(schlecht)], capture_output=True).returncode, 1)
+            self.assertEqual(subprocess.run(aufruf + [str(Path(t) / "fehlt.json")], capture_output=True).returncode, 1)
+            self.assertEqual(subprocess.run(aufruf, capture_output=True).returncode, 2)
+
+
 if __name__ == "__main__":
     unittest.main()
