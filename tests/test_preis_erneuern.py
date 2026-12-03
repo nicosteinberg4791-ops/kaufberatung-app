@@ -228,6 +228,101 @@ class Bewerten(unittest.TestCase):
         self.assertEqual(pe.bewerten(ohne, g, q)[0], "verworfen")
 
 
+class NachpruefungR2(unittest.TestCase):
+    """Codex r2 (03.12.2026): Restfälle der Klassen D36-03, D36-04, D34-01, R2-01, D34-02."""
+    G = job("v", "www.galaxus.de", "https://www.galaxus.de/de/s2/product/x-37855289", 200.0, ["0622356270366"])
+    GX = "https://www.galaxus.de/de/s2/product/testprodukt-37855289"
+
+    def test_d36_03_fremder_namensraum(self):
+        j = job("v", "www.alternate.de", AL + "1", 1500.0, ["8806096835395"])
+        t, q = vorlage("alternate_lg65.html"), QUELLEN["www.alternate.de"]
+        neu, da = '"itemCondition": "NewCondition"', '"availability": "InStock"'
+        for feld, alt, wert, soll in (
+                ("z", neu, "https://example.org/UsedCondition", "verworfen"),
+                ("z", neu, "https://example.org/NewCondition", "verworfen"),
+                ("z", neu, "urn:x/RefurbishedCondition", "verworfen"),
+                ("z", neu, "http://schema.org/UsedCondition", "entfaellt"),
+                ("l", da, "https://example.org/OutOfStock", "verworfen"),
+                ("l", da, "https://example.org/InStock", "verworfen"),
+                ("l", da, "https://schema.org/OutOfStock", "entfaellt"),
+                ("l", da, "http://schema.org/InStock", "erneuert")):
+            with self.subTest(wert=wert):
+                name = "itemCondition" if feld == "z" else "availability"
+                self.assertEqual(pe.bewerten(t.replace(alt, f'"{name}": "{wert}"'), j, q)[0], soll)
+
+    def test_d36_04_unaufgeloester_verweis(self):
+        seite = ('<script type="application/ld+json">{"@type":"Product","gtin13":"%s","offers":%s}</script>')
+        gut = ('{"@type":"Offer","price":"110","priceCurrency":"EUR","availability":"https://schema.org/InStock",'
+               '"seller":{"name":"ALTERNATE"}}')
+        j, q = job("v", "www.alternate.de", AL + "1", 100.0, [NINJA]), QUELLEN["www.alternate.de"]
+        for offers in ('{"@type":"AggregateOffer","offers":[%s,"https://www.alternate.de/#offer2"]}' % gut,
+                       '{"@type":"AggregateOffer","offers":[%s,7]}' % gut,
+                       '[%s,"#offer2"]' % gut,
+                       '[%s,[%s]]' % (gut, gut)):
+            with self.subTest(offers=offers[-40:]):
+                st, p, grund, _ = pe.bewerten(seite % (NINJA, offers), j, q)
+                self.assertEqual((st, p), ("verworfen", None))
+                self.assertIn("mehrdeutig", grund)
+        # Gegenprobe: nur auflösbare Angebote
+        self.assertEqual(pe.bewerten(seite % (NINJA, '{"@type":"AggregateOffer","offers":[%s]}' % gut), j, q)[:2],
+                         ("erneuert", 110.0))
+        self.assertEqual(pe.bewerten(seite % (NINJA, "null"), j, q)[0], "verworfen")
+
+    def test_d34_01_seitenzustand_nur_echtes_skript(self):
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        tag = '<script id="__NEXT_DATA__" type="application/json" nonce="t" crossorigin="anonymous">'
+        self.assertEqual(t.count(tag), 1)
+        i = t.index(tag)
+        j = t.index("</script>", i) + len("</script>")
+        skript = t[i:j]
+        for name, neu in (("Kommentar", "<!--" + skript + "-->"),
+                          ("template", "<template>" + skript + "</template>"),
+                          ("noscript", "<noscript>" + skript + "</noscript>"),
+                          ("data-id", skript.replace('id="__NEXT_DATA__"', 'data-id="__NEXT_DATA__"', 1)),
+                          ("id gross", skript.replace('id="__NEXT_DATA__"', 'ID="__next_data__"', 1)),
+                          ("type", skript.replace('type="application/json"', 'type="text/json"', 1)),
+                          ("ungeschlossen", skript[:-len("</script>")])):
+            with self.subTest(name=name):
+                seite = t[:i] + neu + (t[j:] if name != "ungeschlossen" else "")
+                self.assertEqual(pe.bewerten(seite, self.G, q)[0], "verworfen")
+        # zusätzliches fremd deklariertes Skript neben dem echten → kein Nachweis
+        self.assertEqual(pe.bewerten(t[:i] + '<script data-x="__NEXT_DATA__">1</script>' + t[i:], self.G, q)[0],
+                         "verworfen")
+        # Gegenprobe: echtes Skript, daneben ein auskommentiertes → Nachweis bleibt
+        self.assertEqual(pe.bewerten(t[:i] + "<!--" + skript + "-->" + t[i:], self.G, q)[:2], ("erneuert", 202.54))
+
+    def test_r2_01_alle_verkaeufer(self):
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        alt = '"availability": "InStock",'
+        mehrere = '"availability": "InStock", "seller": [{"name": "Galaxus"}, {"name": "%s"}],'
+        self.assertEqual(pe.bewerten(t.replace(alt, mehrere % "Fremd"), self.G, q)[0], "verworfen")
+        self.assertEqual(pe.bewerten(t.replace(alt, mehrere % "Galaxus"), self.G, q)[:2], ("erneuert", 202.54))
+        seite = ('<script type="application/ld+json">{"@type":"Product","gtin13":"%s","offers":{"@type":"Offer",'
+                 '"price":"110","priceCurrency":"EUR","availability":"https://schema.org/InStock","seller":%s}}</script>')
+        j, qa = job("v", "www.alternate.de", AL + "1", 100.0, [NINJA]), QUELLEN["www.alternate.de"]
+        for seller, soll in (('[{"name":"ALTERNATE"},{"name":"Fremd"}]', "verworfen"),
+                             ('[{"name":"ALTERNATE"},"Fremd"]', "verworfen"),
+                             ('[{"name":"ALTERNATE"}]', "erneuert"),
+                             ('[{"name":"ALTERNATE"},{"name":"alternate"}]', "erneuert")):
+            with self.subTest(seller=seller):
+                self.assertEqual(pe.bewerten(seite % (NINJA, seller), j, qa)[0], soll)
+
+    def test_d34_02_datenpflege_unaufgeloest(self):
+        import abruf
+        t = vorlage("galaxus_ninja.html")
+        alt = '"offers": {"@type": "Offer"'
+        self.assertEqual(t.count(alt), 1)
+        k = t.index(alt) + len('"offers": ')
+        e = t.index("}}}</script>", k) + 2   # Ende des Offer-Objekts
+        offer = t[k:e]
+        neu = t[:k] + '{"@type": "AggregateOffer", "offers": [%s, "#offer2"]}' % offer + t[e:]
+        h = abruf.eigenes_angebot(neu, self.GX)["galaxus_eigenes_angebot"]
+        self.assertFalse(h["als_preis_nutzbar"], h)
+        self.assertTrue(h["gruende"])
+        gut = t[:k] + '{"@type": "AggregateOffer", "offers": [%s]}' % offer + t[e:]
+        self.assertTrue(abruf.eigenes_angebot(gut, self.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"])
+
+
 class Lauf(unittest.TestCase):
     def test_takt_reihum_robots_zuerst(self):
         jobs = [job(f"a{i}", "www.alternate.de", AL + str(i), 1500.0, ["8806096835395"]) for i in range(3)]

@@ -1142,6 +1142,13 @@ class D36Abruf(unittest.TestCase):
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
+                if self.path in ("/429_kopf", "/404_kopf"):   # R2: Headerparser scheitert nach gelesenem Status
+                    self.send_response(int(self.path[1:4]))
+                    for i in range(101):
+                        self.send_header(f"X-K{i}", "1")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
                 status = {"/429_gzip": 429, "/403_gzip": 403, "/404_gzip": 404, "/502_gzip": 502}[self.path]
                 self.send_response(status)
                 self.send_header("Transfer-Encoding", "gzip, chunked")   # unklarer Rahmen
@@ -1188,7 +1195,8 @@ class D36Abruf(unittest.TestCase):
 
     def test_d36_02_sperrstatus_mit_unklarem_rahmen(self):
         import preis_erneuern as pe
-        for pfad, sperrt in (("/429_gzip", True), ("/403_gzip", True), ("/502_gzip", True), ("/404_gzip", False)):
+        for pfad, sperrt in (("/429_gzip", True), ("/403_gzip", True), ("/502_gzip", True), ("/404_gzip", False),
+                             ("/429_kopf", True), ("/404_kopf", False)):
             with self.subTest(pfad=pfad):
                 with self.assertRaises(s.NichtAbrufbar) as k:
                     s.abrufen(self.basis + pfad)
@@ -1199,7 +1207,8 @@ class D36Abruf(unittest.TestCase):
         rp.parse(["User-agent: *", "Allow: /"])
         q = {"domain": "www.alternate.de"}
         self.assertEqual(s.url_erlaubt("https://www.alternate.de/p/1", q, rp), (True, ""))
-        for url in ("https://www.alternate.de/p/1?", "https://www.alternate.de/p/1?a=1", "https://www.alternate.de/p?/1"):
+        for url in ("https://www.alternate.de/p/1?", "https://www.alternate.de/p/1?a=1", "https://www.alternate.de/p?/1",
+                    "https://www.alternate.de/p/1#", "https://www.alternate.de/p/1#x", "https://www.alternate.de/p/1?#"):
             self.assertFalse(s.url_erlaubt(url, q, rp)[0], url)
 
 

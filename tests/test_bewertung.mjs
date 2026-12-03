@@ -346,7 +346,7 @@ test("Preise überlagern: nur gültig und neuer; https-Pflicht", () => {
   // fehlender Preis wird ergänzt
   const sauger = d.kategorien.find(k => k.id === "akkusauger");
   const ohne = sauger.modelle.find(m => m.preis === null);
-  assert.equal(B.preiseUeberlagern(d, { preise: { [ohne.id]: { eur: 299, haendler: "Y", url: "https://example.org/y", stand: "2026-11-01" } } }), 1);
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-12-31", preise: { [ohne.id]: { eur: 299, haendler: "Y", url: "https://example.org/y", stand: "2026-11-01" } } }), 1);
   assert.equal(B.preiseUeberlagern(d, null), 0);
   assert.equal(B.sichereUrl("http://example.org/"), null);
   assert.equal(B.sichereUrl("https://example.org/a"), "https://example.org/a");
@@ -369,10 +369,10 @@ test("Preise überlagern: entfällt-Eintrag (D36) blendet nur neueren Preis aus"
   assert.deepEqual(c.preis, vorher.c);
   assert.deepEqual(e.preis, vorher.e);
   // ohne Preis bleibt ohne Preis (nichts zu entfernen, zählt nicht)
-  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { entfaellt: true, stand: "2099-01-02" } } }), 0);
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-12-31", preise: { [a.id]: { entfaellt: true, stand: "2099-01-02" } } }), 0);
   assert.equal(a.preis, null);
   // ein gewöhnlicher Preis eines späteren Laufs setzt ihn wieder
-  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { eur: 99, haendler: "X", url: "https://example.org/a", stand: "2099-01-03" } } }), 1);
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-12-31", preise: { [a.id]: { eur: 99, haendler: "X", url: "https://example.org/a", stand: "2099-01-03" } } }), 1);
   assert.equal(a.preis.eur, 99);
   // ohne Preis Modelle bleiben in der Auswertung sichtbar
   const r = B.auswerten(tv, d.regeln, { budget: null });
@@ -393,13 +393,30 @@ test("Preise überlagern D36-05: nur echte Kalenderdaten, Eintragsform exklusiv"
   } });
   assert.equal(n, 0);
   assert.deepEqual([a, b, c, e].map(m => ({ ...m.preis })), vorher);
-  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { entfaellt: true, stand: "2099-13-01" } } }), 0);
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-12-31", preise: { [a.id]: { entfaellt: true, stand: "2099-13-01" } } }), 0);
   assert.deepEqual({ ...a.preis }, vorher[0]);
   // Gegenprobe: gültige Daten (auch 29. Februar im Schaltjahr) wirken
-  assert.equal(B.preiseUeberlagern(d, { preise: { [a.id]: { ...p, stand: "2096-02-29" } } }), 1);
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-12-31", preise: { [a.id]: { ...p, stand: "2096-02-29" } } }), 1);
   assert.equal(a.preis.eur, 99);
-  assert.equal(B.preiseUeberlagern(d, { preise: { [b.id]: { entfaellt: true, stand: "2099-12-31" } } }), 1);
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-12-31", preise: { [b.id]: { entfaellt: true, stand: "2099-12-31" } } }), 1);
   assert.equal(b.preis, null);
+});
+
+test("Preise überlagern R2 (D36-05): Dateistand Pflicht, Schlüssel genau", () => {
+  const d = beispiel();
+  const tv = d.kategorien.find(k => k.id === "fernseher");
+  const [a, b] = tv.modelle;
+  const vorher = [a, b].map(m => ({ ...m.preis }));
+  const p = { eur: 99, haendler: "X", url: "https://example.org/a", stand: "2099-01-01" };
+  for (const stand of ["2026-02-30", "2099-99-99", "", undefined, 20990101]) {   // ungültiger oder fehlender Dateistand
+    assert.equal(B.preiseUeberlagern(d, { stand, preise: { [a.id]: { entfaellt: true, stand: "2099-01-01" }, [b.id]: p } }), 0);
+  }
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-01-01", extra: 1, preise: { [a.id]: p } }), 0);   // fremder Dateischlüssel
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-01-01", preise: { [a.id]: { ...p, quelle: "y" } } }), 0);   // Zusatzschlüssel
+  assert.deepEqual([a, b].map(m => ({ ...m.preis })), vorher);
+  // Gegenprobe: gültiger Dateistand und genaue Schlüssel wirken
+  assert.equal(B.preiseUeberlagern(d, { stand: "2099-01-01", preise: { [a.id]: p } }), 1);
+  assert.equal(a.preis.eur, 99);
 });
 
 test("Datenprüfung: kaputte Preise werden entfernt, falsches Format wirft", () => {

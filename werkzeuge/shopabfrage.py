@@ -160,16 +160,20 @@ def eans(p):
 
 
 def angebote_von(p):
-    """offers normalisieren: Offer, Liste, AggregateOffer mit offers."""
-    roh = p.get("offers")
+    """offers normalisieren: Offer, Liste, AggregateOffer mit offers. R2 (D36-04/D34-02): ein vorhandener, aber nicht
+    auflösbarer Eintrag (Verweis als Text, Zahl, Liste) wird nie still verworfen, sondern als leeres Angebot {}
+    weitergegeben; pruefe_angebot wertet es als ungeklärt („kein Preis“)."""
+    if "offers" not in p or p.get("offers") is None:
+        return []
+    roh = p["offers"]
     liste = roh if isinstance(roh, list) else [roh]
     out = []
     for o in liste:
         if not isinstance(o, dict):
-            continue
-        if "AggregateOffer" in _typen(o) and o.get("offers"):
+            out.append({})
+        elif "AggregateOffer" in _typen(o) and o.get("offers"):
             innen = o["offers"]
-            out += [x for x in (innen if isinstance(innen, list) else [innen]) if isinstance(x, dict)]
+            out += [x if isinstance(x, dict) else {} for x in (innen if isinstance(innen, list) else [innen])]
         else:
             out.append(o)
     return out
@@ -200,6 +204,17 @@ def _endung(x):
     return str(x or "").rsplit("/", 1)[-1].strip()
 
 
+_SCHEMA_WERT = re.compile(r"(?:https?://schema\.org/)?([A-Za-z]+)")
+
+
+def _schema_wert(x):
+    """R2 (D36-03): Kurzwert nur aus „Wert“ oder „http(s)://schema.org/Wert“; fremde Namensräume bleiben unverändert
+    (passen damit auf keine Positivliste und gelten als ungeklärt)."""
+    s = str(x or "").strip()
+    m = _SCHEMA_WERT.fullmatch(s)
+    return m.group(1) if m else s
+
+
 def preis_von(o):
     p = zahl(o.get("price"))
     if p is None and isinstance(o.get("priceSpecification"), (dict, list)):
@@ -210,6 +225,18 @@ def preis_von(o):
             if zahl(s.get("price")) is not None:
                 return zahl(s.get("price")), str(s.get("priceCurrency") or o.get("priceCurrency") or "")
     return p, str(o.get("priceCurrency") or "")
+
+
+def verkaeufer_alle(o):
+    """R2-01: alle im JSON-LD genannten Verkäufernamen (leere Namen ausgelassen)."""
+    s = o.get("seller")
+    out = []
+    for x in (s if isinstance(s, list) else [s]):
+        n = x.get("name") if isinstance(x, dict) else x if isinstance(x, str) else None
+        n = str(n or "").strip()
+        if n:
+            out.append(n)
+    return out
 
 
 def verkaeufer_von(o):
@@ -384,33 +411,17 @@ def mms_preisfeld(text, praefix, sku):
     return funde.pop() if len(funde) == 1 else None
 
 
-_NEXT_TAG = re.compile(r"<script\b([^>]*)>", re.I)
-_NEXT_ID = re.compile(r"""\bid\s*=\s*["']?__NEXT_DATA__["']?(?=[\s>/]|$)""", re.I)
-_NEXT_TYP = re.compile(r"""\btype\s*=\s*["']?application/json["']?(?=[\s>/]|$)""", re.I)
-
-
 def next_zustand(text):
     """D34: eingebetteten Seitenzustand von Galaxus (Next.js) lesen. Enge Positivliste nach der echten Seite vom
-    03.12.2026: genau ein Skript-Tag mit id="__NEXT_DATA__" und type="application/json", Inhalt bis zum nächsten
-    </script> ist vollständiges JSON-Objekt ohne doppelte Schlüssel; kein Skript-Tag mit mehrfach gesetztem Attribut
-    (wie D7-R8-01). Sonst None (kein Nachweis)."""
-    if seitenzerlegung(text).mehrdeutig:
-        return None
-    funde = []
-    for m in _NEXT_TAG.finditer(text):
-        attr = m.group(1)
-        if "__NEXT_DATA__" not in attr:
-            continue
-        if not (_NEXT_ID.search(attr) and _NEXT_TYP.search(attr)):
-            return None  # anders deklariert: mehrdeutig
-        ende = text.find("</script", m.end())
-        if ende < 0:
-            return None
-        funde.append(text[m.end():ende])
-    if len(funde) != 1:
+    03.12.2026: genau ein echtes Skript-Element (laut HTML-Parser, nicht in Kommentar/<template>/<noscript>) mit
+    id genau "__NEXT_DATA__" und type "application/json", vollständig geschlossen, Inhalt ist ein JSON-Objekt ohne
+    doppelte Schlüssel. Ein Skript-Tag, das „__NEXT_DATA__“ anders trägt (data-id, anderer type), oder ein Skript-Tag
+    mit mehrfach gesetztem Attribut (D7-R8-01) verwirft den Nachweis (R2, D34-01). Sonst None (kein Nachweis)."""
+    seite = seitenzerlegung(text)
+    if seite.mehrdeutig or seite.next_fremd or len(seite.next_daten) != 1:
         return None
     try:
-        zustand = json.loads(funde[0], object_pairs_hook=_ohne_doppelte)
+        zustand = json.loads(seite.next_daten[0], object_pairs_hook=_ohne_doppelte)
     except ValueError:  # auch DoppelterSchluessel
         return None
     return zustand if isinstance(zustand, dict) else None
@@ -449,16 +460,18 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
     Neuware kaufbar (D36-03): „marktplatz“ (Seitenzustand), „gebraucht“ (ENTFALL_ZUSTAND), „ausverkauft“
     (ENTFALL_LIEFERBAR)."""
     preis, cur = preis_von(o)
-    zustand = _endung(o.get("itemCondition"))
-    lieferbar = _endung(o.get("availability"))
+    zustand = _schema_wert(o.get("itemCondition"))
+    lieferbar = _schema_wert(o.get("availability"))
     verk = verkaeufer_von(o)
+    alle_verk = verkaeufer_alle(o)
     daten = {"preis": preis, "waehrung": cur, "zustand": zustand or None, "lieferbar": lieferbar or None,
              "verkaeufer": verk or None}
     erlaubt = {_name_norm(n) for n in quelle.get("verkaeufer", [])}
     if quelle.get("verkaeufer_nachweis") and preis is not None:
         # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie, ein fremder Name verwirft
-        if verk and _name_norm(verk) not in erlaubt:
-            return False, f"Verkäufer {verk} (Marktplatz?)", daten
+        fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: jeder genannte Verkäufer zählt
+        if fremd:
+            return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
         verk = ""
     if not verk and quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
         f = mms_preisfeld(text, quelle["mms_praefix"], sku)
@@ -502,6 +515,9 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
         return False, "Verkäufer fehlt oder nicht belegt", daten
     if "versand_seite" not in daten and _name_norm(verk) not in erlaubt:  # Seitenzustand-Nachweis ersetzt den Namen
         return False, f"Verkäufer {verk} (Marktplatz?)", daten
+    fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: auch weitere genannte Verkäufer
+    if fremd and not quelle.get("verkaeufer_nachweis"):
+        return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
     lo, hi = modell["korridor"]
     if not lo <= preis <= hi:
         return False, f"Preis {preis} außerhalb Korridor {lo}–{hi}", daten
@@ -596,6 +612,7 @@ class _Seitenteile(html.parser.HTMLParser):
         self._unsichtbar = 0
         self._in = None  # "skript" (ausführbares Inline-Skript) oder "stumm" (Stil, Daten-Skript, Skript mit src)
         self._skript = self._titel = None
+        self.next_daten, self.next_fremd, self._next = [], False, None   # Galaxus-Seitenzustand (R2, D34-01)
 
     def handle_starttag(self, tag, attrs):
         if tag in self.UNSICHTBAR:
@@ -612,6 +629,11 @@ class _Seitenteile(html.parser.HTMLParser):
             # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring
             if tag == "script" and (a.get("type") or "").strip().lower() == "application/ld+json":
                 self.jsonld = True
+            if tag == "script" and any("__NEXT_DATA__" in (v or "") for _, v in attrs):
+                if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip().lower() == "application/json":
+                    self._next = []
+                else:
+                    self.next_fremd = True
             aktiv = tag == "script" and (a.get("type") or "").strip().lower() in JS_TYPEN and "src" not in a
             self._in = "skript" if aktiv else "stumm"
             self._skript = [] if aktiv else None
@@ -631,6 +653,9 @@ class _Seitenteile(html.parser.HTMLParser):
             self._unsichtbar = max(0, self._unsichtbar - 1)
         elif tag in ("script", "style"):
             self._skript_ende()
+            if self._next is not None and tag == "script":
+                self.next_daten.append("".join(self._next))
+                self._next = None
             self._in = None
         elif tag == "title" and self._titel is not None:
             self.titel.append(re.sub(r"\s+", " ", "".join(self._titel)))  # D7-R7-04: Umbrüche wie Leerzeichen
@@ -647,6 +672,8 @@ class _Seitenteile(html.parser.HTMLParser):
     def handle_data(self, data):
         if self._unsichtbar:
             return
+        if self._next is not None:
+            self._next.append(data)
         if self._in == "skript":
             self._skript.append(data)
         elif self._in is None:
@@ -722,7 +749,12 @@ class _StrengeAntwort(http.client.HTTPResponse):
     `test_d7_02_gekuerzte_200_antwort` sichert das Verhalten ab, falls sich die Interna ändern."""
 
     def begin(self):
-        super().begin()
+        try:
+            super().begin()
+        except http.client.HTTPException as e:   # R2 (D36-02): bereits gelesenen Status (z. B. 429) nicht verlieren
+            if isinstance(self.status, int) and not isinstance(getattr(e, "status", None), int):
+                e.status = self.status
+            raise
         werte = self.headers.get_all("Transfer-Encoding") or []
         laenge = self.headers.get_all("Content-Length") or []
         if werte:
@@ -863,6 +895,8 @@ def url_erlaubt(url, quelle, rp):
         return False, "URL nicht auf der Domain der Quelle"
     if t.query or "?" in url:   # D36-06: auch leeres Query („…html?“)
         return False, "URL mit Query (nicht erlaubt)"
+    if t.fragment or "#" in url:   # R2 (D36-06): auch leeres Fragment („…html#“)
+        return False, "URL mit Fragment (nicht erlaubt)"
     for pfad in quelle.get("gesperrte_pfade", []):
         if t.path.startswith(pfad):
             return False, f"Pfad {pfad} laut robots.txt gesperrt"

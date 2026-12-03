@@ -463,6 +463,12 @@
     try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch (err) { return null; }
   }
 
+  /* R2 (D36-05): Eintrag hat genau die erlaubten Schlüssel, keinen weiteren. */
+  function genauSchluessel(o, liste) {
+    const k = Object.keys(o);
+    return k.length === liste.length && liste.every(x => eigen(o, x));
+  }
+
   function preisOk(p) {
     return istObjekt(p) && istZahl(p.eur) && p.eur >= 1 && p.eur <= 100000 && typeof p.haendler === "string"
       && p.haendler.trim() !== "" && p.haendler.length <= 80 && sichereUrl(p.url) !== null
@@ -480,6 +486,7 @@
      Datenpflege-Preis gewinnt). Ändert daten an Ort und Stelle; Rückgabe: Zahl ersetzter oder entfernter Preise. */
   function preiseUeberlagern(daten, datei) {
     if (!istObjekt(daten) || !istObjekt(datei) || !istObjekt(datei.preise)) return 0;
+    if (!genauSchluessel(datei, ["stand", "preise"]) || !datumOk(datei.stand)) return 0;   // R2 (D36-05): Dateistand
     let n = 0;
     for (const kat of daten.kategorien || []) {
       for (const m of kat.modelle || []) {
@@ -489,7 +496,7 @@
           if (entfaelltOk(neu) && m.preis && preisOk(m.preis) && neu.stand > m.preis.stand) { m.preis = null; n++; }
           continue;
         }
-        if (!preisOk(neu)) continue;
+        if (!preisOk(neu) || !genauSchluessel(neu, ["eur", "haendler", "url", "stand"])) continue;
         const alt = m.preis;
         if (alt && preisOk(alt) && !(neu.stand > alt.stand)) continue;
         m.preis = { eur: neu.eur, haendler: neu.haendler.trim(), url: neu.url, stand: neu.stand };
