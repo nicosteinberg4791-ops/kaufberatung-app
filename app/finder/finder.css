@@ -14,6 +14,11 @@
   --r-panel: 20px; --r-ctl: 999px; --r-feld: 14px;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --spring: cubic-bezier(.32, .72, 0, 1); --t-press: 140ms; --t-swap: 200ms;
+  /* Stufe 2 Bewegung (Pauli Bedienwelt 2.0, B3 und D3): Pille gleitet 430 ms, Druck 110 ms, Loslassen federt 560 ms.
+     --feder ist eine Feder mit 6,7 % Überschwingen; ohne linear() (ältere Browser) bleibt die starke Ausklingkurve. */
+  --t-pille: 430ms; --kurve-pille: cubic-bezier(.65, 0, .2, 1); --t-druck: 110ms; --t-feder: 560ms;
+  --feder: cubic-bezier(0.23, 1, 0.32, 1);
+  --wahl-grund: var(--seg-bg);
   --track: #dfe4ea; --thumb: #ffffff; --thumb-shadow: 0 0 0 .5px rgba(16, 24, 40, .14), 0 2px 7px rgba(16, 24, 40, .22);
   /* Daumen der Segmentschalter wie im Ratgeber (.seg .thumb) */
   --seg-thumb: #ffffff; --seg-shadow: 0 1px 2px rgba(16, 24, 40, .12), 0 3px 10px rgba(16, 24, 40, .08);
@@ -22,8 +27,9 @@
   --kb-schein-t: rgba(63, 224, 214, .10); --kb-schein-l: rgba(157, 116, 255, .09);
   --nav-bg: rgba(238, 241, 245, .74);   /* Ratgeber .localnav */
   --leiste-h: calc(52px + env(safe-area-inset-top, 0px));
-  /* Vergleichsfarben je Modell (dataviz-Validator --pairs all hell und dunkel bestanden; Name steht immer als Text daneben) */
-  --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a;
+  /* Vergleichsfarben je Modell wie der Ratgeber (D38/A5; dataviz-Validator --pairs all hell auf #fff und dunkel auf #0f1115
+     bestanden, 03.12.2026; Name steht immer als Text daneben) */
+  --c1: #9e2d52; --c2: #1a609e; --c3: #ad721c;
   --c: var(--ink);
   color-scheme: light dark;
 }
@@ -38,8 +44,13 @@
     --seg-thumb: #3a3f49; --seg-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .5);
     --kb-schein-t: rgba(63, 224, 214, .16); --kb-schein-l: rgba(157, 116, 255, .14);
     --nav-bg: rgba(0, 0, 0, .68);
-    --c1: #3987e5; --c2: #d95926; --c3: #199e70;
+    --c1: #db6686; --c2: #299fcd; --c3: #a76c12;
+    /* nicht gewählte Chips und Wahlkacheln auf dunklem Glas (Kritik 01.12.2026) */
+    --wahl-grund: rgba(255, 255, 255, .07);
   }
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --feder: linear(0, .065, .215, .399, .581, .74, .867, .959, 1.019, 1.053, 1.067, 1.067, 1.059, 1.048, 1.035, 1.023, 1.013, 1.006, 1.001, .997, .996, .995, .996, .996, .997, .998, .999, .999, 1); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -123,21 +134,28 @@ button { cursor: pointer; }
 .gruppe { display: grid; gap: .6rem; }
 .gruppe-name { font-size: .95rem; font-weight: 600; color: var(--muted); }
 .kacheln { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: 10px; }
+/* Stufe 2 „Kachel hebt sich“ (Pauli D3): das Listenelement bleibt als ruhige Zeigerfläche stehen, nur die Kachel darin hebt
+   sich 2 px (sonst rutscht sie am unteren Rand unter dem Zeiger weg und flackert); Druck 0,94, Loslassen federt zurück */
+.kacheln > li { display: grid; }
 .kachel {
   width: 100%; min-height: 7rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
   padding: 14px 14px 12px; text-align: left; border-radius: 18px; border: 0;   /* Grund und Ring: Glas (unten, „Glasfenster“) */
-  transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-press) var(--ease-out);
+  transition: translate 220ms var(--ease-out), scale var(--t-feder) var(--feder), box-shadow 220ms var(--ease-out);
 }
-.kachel-sym { width: 30px; height: 30px; stroke-width: 1.5; }
+.kachel-sym { width: 30px; height: 30px; stroke-width: 1.5; transition: scale 220ms var(--ease-out); }
 .kachel-name { font-weight: 620; font-size: 1rem; line-height: 1.25; }
 .kachel-zahl { color: var(--muted); font-size: .8rem; margin-top: -6px; }
 /* leere Kategorie bleibt bewusst ohne Glas: nur Umriss, Inhalt gedämpft */
 .kachel.leer { background: transparent; box-shadow: 0 0 0 1px var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .kachel.leer::before { display: none; }
 .kachel.leer .kachel-sym, .kachel.leer .kachel-name { opacity: .62; }
-.kachel:active { transform: scale(.98); }
-/* Hover: der Lila-Schein unter dem Glas wird kräftiger (kein Tintenring mehr, der die Lichtkante verdeckt) */
-@media (hover: hover) and (pointer: fine) { .kachel:not(.leer):hover { box-shadow: var(--gh-tiefe), 0 14px 32px -14px rgba(var(--gh-l), .7); } }
+.kachel:active { scale: .94; transition: translate var(--t-druck) var(--ease-out), scale var(--t-druck) var(--ease-out), box-shadow var(--t-druck) var(--ease-out); }
+/* Hover: die Kachel hebt sich, der Lila-Schein darunter wird kräftiger und tiefer, das Symbol wächst leicht (1,06) */
+@media (hover: hover) and (pointer: fine) {
+  .kacheln > li:hover > .kachel:not(.leer) { translate: 0 -2px; box-shadow: var(--gh-tiefe), 0 16px 30px -14px rgba(var(--gh-l), .75); }
+  .kacheln > li:hover > .kachel:not(.leer) .kachel-sym { scale: 1.06; }
+  .kacheln > li:hover > .kachel:not(.leer):active { translate: 0 0; }
+}
 
 /* ---------- Eingaben ---------- */
 .budget-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -161,12 +179,61 @@ button { cursor: pointer; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
-  min-height: 44px; padding: 0 16px; border-radius: var(--r-ctl); border: 1px solid transparent;
-  background: var(--seg-bg); font-weight: 550; font-size: .95rem;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  position: relative; min-height: 44px; padding: 0 16px; border-radius: var(--r-ctl); border: 1px solid transparent;
+  background: transparent; font-weight: 550; font-size: .95rem;
+  transition: color 140ms var(--ease-out), transform var(--t-feder) var(--feder);
 }
-.chip[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); }
+.chip[aria-pressed="true"] { color: var(--ctl-ink); }
 .chip:active { transform: scale(.97); }
+/* Stufe 2 „Pille gleitet“: die Fläche jedes Eintrags liegt als ::before hinter der Pille (z -2), die Pille (z -1) hinter
+   der Schrift; die Gruppe ist eigener Stapelkontext. Ohne gemessene Pille (pille-an fehlt) trägt die Wahl ihre eigene Fläche. */
+[data-pille] { position: relative; isolation: isolate; }
+.chip::before, .option::before {
+  content: ""; position: absolute; inset: -1px; z-index: -2; border-radius: inherit; pointer-events: none;
+  background: var(--wahl-grund); box-shadow: var(--wahl-kante); transition: background-color var(--t-swap) var(--ease-out);
+}
+.chip[aria-pressed="true"]::before, .option:has(input:checked)::before { background: var(--ctl); box-shadow: none; }
+/* Mit gemessener Pille behält die Wahl Rand und Fläche: die Pille legt sich darüber. Sonst stand das Ziel beim Klick als
+   rahmenloses Loch da, bis die Pille ankam (Befund Besitzer 03.12.2026, frage-zeilenwechsel t 0–240 ms). */
+.pille-an > .chip[aria-pressed="true"]::before, .pille-an > .option:has(input:checked)::before { background: var(--wahl-grund); box-shadow: var(--wahl-kante); }
+/* Glasrand des Ratgebers (.glas-hin::before: Verlaufsring per Maske Türkis → Weiß → Lila, Lichtkante oben) auf allen
+   nicht gewählten Auswahlflächen, zurückhaltender als bei Fenstern (Besitzer 03.12.2026: „Ich mag diesen Glasrand.“).
+   Chips und Wahlkacheln: Ring unter der Pille (z -2), er bleibt beim Gleiten stehen. */
+.chip, .option, .knopf.neben, .vgl-knopf {
+  --wahl-ring: linear-gradient(135deg, rgba(63, 224, 214, .85), rgba(255, 255, 255, .9) 38%, rgba(157, 116, 255, .25) 62%, rgba(157, 116, 255, .75));
+  --wahl-kante: inset 0 1px 0 rgba(255, 255, 255, .9);
+  --wahl-ring-deckung: .7;
+}
+@media (prefers-color-scheme: dark) {
+  .chip, .option, .knopf.neben, .vgl-knopf {
+    --wahl-ring: linear-gradient(135deg, rgba(63, 224, 214, .7), rgba(255, 255, 255, .22) 35%, rgba(255, 255, 255, .06) 60%, rgba(157, 116, 255, .65));
+    --wahl-kante: inset 0 1px 0 rgba(255, 255, 255, .16);
+  }
+}
+.chip::after, .option::after, .knopf.neben::after, .vgl-knopf::after {
+  content: ""; position: absolute; inset: -1px; z-index: -2; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: var(--wahl-ring); opacity: var(--wahl-ring-deckung); transition: opacity var(--t-swap) var(--ease-out);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Knöpfe ohne Rand: eigener Stapelkontext, Ring über der eigenen Fläche */
+.knopf.neben, .vgl-knopf { position: relative; isolation: isolate; }
+.knopf.neben::after, .vgl-knopf::after { inset: 0; z-index: -1; }
+/* Gewählt ohne Pille (Kontrastmodus, Messung gescheitert) oder gedrückt: volle Fläche ohne Ring */
+.chip[aria-pressed="true"]::after, .option:has(input:checked)::after, .vgl-knopf[aria-pressed="true"]::after { opacity: 0; }
+.pille-an > .chip[aria-pressed="true"]::after, .pille-an > .option:has(input:checked)::after { opacity: var(--wahl-ring-deckung); }
+/* Schriftebene beim Gleiten (finder.js schriftEbene): Abbild der Einträge in Wahlfarbe, auf die Pille beschnitten */
+.pille-schrift {
+  position: absolute; inset: 0; z-index: 1; margin: 0; width: auto; height: auto; max-width: none;
+  pointer-events: none; background: none; box-shadow: none;
+}
+.pille-schrift, .pille-schrift * { color: var(--ps-farbe) !important; transition: none !important; animation: none !important; }
+.pille-schrift > * { background: transparent !important; border-color: transparent !important; box-shadow: none !important; transform: none !important; }
+.pille-schrift > *::before, .pille-schrift > *::after { content: none !important; }
+.pille { position: absolute; left: 0; top: 0; z-index: -1; display: none; pointer-events: none; border-radius: var(--r-ctl); background: var(--ctl); }
+.pille-an > .pille { display: block; }
+.optionen > .pille { border-radius: 14px; }
+.segment > .pille { background: var(--seg-thumb); box-shadow: var(--seg-shadow); }
 .chips.kompakt .chip { font-size: .88rem; padding: 0 13px; }
 
 .frage { border: 0; padding: 0; display: grid; gap: .6rem; min-width: 0; margin: 0; }
@@ -180,14 +247,14 @@ button { cursor: pointer; }
 .optionen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 8px; }
 .option {
   position: relative; display: flex; align-items: center; min-height: 48px; min-width: 0; padding: 10px 14px;
-  border-radius: 14px; background: var(--seg-bg); border: 1px solid transparent; cursor: pointer;
+  border-radius: 14px; background: transparent; border: 1px solid transparent; cursor: pointer;
   font-size: .95rem; font-weight: 540; line-height: 1.3; overflow-wrap: anywhere;
-  transition: transform var(--t-press) var(--ease-out), background-color var(--t-swap) var(--ease-out), color var(--t-swap) var(--ease-out);
+  transition: transform var(--t-feder) var(--feder), color var(--t-swap) var(--ease-out);
 }
 .option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.option:has(input:checked) { background: var(--ctl); color: var(--ctl-ink); font-weight: 600; }
+.option:has(input:checked) { color: var(--ctl-ink); font-weight: 600; border-color: transparent; }
 .option:active { transform: scale(.97); }
-@media (hover: hover) and (pointer: fine) { .option:not(:has(input:checked)):hover { border-color: var(--line); } }
+@media (hover: hover) and (pointer: fine) { .option:not(:has(input:checked)):hover::after { opacity: 1; } }
 .option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .option input:focus-visible { outline: none; }
 
@@ -195,20 +262,16 @@ button { cursor: pointer; }
 .knopf {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px;
   border-radius: var(--r-ctl); border: 0; font-weight: 620; font-size: 1rem; text-decoration: none;
-  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+  transition: transform var(--t-feder) var(--feder), opacity 140ms var(--ease-out);
 }
+/* Druck kurz und ausklingend, Loslassen federt zurück (Grundregeln: --t-feder/--feder) */
+.chip:active, .option:active, .knopf:active, .vgl-knopf:active { transition-duration: var(--t-druck); transition-timing-function: var(--ease-out); }
 .knopf.haupt { background: var(--ctl); color: var(--ctl-ink); }
-.knopf.neben { background: var(--seg-bg); color: var(--ink); }
+.knopf.neben { background: var(--seg-bg); color: var(--ink); box-shadow: var(--wahl-kante); }
 /* Dunkel liegt --seg-bg fast auf der Helligkeit des Glasgrunds: Nebenknopf durchscheinend hell wie .seg im Ratgeber-Vergleich */
 @media (prefers-color-scheme: dark) { .knopf.neben { background: rgba(255, 255, 255, .09); } }
-/* Ebenso nicht gewählte Chips und Wahlkacheln sowie „＋ Vergleichen“: auf dunklem Glas sonst kaum abgesetzt (Kritik 01.12.2026).
-   Gewählt (aria-pressed, :checked) bleibt durch höhere Spezifität hell. */
-@media (prefers-color-scheme: dark) {
-  .chip, .option { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); }
-}
-@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) {
-  .option:not(:has(input:checked)):hover { border-color: rgba(255, 255, 255, .32); }
-}
+/* Nicht gewählte Chips, Wahlkacheln und „＋ Vergleichen“ setzen sich auf dunklem Glas über den Glasrand ab (oben, ::after),
+   nicht mehr über einen grauen Rand (Kritik 01.12.2026, Glasrand Besitzer 03.12.2026). */
 .knopf.breit { width: 100%; }
 .knopf:active { transform: scale(.97); }
 .knopf:disabled { opacity: .45; cursor: default; transform: none; }
@@ -216,7 +279,7 @@ button { cursor: pointer; }
 .textlink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .92rem; }
 
 /* ---------- Karten ---------- */
-.karte, .panel { border-radius: var(--r-panel); padding: 18px; display: grid; gap: .75rem; overflow-wrap: anywhere; }   /* Glas: unten */
+.karte, .panel { border-radius: var(--r-panel); padding: 18px; display: grid; gap: .75rem; overflow-wrap: anywhere; }   /* Karte Glas, Panel matt: unten */
 .karte .gross { font-size: 1.15rem; font-weight: 620; }
 .auswahl { color: var(--muted); font-size: .9rem; margin-bottom: .25rem; }
 
@@ -254,6 +317,8 @@ button { cursor: pointer; }
 .skala-bahn::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 2px; border-radius: 1px; background: var(--track); }
 .skala-spanne { position: absolute; top: 5px; height: 8px; border-radius: 4px; background: var(--c); opacity: .32; }
 .skala-punkt { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface); }
+/* D38/A6: Spanne als eigene Zeile wie der Ratgeber (.rng): rechtsbündig über die ganze Breite, leise */
+.skala-rng { margin: 2px 0 0; font-size: .8rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .skala-marken, .rang-achse { position: relative; height: 1.1rem; margin-top: 2px; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* nowrap: absolut gesetzte Marken schrumpfen sonst auf Mindestbreite, „100“ stand bei 375 px senkrecht (Kritik 01.12.2026) */
 .skala-marken span, .rang-achse span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
@@ -308,8 +373,9 @@ button { cursor: pointer; }
 .hinweis { gap: .4rem; }
 /* Glas-Hinweise wie der Ratgeber (.glas-hin): Verlaufsring per Maske, Lichtstreif nur mit .is-sicht.
    Glasfenster (Besitzer 01.12.2026: „alle Fenster im Glas-Style wie Ratgeber/TV-Vergleich“): dasselbe Rezept ohne Lichtstreif
-   für Kacheln, Karten (Empfehlung, Angaben), Prioritäten, Budgetleiste, Rangliste, Vergleich und Ablage. */
-.glas-hin, .glas-blatt, .kachel, .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
+   für Kacheln, Karten (Empfehlung, Angaben), Budgetleiste und Ablage. Rangliste, Vergleich und Prioritäten sind seit D38/A1
+   matte Panels wie im Ratgeber (.panel.board), unten. */
+.glas-hin, .glas-blatt, .kachel, .karte, .budget-leiste, .ablage, .app-hinweis {
   --gh-t: 63, 224, 214; --gh-l: 157, 116, 255;
   --gh-grund: linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .72) 52%, rgba(255, 255, 255, .86));
   --gh-ton: linear-gradient(115deg, rgba(var(--gh-t), .16), rgba(var(--gh-l), .14));
@@ -323,9 +389,9 @@ button { cursor: pointer; }
 }
 /* Nur der Hinweis braucht overflow: hidden (Lichtstreif). Die Fenster lassen es offen: der Vergleichskopf klebt (sticky)
    an der Leiste, und ein Vorfahr mit hidden würde ihn an das Fenster binden. */
-.glas-blatt, .kachel, .karte:not(.glas-hin), .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis { overflow: visible; }
-.glas-hin::before, .glas-blatt::before, .kachel::before, .karte::before, .panel::before, .budget-leiste::before,
-.rang::before, .vgl-tabelle::before, .ablage::before, .app-hinweis::before {
+.glas-blatt, .kachel, .karte:not(.glas-hin), .budget-leiste, .ablage, .app-hinweis { overflow: visible; }
+.glas-hin::before, .glas-blatt::before, .kachel::before, .karte::before, .budget-leiste::before,
+.ablage::before, .app-hinweis::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
   background: var(--gh-ring);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -340,7 +406,7 @@ button { cursor: pointer; }
 .glas-hin.is-sicht::after { animation-play-state: running; }
 @keyframes gh-glanz { 0% { transform: translateX(-120%) skewX(-18deg); } 30%, 100% { transform: translateX(260%) skewX(-18deg); } }
 @media (prefers-color-scheme: dark) {
-  .glas-hin, .glas-blatt, .kachel, .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
+  .glas-hin, .glas-blatt, .kachel, .karte, .budget-leiste, .ablage, .app-hinweis {
     --gh-grund: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .035) 50%, rgba(255, 255, 255, .07));
     --gh-ton: linear-gradient(115deg, rgba(var(--gh-t), .09), rgba(15, 17, 21, .55) 45%, rgba(var(--gh-l), .13));
     --gh-ring: linear-gradient(135deg, rgba(var(--gh-t), .7), rgba(255, 255, 255, .22) 35%, rgba(255, 255, 255, .06) 60%, rgba(var(--gh-l), .65));
@@ -348,6 +414,9 @@ button { cursor: pointer; }
     --gh-tiefe: inset 0 1px 0 rgba(255, 255, 255, .16), 0 10px 28px -14px rgba(var(--gh-l), .55);
   }
 }
+/* D38/A1: Rangliste, Vergleich und Prioritäten als mattes Panel wie der Ratgeber (.panel.board): Fläche --surface,
+   Lichtkante --edge, Ring --line, Radius 20, kein Glas und keine Unschärfe (dunkel gemessen 03.12.2026) */
+.panel, .rang, .vgl-tabelle { position: relative; color: var(--ink); background: var(--surface); box-shadow: var(--schatten); }
 .hinweis-text { font-size: 1.08rem; font-weight: 620; line-height: 1.35; }
 .hinweis-modell { color: var(--muted); font-size: .9rem; }
 .hinweis-knoepfe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
@@ -356,20 +425,19 @@ button { cursor: pointer; }
 /* Vergleichen-Schalter: Kapsel, gedrückt in Tinte */
 .vgl-knopf {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--r-ctl);
-  background: transparent; box-shadow: inset 0 0 0 1px var(--line); font-size: .9rem; font-weight: 580; width: fit-content;
-  transition: transform var(--t-press) var(--ease-out), background-color var(--t-swap) var(--ease-out), color var(--t-swap) var(--ease-out);
+  background: transparent; box-shadow: var(--wahl-kante); font-size: .9rem; font-weight: 580; width: fit-content;
+  transition: transform var(--t-feder) var(--feder), background-color var(--t-swap) var(--ease-out), color var(--t-swap) var(--ease-out);
 }
 .vgl-knopf[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); box-shadow: none; }
 .vgl-knopf:active { transform: scale(.97); }
 .vgl-knopf:disabled { color: var(--muted); cursor: default; transform: none; }
-/* dunkel: Ring heller als --line, sonst wirkt „＋ Vergleichen“ auf Glas wie Text (Kritik 01.12.2026); gedrückt bleibt ohne Ring */
-@media (prefers-color-scheme: dark) { .vgl-knopf:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); } }
 .vgl-zeichen { font-weight: 700; }
 
 /* ---------- Rangliste ---------- */
 .abschnitt { display: grid; gap: .75rem; margin-top: 1rem; }
 .abschnitt h2 { font-size: 1.25rem; font-weight: 660; letter-spacing: -.015em; outline: none; }
 .rang-kopf { display: grid; gap: .6rem; }
+.pille-an .segment-wahl input:checked + span { background: transparent; box-shadow: none; }
 .segment { display: flex; padding: 3px; border-radius: var(--r-ctl); background: var(--seg-bg); width: 100%; max-width: 26rem; }
 .segment-wahl { flex: 1 1 0; position: relative; }
 .segment-wahl input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -382,7 +450,7 @@ button { cursor: pointer; }
 .segment-wahl input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
 @media (pointer: coarse) { .segment-wahl span { min-height: 44px; } }
 
-/* Rangliste als ein Glasfenster (nicht jede Zeile einzeln: ruhiger und nur eine Unschärfe-Ebene) */
+/* Rangliste als ein Panel (nicht jede Zeile einzeln) */
 .rang { list-style: none; padding: 4px 12px; border-radius: var(--r-panel); display: grid; gap: 0; }
 .rang > .rang-eintrag:last-child { border-bottom-color: transparent; }
 .rang-eintrag {
@@ -401,23 +469,22 @@ button { cursor: pointer; }
 /* feste Mindestbreite: sonst hängt die Breite der Mittelspalte am Preis, und „✓ Im Vergleich“ bricht nur in manchen Zeilen um */
 .rang-werte { text-align: right; min-width: 4.5rem; }
 .rang-note { display: grid; justify-items: end; line-height: 1.05; }
-.rang-note .zahl { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; }
+/* D38/A3: Note wie Ratgeber .row .big */
+.rang-note .zahl { font-size: clamp(2rem, 3.4vw, 2.75rem); font-weight: 620; letter-spacing: -.045em; }
 .rang-preis { font-size: .95rem; font-weight: 600; margin-top: .3rem; white-space: nowrap; }
 .rang-bahn { grid-column: 1 / -1; }
 .rang-bahn .skala { margin: 0; }
 .rang-eintrag.erste .skala-bahn::before { background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .rang-achse { margin: 0 4px -4px; }
 .rang-vorn { font-size: .9rem; font-weight: 560; overflow-wrap: anywhere; }
-/* Gleichstand ist eine Information, keine Warnung (Besitzer 01.12.2026): ruhig in Grau statt Warnfarbe */
-.rang-vorn.gleichauf { color: var(--muted); font-weight: 500; }
+/* Gleichstand in Gelb wie der Ratgeber (.tie, D38/A4; ersetzt Grau vom 01.12.2026), Rangliste und Vergleichsmarke */
+.rang-vorn.gleichauf { color: var(--warn); font-size: .84rem; font-weight: 520; }
 .rang-eintrag { will-change: auto; }
 
 /* ---------- Vergleich (Bahnen wie Ratgeber .lane) ---------- */
-/* Vergleich als ein Glasfenster; der Modellkopf füllt dessen obere Kante und klebt beim Rollen unter der Leiste */
+/* Vergleich als ein Panel; der Modellkopf füllt dessen obere Kante und klebt beim Rollen unter der Leiste */
 .vgl-tabelle { display: grid; gap: 2px; padding: 0 12px 6px; border-radius: var(--r-panel); }
-/* ohne eigene Unschärfe: sonst ist das Fenster Unschärfe-Wurzel, und der klebende Kopf zeigt den Inhalt darunter lesbar
-   (im Browser 01.12.2026 geprüft); Grund, Ton und Lichtkante bleiben */
-.vgl-tabelle { -webkit-backdrop-filter: none; backdrop-filter: none; }.vgl-reihe { display: grid; gap: 6px; }
+.vgl-reihe { display: grid; gap: 6px; }
 .vgl-reihe.spalten-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vgl-reihe.spalten-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .vgl-modelle {
@@ -438,6 +505,7 @@ button { cursor: pointer; }
 .vgl-feld-anteil { color: var(--muted); font-size: .82rem; }
 .vgl-marke { font-size: .78rem; font-weight: 550; padding: 2px 8px; border-radius: 6px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); text-wrap: balance; overflow-wrap: anywhere; }
 .vgl-marke.vorn { color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
+.vgl-marke.gleichauf { color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn); }
 .vgl-bahnen { display: grid; gap: 4px; }
 .vgl-bahn { display: grid; grid-template-columns: minmax(0, 6.5rem) minmax(0, 1fr) minmax(0, 6.5rem); gap: 10px; align-items: center; font-size: .86rem; }
 /* Name darf zweizeilig umbrechen: bei Serienmodellen unterscheidet oft erst das Ende (Größe) */
@@ -538,21 +606,39 @@ button { cursor: pointer; }
   .glas-hin, .glas-blatt, .kachel:not(.leer), .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
     background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink);
   }
+  /* Glasrand der Auswahlflächen: schlichter, deckender Ring statt Verlauf */
+  .chip, .option, .knopf.neben, .vgl-knopf { --wahl-ring: linear-gradient(var(--ink) 0 0); --wahl-ring-deckung: .55; }
 }
 @media (forced-colors: active) {
   .glas-hin, .glas-blatt, .kachel, .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis { border: 1px solid CanvasText; }
   /* Gewählt sonst nur an der Hintergrundfarbe erkennbar, die der Browser ersetzt (Vorprüfung 02.12.2026); am Dateiende, damit es die Grundregeln überstimmt */
-  .chip[aria-pressed="true"], .vgl-knopf[aria-pressed="true"], .segment-wahl input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .chip[aria-pressed="true"], .vgl-knopf[aria-pressed="true"], .segment-wahl input:checked + span,
+  .pille-an .segment-wahl input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }   /* pille-an-Regel (Z. 440) ist spezifischer (Audit 03.12.2026, P1) */
   .option { border-color: CanvasText; }
   .option:has(input:checked) { border-color: Highlight; }
   /* Kante der klebenden Köpfe ist ein box-shadow, den der Kontrastmodus ausblendet (Codex F02, 02.12.2026) */
   .leiste-band, .vgl-modelle { border-bottom: 1px solid CanvasText; }
+  /* Stufe 2: die Pille ist eine Fläche, die der Browser ersetzen würde; die Wahl zeigt hier Highlight (oben) */
+  .pille, .pille-an > .pille { display: none; }   /* .pille-an > .pille ist spezifischer und schlug sonst durch (Browserprüfung 03.12.2026) */
+  /* Glasrand der Auswahlflächen ist ein Verlauf; die Wahl zeigt Highlight, die Schriftebene entfällt mit der Pille */
+  .chip::after, .option::after, .knopf.neben::after, .vgl-knopf::after, .pille-schrift { display: none; }
+  /* F06 (Codex r2): Ringe und Trenner, die nur box-shadow sind, blendet der Kontrastmodus aus → echte Ränder */
+  .vgl-knopf, .vgl-marke { border: 1px solid CanvasText; }
+  .vgl-knopf[aria-pressed="true"] { border-color: Highlight; }
+  .vgl-block { border-bottom: 1px solid CanvasText; }
+  .regler, .regler-mehr { border-top: 1px solid CanvasText; }
+  /* gleiche Klasse: Punkte, Spannen und Balken sind reine Hintergrundflächen und würden zu Canvas (unsichtbar) */
+  .skala-punkt, .vgl-punkt, .vgl-farbe, .hz-balken, .skala-spanne { forced-color-adjust: none; background: CanvasText; }
+  .skala-bahn::before, .vgl-spur::before, .hz-bahn { forced-color-adjust: none; background: GrayText; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .schirm.neu { animation: none; }
-  .kachel, .chip, .knopf, .option, .segment-wahl span, .ablage, .vgl-knopf, .regler-spur::-webkit-slider-thumb { transition: none; }
+  .kachel, .kachel-sym, .chip, .knopf, .option, .segment-wahl span, .ablage, .vgl-knopf, .regler-spur::-webkit-slider-thumb { transition: none; }
   .kachel:active, .chip:active, .knopf:active, .vgl-knopf:active, .option:active { transform: none; }
+  /* Stufe 2: kein Heben, kein Druck, kein Wachsen; der Schein unter der Kachel bleibt als Rückmeldung */
+  .kachel:active, .kacheln > li:hover > .kachel:not(.leer) .kachel-sym { scale: none; }
+  .kacheln > li:hover > .kachel:not(.leer) { translate: none; }
   .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after { transition: none; }
   .glas-hin::after { animation: none; transform: none; left: -10%; width: 60%; opacity: .35; }
   @starting-style { .ablage { opacity: 0; transform: translateX(-50%); } }

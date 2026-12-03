@@ -1,0 +1,63 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Drei Fertigkriterien sind verletzt. Die Pille animiert Breite und Höhe, gewählte Antworten erhalten im Kontrastmodus nur einen Highlight-Rand, und eine versionierte Prüfnotiz nennt den Vornamen des Besitzers. Die beiden Finder-Testdateien bestehen mit 69 von 69 Tests.",
+  "befunde": [
+    {
+      "id": "D38-01",
+      "schwere": "schwer",
+      "titel": "Die Pille animiert Breite und Höhe",
+      "datei": "app/finder/finder.js",
+      "zeile": 643,
+      "beleg": "Das Fertigkriterium lautet „Pille gleitet nur per `transform` (WAAPI, `id: \"pille\"), unterbrechbar mitten im Gleiten; ohne Messung trägt die Wahl ihre eigene Fläche“. Beide Keyframes enthalten zusätzlich `width` und `height`. Beim Wechsel zwischen unterschiedlich breiten Budget-Chips interpoliert WAAPI daher die Breite.",
+      "auswirkung": "Während des Gleitens ändert der Browser die Abmessungen der Pillenbox pro Animationsschritt. Die Bewegung läuft damit nicht ausschließlich über `transform`.",
+      "vorschlag": "Die Zielabmessungen vor dem Start setzen und die sichtbare Ausgangsgröße über eine Skalierung im Start-`transform` übernehmen. Im Test die animierten Eigenschaften prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-02",
+      "schwere": "schwer",
+      "titel": "Gewählte Antwortkacheln erhalten im Kontrastmodus keine Highlight-Fläche",
+      "datei": "app/finder/finder.css",
+      "zeile": 618,
+      "beleg": "Das Fertigkriterium lautet „`forced-colors: active`: Pille aus, Wahl = `Highlight`, keine Pillen-/Schriftbewegung“. Z. 615–616 setzen Highlight als Hintergrund für Chips, Vergleichsknöpfe und Sortierung. Bei `.option:has(input:checked)` setzt Z. 618 nur die Randfarbe. Mit `pille-an` behält die Antwortfläche nach Z. 198 ihren ungewählten Grund, während die Pille nach Z. 622 ausgeblendet wird.",
+      "auswirkung": "In den Einstiegsfragen ist die aktive Antwort nur an einem dünnen Rand und der Schriftstärke erkennbar. Das unsichtbare Radio liefert kein zusätzliches sichtbares Wahlsignal.",
+      "vorschlag": "Gewählten Antwortkacheln eine Fläche in `Highlight` mit Text in `HighlightText` geben. Im gerenderten Kontrastmodus `checked`, Fokus und Fläche gemeinsam prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-03",
+      "schwere": "schwer",
+      "titel": "Die versionierte Prüfnotiz nennt den Besitzer beim Vornamen",
+      "datei": "docs/pruefungen/2026-12-03-finder-bewegung/abgleich-ratgeber.md",
+      "zeile": 54,
+      "beleg": "Die harte Projektregel lautet „Repo und Seite sind öffentlich: keine Zugangsdaten, keine Wunschpreise, keine persönlichen Daten (Namen, E-Mail, lokale Pfade, Konto-URLs) in versionierten Dateien“. Die Datei in Commit `041f9f2` nennt den Vornamen des Besitzers in Z. 54, 56, 57 und 61 und verknüpft ihn mit Versand und Freigabe.",
+      "auswirkung": "Eine Veröffentlichung dieses Commits würde den Vornamen zusammen mit seiner Rolle und den internen Freigaben offenlegen.",
+      "vorschlag": "Die Namensnennungen durch „Besitzer“ ersetzen und vor der Veröffentlichung auch die zu pushende Historie prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-04",
+      "schwere": "mittel",
+      "titel": "Unterbrochene Budget-Animationen bleiben registriert",
+      "datei": "app/finder/finder.js",
+      "zeile": 648,
+      "beleg": "Z. 633 bricht die bisherige Animation ab. Z. 648 entfernt nur Animationen im Zustand `finished`. Abgebrochene Animationen stehen auf `idle`. Eine Node-Probe mit dem unveränderten `pillSetzen` ergab nach 100 schnellen Wechseln 99 abgebrochene Animationen in `pillLauf`. Bei einem freien Budget ohne passenden Chip kehrt Z. 632 zudem vor dem Abbruch und vor `schriftWeg` zurück. In der Probe war die Pille danach ausgeblendet und die Animation lief weiter.",
+      "auswirkung": "Bei vielen schnellen Wechseln wächst die Liste bis zum Schirmwechsel. Beim Wechsel auf einen freien Betrag kann die Schriftebene bis zum Ende der alten Animation sichtbar bleiben, obwohl kein Chip gewählt ist.",
+      "vorschlag": "Animationen und Schriftebene je Gruppe gemeinsam aufräumen, auch wenn keine gültige Zielmessung vorliegt. Beendete und abgebrochene Animationen aus der Liste entfernen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-05",
+      "schwere": "mittel",
+      "titel": "Der Canvas verpasst Pixeldichtewechsel nach einem Wechsel oberhalb der Obergrenze",
+      "datei": "app/finder/finder-app.js",
+      "zeile": 96,
+      "beleg": "Die Medienabfrage beobachtet die rohe Pixeldichte, wird aber nur beim Neuaufbau des Puffers erneuert. In einer Node-Probe mit `change` nur bei geändertem Abfrageergebnis blieb beim Wechsel 3 → 2,5 → 1,5 ohne `resize` die Abfrage auf 3 dppx stehen. Bei 1000 CSS-Pixeln blieb der Canvas 2000 statt 1500 Pixel breit. Der Test in `tests/test_finder_app.mjs` Z. 88 löst das Ereignis manuell aus und prüft nur einen Dichtewechsel.",
+      "auswirkung": "Der ruhende Nebelhimmel behält bis zum nächsten unabhängigen Neuzeichnen die veraltete Puffergröße.",
+      "vorschlag": "Die Dichteabfrage bei jedem Dichteereignis erneuern, unabhängig davon, ob sich die begrenzte Puffergröße ändert. Eine Folge von Dichtewechseln mit zustandsabhängigen Ereignissen testen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Erstprüfung von Commit 041f9f225d021d1913d5367826ee1a2a2f75419d gegen 709d8a5. Die beiden Finder-Testdateien wurden ausgeführt. Der PowerShell-Gesamtlauf blieb offen, da der Runner Dateien löscht oder schreibt und ein Laufprotokoll anlegt. Die getrennte Ausführung aller Node-Tests stieß außerhalb der beiden Finder-Dateien auf eine verweigerte Temp-Verzeichniserstellung. CSS-Kaskade und Animationslogik wurden im Quelltext und mit gezielten Node-Proben geprüft. Ein eigener Browser-, Screenreader- oder Android-Lauf steht aus."
+}

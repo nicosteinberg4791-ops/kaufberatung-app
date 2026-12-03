@@ -1064,3 +1064,457 @@ test("G1-R3-02: Schirmwechsel beendet laufende Gleitbewegungen", async () => {
     }
   } finally { delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; }
 });
+
+// ---------- Stufe 2 Bewegung: Pille gleitet, Schriftfarbe kommt mit (Browserprüfung 03.12.2026) ----------
+test("Stufe 2: Budget-Schnellwahl – Pille gleitet von der alten Wahl, Schrift tauscht in die richtige Richtung", async () => {
+  const WEISS = "rgb(255, 255, 255)", DUNKEL = "rgb(14, 18, 24)";
+  const laeufe = [];
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: 90, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) { const a = { kf, opt, ziel: this, cancel() {} }; laeufe.push(a); return a; };
+  const setzenOrig = Element.prototype.setAttribute;
+  try {
+    // Einträge, die stehen bleiben, sind mitten in ihrer CSS-Transition: ohne transition: none liefert der Browser die Startfarbe
+    // _uebergang: Eintrag wechselte gerade den Zustand und steht noch in der CSS-Transition (sichtbar: alte Farbe)
+    const farbe = e => { const gewaehlt = e.getAttribute("aria-pressed") === "true"; const sichtbarAlt = e._uebergang && e.style.transition !== "none"; return { color: (sichtbarAlt ? !gewaehlt : gewaehlt) ? WEISS : DUNKEL }; };
+    Element.prototype.setAttribute = function (k, v) { if (k === "aria-pressed" && this.getAttribute(k) !== null && this.getAttribute(k) !== String(v)) this._uebergang = true; return setzenOrig.call(this, k, v); };
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const gruppe = chips()[0].parentNode;
+    assert.equal(gruppe.getAttribute("data-pille"), "budget");
+    assert.ok(gruppe.classList.contains("pille-an"), "Pille gemessen");
+    const erster = chips()[0], zweiter = chips()[2];
+    erster.ausloesen("click");
+    laeufe.length = 0;
+    for (const c of chips()) delete c._uebergang;   // Zeit vergeht: Transitionen der ersten Wahl sind fertig
+    zweiter.ausloesen("click");
+    const neuerChip = chips().find(e => e.getAttribute("data-budget") === zweiter.getAttribute("data-budget"));
+    const alterChip = chips().find(e => e.getAttribute("data-budget") === erster.getAttribute("data-budget"));
+    assert.equal(neuerChip.getAttribute("aria-pressed"), "true");
+    const gleiten = laeufe.find(a => /(^|\s)pille(\s|$)/.test(a.ziel.className));
+    assert.ok(gleiten, "Pille gleitet");
+    assert.equal(gleiten.kf[0].transform, "translate(0px, 0px)", "startet an der alten Wahl");
+    assert.equal(gleiten.kf[1].transform, "translate(200px, 0px)", "endet an der neuen Wahl");
+    // Schriftebene (Befund Besitzer 03.12.2026): die echten Einträge stehen während des Gleitens in Ruhefarbe,
+    // die Wahlfarbe zeigt allein die auf die Pille beschnittene Ebene
+    const schrift = e => laeufe.find(a => a.ziel === e && a.kf[0].color);
+    assert.deepEqual([...schrift(neuerChip).kf].map(k => k.color), [DUNKEL, DUNKEL], "neue Wahl bleibt bis zur Ankunft in Ruhefarbe");
+    assert.equal(schrift(neuerChip).opt.duration, gleiten.opt.duration, "so lange wie die Pille");
+    assert.deepEqual([...schrift(alterChip).kf].map(k => k.color), [DUNKEL, DUNKEL], "alte Wahl steht sofort in Ruhefarbe (Endfarbe trotz CSS-Transition)");
+    assert.equal(neuerChip.style.transition, "", "Inline-Übergang wieder freigegeben");
+  } finally {
+    Element.prototype.setAttribute = setzenOrig;
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate;
+  }
+});
+
+test("Stufe 2: Kontrastmodus – keine Pillenbewegung, Pille auch mit pille-an ausgeblendet", async () => {
+  const laeufe = [];
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  Element.prototype.getBoundingClientRect = function () { return { left: 0, top: 0, width: 90, height: 44 }; };
+  Element.prototype.animate = function (kf) { laeufe.push(kf); return { cancel() {} }; };
+  try {
+    const mm = q => ({ matches: q === "(forced-colors: active)", addEventListener() {} });
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null, { fenster: { matchMedia: mm } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    chips()[0].ausloesen("click");
+    laeufe.length = 0;
+    chips()[2].ausloesen("click");
+    assert.equal(chips()[2].getAttribute("aria-pressed"), "true");
+    assert.equal(laeufe.length, 0, "keine Pillen- oder Schriftbewegung im Kontrastmodus");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate;
+  }
+  // CSS: im Kontrastmodus-Block muss die Regel mindestens so spezifisch sein wie .pille-an > .pille
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8");
+  const bloecke = [...css.matchAll(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/g)].map(m => m[1]).join("\n");
+  assert.match(bloecke, /\.pille-an > \.pille[^{]*\{[^}]*display: none/, "Pille im Kontrastmodus aus, auch mit pille-an");
+  // Audit 03.12.2026 (P1): .pille-an .segment-wahl input:checked + span setzt die Fläche transparent; im Kontrastmodus
+  // muss eine gleich spezifische Regel Highlight zurückgeben, sonst steht HighlightText auf Canvas.
+  assert.match(bloecke, /\.pille-an \.segment-wahl input:checked \+ span[^{]*\{[^}]*background: Highlight/, "gewählte Sortierung im Kontrastmodus mit Fläche, auch mit pille-an");
+});
+
+test("Stufe 2: neu gebaute Antworten – alle Gruppen tragen pille-an schon bei der ersten Messung (keine Doppelpille)", async () => {
+  // Jede Layout-Abfrage berechnet im Browser den Stil der ganzen Seite. Fehlt einer noch nicht gemessenen Gruppe dann
+  // pille-an, startet die Fläche ihrer Wahl hell und blendet per Transition aus (Doppelpille, Messung 03.12.2026:
+  // „Sport“ ::before rgb(243,241,237) → transparent über 200 ms). Darum: bei jeder Messung alle Gruppen im Dokument prüfen.
+  const ohne = [];
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  const allePruefen = e => {
+    let w = e; while (w.parentNode) w = w.parentNode;
+    if (!e.dok || w !== e.dok.body) return;   // noch nicht im Dokument: kein Stil
+    for (const g of alle(w)) if (g.getAttribute("data-pille") && !g.classList.contains("pille-an")) ohne.push(g.getAttribute("data-pille"));
+  };
+  def("offsetLeft", function () { allePruefen(this); return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  Element.prototype.getBoundingClientRect = function () { return { left: 0, top: 0, width: 90, height: 44 }; };
+  Element.prototype.animate = function () { return { cancel() {} }; };
+  try {
+    const { dok } = await starte("#k=fernseher&s=fragen");
+    const radios = alle(dok.body).filter(e => e.tagName === "INPUT" && e.getAttribute("type") === "radio" && /^frage-/.test(e.getAttribute("name") || ""));
+    assert.ok(radios.length > 2, "Probe braucht Antworten");
+    ohne.length = 0;
+    radios[2].checked = true; radios[2].ausloesen("change");
+    assert.ok(alle(dok.body).some(e => e.getAttribute("data-pille") && e.classList.contains("pille-an")), "Pille gemessen");
+    assert.deepEqual([...ohne], [], "gemessen ohne pille-an");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate;
+  }
+});
+
+test("Stufe 2: Abbruch mitten im Gleiten – alte Wahl startet bei ihrer sichtbaren Schriftfarbe (Motion-Review r2)", async () => {
+  // Die Wahl A hat die helle Wahlfarbe noch nicht angenommen (ihre Farbbewegung wartet auf die Pille), da kommt Wahl B.
+  // Der Tausch darf A nicht zuerst auf die Wahlfarbe setzen (blitzte dunkel auf dunkel), sondern startet bei ihrer Ruhefarbe.
+  const WEISS = "rgb(255, 255, 255)", DUNKEL = "rgb(14, 18, 24)";
+  const laeufe = [];
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: 90, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) { const a = { kf, opt, ziel: this, cancel() {} }; laeufe.push(a); if (kf[0].color) this._farbLauf = a; return a; };
+  try {
+    // sichtbare Farbe: läuft eine Farbbewegung, zeigt sie (noch in der Verzögerung) ihre Startfarbe; sonst Ruhefarbe
+    const farbe = e => {
+      if (e.style.transition !== "none" && e._farbLauf) return { color: e._farbLauf.kf[0].color };
+      return { color: e.getAttribute("aria-pressed") === "true" ? WEISS : DUNKEL };
+    };
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const [a, b, c] = [chips()[0].getAttribute("data-budget"), chips()[1].getAttribute("data-budget"), chips()[2].getAttribute("data-budget")];
+    const per = w => chips().find(e => e.getAttribute("data-budget") === w);
+    per(a).ausloesen("click");
+    per(b).ausloesen("click");          // A → B: B wartet mit heller Schrift auf die Pille
+    laeufe.length = 0;
+    per(c).ausloesen("click");          // Abbruch: B → C, bevor die Pille B erreicht hat
+    const weg = laeufe.find(x => x.ziel === per(b) && x.kf[0].color);
+    assert.ok(!weg || weg.kf[0].color === DUNKEL, "verlassene Wahl startet nicht bei der Wahlfarbe: " + (weg && weg.kf[0].color));
+    const neu = laeufe.find(x => x.ziel === per(c) && x.kf[0].color);
+    assert.ok(neu && neu.kf.every(k => k.color === DUNKEL), "neue Wahl blitzt nicht hell vor der Pille (Wahlfarbe nur in der Schriftebene)");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate;
+  }
+});
+
+// ---------- Stufe 2, Befunde Besitzer 03.12.2026: Glasrand, Ziel behält Rand, Schrift unter der Pille, Abbruch ----------
+// Klon für den DOM-Ersatz (der Browser kopiert dabei auch den checked-Zustand von Eingaben)
+function klonEinbauen() {
+  Element.prototype.cloneNode = function (tief) {
+    const k = new Element(this.tagName.toLowerCase(), this.dok);
+    k.attr = { ...this.attr }; k.checked = this.checked; k.value = this.value;
+    if (tief) for (const c of this.childNodes) k.appendChild(c.nodeType === 3 ? new Text(c.daten) : c.cloneNode(true));
+    return k;
+  };
+  Object.defineProperty(Element.prototype, "attributes", { get() { return Object.keys(this.attr).map(name => ({ name })); }, configurable: true });
+}
+function klonAusbauen() { delete Element.prototype.cloneNode; delete Element.prototype.attributes; }
+
+test("Stufe 2: Schriftebene – Abbild in Wahlfarbe, auf die Pille beschnitten, gleitet mit derselben Kurve, ohne Doppel im Dokument", async () => {
+  const WEISS = "rgb(255, 255, 255)", DUNKEL = "rgb(14, 18, 24)";
+  const laeufe = [];
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("clientWidth", function () { return 500; });
+  def("clientHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: 90, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) { const a = { kf, opt, ziel: this, cancel() {} }; laeufe.push(a); return a; };
+  klonEinbauen();
+  try {
+    const farbe = e => ({ color: e.getAttribute("aria-pressed") === "true" ? WEISS : DUNKEL, borderRadius: "999px" });
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const anzahl = chips().length;
+    chips()[0].ausloesen("click");
+    laeufe.length = 0;
+    chips()[2].ausloesen("click");
+    const gruppe = chips()[2].parentNode;
+    const ebene = gruppe.childNodes.find(k => k.nodeType === 1 && /(^|\s)pille-schrift(\s|$)/.test(k.className));
+    assert.ok(ebene, "Schriftebene liegt in der Gruppe");
+    assert.equal(chips().length, anzahl, "Abbild trägt keine Datenmerkmale (kein Doppel für Abfragen)");
+    assert.equal(ebene.getAttribute("aria-hidden"), "true");
+    assert.equal(ebene.getAttribute("inert"), "");
+    assert.equal(ebene.getAttribute("data-pille"), null, "Abbild ist keine Pillengruppe");
+    assert.ok(!/(^|\s)pille-an(\s|$)/.test(ebene.className));
+    assert.ok(!alle(ebene).some(k => /(^|\s)pille(\s|$)/.test(k.className)), "ohne eigene Pille");
+    assert.ok(!alle(ebene).some(k => k.getAttribute("aria-pressed") !== null || k.getAttribute("id") !== null), "keine Zustände oder IDs im Abbild");
+    assert.ok(alle(ebene).filter(k => k.tagName === "BUTTON").every(k => k.disabled && k.getAttribute("tabindex") === "-1"), "nicht bedienbar");
+    assert.match(ebene.getAttribute("style"), /--ps-farbe: rgb\(255, 255, 255\)/, "Abbild in Wahlfarbe");
+    const pille = laeufe.find(a => /(^|\s)pille(\s|$)/.test(a.ziel.className));
+    const clip = laeufe.find(a => a.ziel === ebene);
+    assert.ok(clip, "Ebene gleitet");
+    assert.deepEqual([clip.opt.duration, clip.opt.easing], [pille.opt.duration, pille.opt.easing], "gleicher Takt wie die Pille");
+    // Pille 0 → 200 px, 90 × 44 in einer Gruppe 500 × 44: Ausschnitt deckt genau die Pille
+    assert.equal(clip.kf[0].clipPath, "inset(0px 410px 0px 0px round 999px)");
+    assert.equal(clip.kf[1].clipPath, "inset(0px 210px 0px 200px round 999px)");
+    // Ende oder Abbruch: Ebene verschwindet
+    clip.onfinish();
+    assert.ok(!gruppe.childNodes.includes(ebene), "Ebene nach dem Gleiten entfernt");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "clientWidth", "clientHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; klonAusbauen();
+  }
+});
+
+test("Stufe 2: Schriftebene bei Wahlkacheln – Abbild-Radios ohne Namen, die echte Wahl bleibt gewählt", async () => {
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  let n = 0;   // jede Messung der Pille liegt woanders: es gibt immer eine Strecke
+  Element.prototype.getBoundingClientRect = function () { return /(^|\s)pille(\s|$)/.test(this.className) ? { left: (n++ % 3) * 100, top: 0, width: 90, height: 44 } : { left: 0, top: 0, width: 90, height: 44 }; };
+  const angehaengt = [];
+  Element.prototype.animate = function () { return { cancel() {} }; };
+  klonEinbauen();
+  const anhaengenOrig = Knoten.prototype.appendChild;
+  Knoten.prototype.appendChild = function (k) {
+    if (k && /(^|\s)pille-schrift(\s|$)/.test(k.className || "")) angehaengt.push(alle(k).filter(x => x.tagName === "INPUT").map(x => x.getAttribute("name")));
+    return anhaengenOrig.call(this, k);
+  };
+  try {
+    const farbe = e => ({ color: alle(e).some(x => x.tagName === "INPUT" && x.checked) ? "rgb(255, 255, 255)" : "rgb(14, 18, 24)" });
+    const { dok } = await starte("#k=fernseher&s=fragen", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const radios = () => alle(dok.body).filter(e => e.tagName === "INPUT" && e.getAttribute("type") === "radio" && /^frage-/.test(e.getAttribute("name") || ""));
+    const name = radios()[0].getAttribute("name");
+    const gruppeRadios = () => radios().filter(r => r.getAttribute("name") === name);
+    gruppeRadios()[0].checked = true; gruppeRadios()[0].ausloesen("change");
+    gruppeRadios()[2].checked = true; gruppeRadios()[2].ausloesen("change");
+    assert.ok(angehaengt.length > 0, "Schriftebene gebaut");
+    for (const namen of angehaengt) assert.deepEqual(namen.filter(x => x !== null), [], "Abbild-Radios beim Einfügen ohne Namen");
+    assert.ok(gruppeRadios()[2].checked, "echte Wahl bleibt");
+  } finally {
+    Knoten.prototype.appendChild = anhaengenOrig;
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; klonAusbauen();
+  }
+});
+
+test("Stufe 2: Abbruch mitten im Gleiten – weiter ohne langsamen Anlauf (Pille hing zwischen den Zeilen)", async () => {
+  const laeufe = [];
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  // die Pille steht sichtbar 30 px vor ihrem Ziel (mitten im Gleiten)
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: Math.max(0, x - 30), top: y, width: 90, height: 44 };
+  };
+  let fertig = false;
+  Element.prototype.animate = function (kf, opt) {
+    const a = { kf, opt, id: opt && opt.id, ziel: this, cancel() { this.playState = "idle"; } };
+    a.playState = fertig ? "finished" : "running"; laeufe.push(a); this._laeufe = (this._laeufe || []).concat([a]); return a;
+  };
+  Element.prototype.getAnimations = function () { return (this._laeufe || []).filter(a => a.playState !== "idle"); };
+  klonEinbauen();
+  try {
+    const farbe = e => ({ color: e.getAttribute("aria-pressed") === "true" ? "rgb(255, 255, 255)" : "rgb(14, 18, 24)" });
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const pillLaeufe = () => laeufe.filter(a => /(^|\s)pille(\s|$)/.test(a.ziel.className));
+    chips()[0].ausloesen("click");
+    for (const a of laeufe) a.playState = "finished";   // Zeit vergeht: diese Bewegung ist fertig
+    chips()[2].ausloesen("click");      // aus dem Stand, läuft noch
+    const normal = pillLaeufe().at(-1);
+    assert.equal(normal.opt.easing, "cubic-bezier(.65, 0, .2, 1)", "erste Bewegung mit der normalen Kurve");
+    chips()[1].ausloesen("click");      // Abbruch
+    const abbruch = pillLaeufe().at(-1);
+    assert.notEqual(abbruch, normal);
+    assert.equal(abbruch.opt.easing, "cubic-bezier(.25, .8, .25, 1)", "Abbruch ohne langsamen Anlauf");
+    const ebene = laeufe.filter(a => /(^|\s)pille-schrift(\s|$)/.test(a.ziel.className)).at(-1);
+    assert.ok(ebene, "Schriftebene gleitet mit");
+    assert.equal(ebene.opt.easing, abbruch.opt.easing, "Schriftebene im selben Takt wie die Pille, auch beim Abbruch");
+    // nach dem Ende ist eine neue Wahl wieder normal
+    for (const a of laeufe) a.playState = "finished";
+    fertig = true;
+    chips()[3].ausloesen("click");
+    assert.equal(pillLaeufe().at(-1).opt.easing, "cubic-bezier(.65, 0, .2, 1)", "aus dem Stand wieder die normale Kurve");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; delete Element.prototype.getAnimations; klonAusbauen();
+  }
+});
+
+test("Stufe 2 (Codex D38-04): freier Betrag mitten im Gleiten räumt Pille, Farbsperren und Schriftebene ab", async () => {
+  const laeufe = [];
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return 90; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: 90, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) {
+    const a = { kf, opt, id: opt && opt.id, ziel: this, playState: "running", cancel() { this.playState = "idle"; } };
+    laeufe.push(a); this._laeufe = (this._laeufe || []).concat([a]); return a;
+  };
+  Element.prototype.getAnimations = function () { return (this._laeufe || []).filter(a => a.playState !== "idle"); };
+  klonEinbauen();
+  try {
+    const farbe = e => ({ color: e.getAttribute("aria-pressed") === "true" ? "rgb(255, 255, 255)" : "rgb(14, 18, 24)" });
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null, { fenster: { getComputedStyle: farbe } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const gruppe = chips()[0].parentNode;
+    chips()[0].ausloesen("click");
+    for (const a of laeufe) a.playState = "finished";
+    chips()[2].ausloesen("click");      // gleitet jetzt
+    assert.ok(laeufe.some(a => a.playState === "running" && /(^|\s)pille(\s|$)/.test(a.ziel.className)), "Pille gleitet");
+    assert.ok(alle(gruppe).some(e => /(^|\s)pille-schrift(\s|$)/.test(e.className || "")), "Schriftebene liegt");
+    // freier Betrag, den kein Chip trägt
+    const feld = alle(dok.body).find(e => e.tagName === "INPUT" && /budget-zahl/.test(e.className || ""));
+    feld.value = "1234"; feld.ausloesen("input");
+    assert.equal(laeufe.filter(a => a.playState === "running").length, 0, "keine Bewegung läuft weiter (Pille, Farbsperren, Ebene)");
+    assert.ok(!alle(gruppe).some(e => /(^|\s)pille-schrift(\s|$)/.test(e.className || "")), "Schriftebene entfernt");
+    assert.ok(!gruppe.classList.contains("pille-an"), "ohne Wahl keine Pille");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; delete Element.prototype.getAnimations; klonAusbauen();
+  }
+});
+
+test("Stufe 2: Glasrand des Ratgebers auf nicht gewählten Auswahlflächen, Ziel behält Rand und Fläche unter der Pille", () => {
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const regel = sel => { const m = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(x => x[1].split(",").map(t => t.trim()).includes(sel)); return m.map(x => x[2]).join(";"); };
+  // Ring per Maske auf allen vier Flächen
+  for (const sel of [".chip::after", ".option::after", ".knopf.neben::after", ".vgl-knopf::after"]) {
+    const r = regel(sel);
+    assert.match(r, /background: var\(--wahl-ring\)/, sel);
+    assert.match(r, /mask: linear-gradient\(#000 0 0\) content-box exclude/, sel);
+  }
+  // Ratgeber-Verlauf: hell .85/.9/.25/.75, dunkel .7/.22/.06/.65
+  assert.match(css, /--wahl-ring: linear-gradient\(135deg, rgba\(63, 224, 214, \.85\), rgba\(255, 255, 255, \.9\) 38%, rgba\(157, 116, 255, \.25\) 62%, rgba\(157, 116, 255, \.75\)\)/);
+  assert.match(css, /prefers-color-scheme: dark\)[\s\S]*?--wahl-ring: linear-gradient\(135deg, rgba\(63, 224, 214, \.7\), rgba\(255, 255, 255, \.22\) 35%, rgba\(255, 255, 255, \.06\) 60%, rgba\(157, 116, 255, \.65\)\)/);
+  // Befund (1): mit Pille behält die Wahl Fläche und Ring, die Pille legt sich darüber
+  assert.match(regel('.pille-an > .chip[aria-pressed="true"]::before'), /background: var\(--wahl-grund\)/);
+  assert.match(regel('.pille-an > .option:has(input:checked)::before'), /background: var\(--wahl-grund\)/);
+  assert.match(regel('.pille-an > .chip[aria-pressed="true"]::after'), /opacity: var\(--wahl-ring-deckung\)/);
+  assert.doesNotMatch(css, /\.pille-an[^{]*::before[^{]*\{[^}]*background: transparent/, "kein rahmenloses Loch am Ziel");
+  // Ring unter der Pille (z -2 < Pille z -1), Schriftebene darüber
+  assert.match(regel(".chip::after"), /z-index: -2/);
+  assert.match(regel(".pille-schrift"), /z-index: 1/);
+  // Ausweichen: Kontrastmodus ohne Ring und Ebene, mehr Kontrast schlicht
+  const block = q => [...css.matchAll(new RegExp("@media \\(" + q + "\\) \\{([\\s\\S]*?)\\n\\}", "g"))].map(m => m[1]).join("\n");
+  assert.match(block("forced-colors: active"), /\.chip::after, \.option::after, \.knopf\.neben::after, \.vgl-knopf::after, \.pille-schrift \{ display: none; \}/);
+  assert.match(block("prefers-contrast: more"), /--wahl-ring: linear-gradient\(var\(--ink\) 0 0\)/);
+});
+
+/* D38: Finder-Look wie die Ratgeber-Fotos (abgleich-ratgeber.md A1, A3–A6) */
+const d35Css = () => fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const d35Regeln = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].split(",").map(t => t.trim()), rumpf: m[2] }));
+
+test("D38/A1: Rangliste, Vergleich und Prioritäten als mattes Panel (kein Glas, kein Verlaufsring, keine Unschärfe)", async () => {
+  const regeln = d35Regeln(d35Css());
+  for (const sel of [".rang", ".vgl-tabelle", ".panel"]) {
+    const eigene = regeln.filter(r => r.sel.includes(sel));
+    assert.ok(eigene.some(r => /background: var\(--surface\)/.test(r.rumpf) && /box-shadow: var\(--schatten\)/.test(r.rumpf)), sel + " matt wie .panel.board");
+    // außerhalb der Ausweichblöcke (dort setzen sie ohnehin --surface) kein Glasrezept, kein Ring, keine Unschärfe
+    for (const r of eigene) {
+      assert.doesNotMatch(r.rumpf, /--gh-grund|backdrop-filter: blur/, sel + " ohne Glas");
+    }
+    assert.ok(!regeln.some(r => r.sel.includes(sel + "::before")), sel + " ohne Verlaufsring");
+  }
+  // Prioritäten tragen die Panel-Klasse, Rangliste und Vergleich ihre eigenen
+  const { dok } = await starte("#k=fernseher&s=ergebnis&v=tv-b2-55~tv-c3-55");
+  assert.ok(klassen(dok, "prio").some(e => e.className.split(/\s+/).includes("panel")));
+  assert.ok(klassen(dok, "rang").length >= 1 && klassen(dok, "vgl-tabelle").length === 1);
+});
+
+test("D38/A3: Ranglisten-Note groß und leicht wie Ratgeber .big", () => {
+  const r = d35Regeln(d35Css()).filter(x => x.sel.includes(".rang-note .zahl")).map(x => x.rumpf).join(";");
+  assert.match(r, /font-size: clamp\(2rem, 3\.4vw, 2\.75rem\)/);
+  assert.match(r, /font-weight: 620/);
+  assert.match(r, /letter-spacing: -\.045em/);
+});
+
+test("D38/A4: „gleichauf“ in Gelb (--warn) in Rangliste und Vergleichsmarke", async () => {
+  const regeln = d35Regeln(d35Css());
+  const r = sel => regeln.filter(x => x.sel.includes(sel)).map(x => x.rumpf).join(";");
+  assert.match(r(".rang-vorn.gleichauf"), /color: var\(--warn\)/);
+  assert.match(r(".rang-vorn.gleichauf"), /font-size: \.84rem/);
+  assert.match(r(".rang-vorn.gleichauf"), /font-weight: 520/);
+  assert.match(r(".vgl-marke.gleichauf"), /color: var\(--warn\)/);
+  const { vgl } = await dreierVergleich(ms => gleich(ms, [77, 70, 66]));
+  const gesamt = alle(vgl).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  const m = alle(gesamt).find(e => e.className.split(/\s+/).includes("vgl-marke"));
+  assert.equal(text(m), "gleichauf (Spannen überlappen)");
+  assert.ok(m.className.split(/\s+/).includes("gleichauf"), "Marke trägt die Klasse gleichauf");
+  // „Vorn“ bleibt grün, ohne gleichauf-Klasse
+  const { vgl: v2 } = await dreierVergleich(ms => gleich(ms, [90, 70, 60]));
+  const m2 = alle(alle(v2).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className))).find(e => e.className.split(/\s+/).includes("vgl-marke"));
+  assert.deepEqual(m2.className.split(/\s+/).sort(), ["vgl-marke", "vorn"]);
+});
+
+test("D38/A5: Modellfarben wie der Ratgeber, hell und dunkel", () => {
+  const css = d35Css();
+  const wurzel = css.match(/:root \{([\s\S]*?)\n\}/)[1];
+  assert.match(wurzel, /--c1: #9e2d52; --c2: #1a609e; --c3: #ad721c;/);
+  const dunkel = css.match(/@media \(prefers-color-scheme: dark\) \{\s*:root \{([\s\S]*?)\n  \}/)[1];
+  assert.match(dunkel, /--c1: #db6686; --c2: #299fcd; --c3: #a76c12;/);
+});
+
+test("D38/A6: Spanne als eigene Zeile „Spanne a–b“ in Rangliste und Vergleich, nicht in der Empfehlung", async () => {
+  const rng = w => alle(w).filter(e => e.className === "skala-rng");
+  const d = JSON.parse(BEISPIEL);
+  const kat = d.kategorien.find(k => k.id === "fernseher");
+  for (const m of kat.modelle) for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = 20;
+  ["tv-b2-55", "tv-c3-55", "tv-b5-55"].forEach((id, i) => { const m = kat.modelle.find(m => m.id === id); for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = [90, 70, 60][i]; });
+  const { dok } = await starte("#k=fernseher&s=ergebnis&v=tv-b2-55~tv-c3-55", JSON.stringify(d));
+  const liste = alle(dok.body).find(e => e.className === "rang");
+  const bilder = spannen(liste).slice(0, 3);
+  assert.deepEqual(bilder, ["81:73-89", "64:56-72", "55:47-63"], "Probe");
+  assert.deepEqual(rng(liste).slice(0, 3).map(e => e.textContent), ["Spanne 73–89", "Spanne 56–72", "Spanne 47–63"]);
+  assert.ok(rng(liste).every(e => e.getAttribute("aria-hidden") === "true"), "vorgelesen wird das aria-label der Bahn");
+  const gesamt = alle(dok.body).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  assert.deepEqual(rng(gesamt).map(e => e.textContent), ["Spanne 73–89", "Spanne 56–72"]);
+  const empf = klassen(dok, "empfehlung");
+  assert.ok(empf.length && empf.every(k => rng(k).length === 0), "Empfehlung bleibt ohne Zeile");
+});
