@@ -1,0 +1,55 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "F01 bleibt blockierend. Der Vorname des Besitzers wurde aus STATUS.md entfernt und steht weiterhin in der versionierten Bewertung. F04 ist teilweise behoben. Alle fünf Node-Tests bestehen.",
+  "befunde": [
+    {
+      "id": "F01",
+      "schwere": "schwer",
+      "titel": "Die versionierte Bewertung enthält weiterhin den Vornamen des Besitzers",
+      "datei": "docs/pruefungen/2026-12-01-finder-look/bewertung-r1.md",
+      "zeile": 7,
+      "beleg": "Die Projektregel lautet „keine Zugangsdaten, keine Wunschpreise, keine persönlichen Daten (Namen, E-Mail, lokale Pfade, Konto-URLs) in versionierten Dateien“. Die F01-Zeile nennt den Vornamen zweimal im dokumentierten Suchmuster `<Vorname>` und ordnet ihn dem Besitzer zu. Die vorgegebene Suche liefert null Treffer, weil das unmittelbar vorangestellte `b` die Wortgrenze verhindert. `git grep -n -F '<Vorname>' HEAD` findet die Zeile.",
+      "auswirkung": "Ein Push veröffentlicht weiterhin den Vornamen samt Zuordnung zum Projektbesitzer.",
+      "vorschlag": "Den Vornamen in beiden dokumentierten Suchbefehlen durch einen Platzhalter ersetzen und den versionierten Stand zusätzlich mit einer Feststringsuche prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F04",
+      "schwere": "mittel",
+      "titel": "Beide Canvas-Kontexte entstehen weiterhin vor dem ersten sichtbaren Zeichnen",
+      "datei": "app/finder/finder-app.js",
+      "zeile": 67,
+      "beleg": "`himmel()` erstellt den Hauptkontext in Zeile 67 und den Nebelkontext in Zeile 75 vor der Sichtbarkeitsprüfung. Die Node-Simulation zählt beim Start im hellen Thema zwei `getContext`-Aufrufe und null Zeichenvorgänge. Der vorhandene Test prüft die Breite des Haupt-Canvas und erfasst die Kontextaufrufe nicht.",
+      "auswirkung": "Die Vollbildpuffer werden erst beim Zeichnen dimensioniert. Canvas-Elemente und Zeichenkontexte entstehen weiterhin beim Start im hellen oder verdeckten Tab.",
+      "vorschlag": "Canvas-Elemente und Zeichenkontexte beim ersten sichtbaren Zeichnen erzeugen und im Test die Kontextaufrufe mitzählen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F05",
+      "schwere": "mittel",
+      "titel": "Beim Wechsel zu Dunkel kann der erste Frame noch die alte Canvas-Größe verwenden",
+      "datei": "app/finder/finder-app.js",
+      "zeile": 130,
+      "beleg": "Der Resize-Handler markiert den Puffer erst nach 150 ms als veraltet. In der Node-Simulation mit reduzierter Bewegung wurde der Viewport nach einem dunklen Durchlauf im hellen Thema von 1600 auf 1400 CSS-Pixel verkleinert. Beim sofortigen Rückwechsel zu Dunkel zeichnete der Canvas bei DPR 2 noch mit 3200 Pixeln Breite. Erst der Timer setzte die erwarteten 2800 Pixel. Bei einer reinen DPR-Änderung von 2 auf 1 blieb der Puffer auch nach Ablauf des Timers bei 2800 statt 1400 Pixeln, weil der Handler nur Breite und Höhe vergleicht.",
+      "auswirkung": "Der erste dunkle Frame kann kurz mit der vorherigen Auflösung erscheinen. Bei reiner DPR-Änderung bleibt die Pufferauflösung bis zu einer erfassten Größenänderung veraltet.",
+      "vorschlag": "Beim Übergang zu sichtbarem Dunkel vor dem ersten Zeichnen die aktuelle Viewport-Größe und die begrenzte DPR mit dem Pufferstand vergleichen. Beide Übergänge im Test abdecken.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F06",
+      "schwere": "mittel",
+      "titel": "Einige Steuerelemente und Abschnittstrenner verlieren im Kontrastmodus ihre Kontur",
+      "datei": "app/finder/finder.css",
+      "zeile": 357,
+      "beleg": "Der ungedrückte `.vgl-knopf` hat `border: 0`, einen transparenten Hintergrund und einen Schatten als Kontur. Die Kontrastregel in Zeile 545 greift bei diesem Knopf erst im gedrückten Zustand. Auch die Abschnittstrenner von `.vgl-block`, `.regler` und `.regler-mehr` in den Zeilen 435, 464 und 481 bestehen ausschließlich aus `box-shadow`.",
+      "auswirkung": "Bei `forced-colors: active` entfällt der gezeichnete Umriss des ungedrückten Vergleichsknopfs. Vergleichsabschnitte und Reglerzeilen verlieren ihre Trennlinien.",
+      "vorschlag": "Für diese Konturen im Kontrastmodus Rahmen oder Trennlinien mit Systemfarben verwenden.",
+      "im_pruefumfang": false
+    }
+  ],
+  "geschlossen": [
+    "F02: Beide klebenden Köpfe haben im Kontrastmodus eine Unterkante in CanvasText. Ablage und Hinweis „Neue Fassung“ haben bereits einen Rahmen. Das gewählte Segment bleibt über Highlight erkennbar. Für die Glasleiste gilt bei weniger Transparenz und mehr Kontrast die dokumentierte Entscheidung für --bg.",
+    "F03: Der Vergleichskopf und der obere Sprungabstand verwenden die gemessene Rahmenhöhe der Glasleiste. Die Variable beeinflusst die Höhe der beobachteten Leiste nicht. Das Safe-Area-Padding fällt ohne Inset auf 0 px und fließt mit vorhandenem Inset einmal in die Messung ein."
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung von a579786 bis a8536678860a3086a59b42ae46a3b2366390dca5. Alle vier Vorbefunde hatten eine Klassenzuordnung. Die Dateistände der beiden Node-Testdateien beziehungsweise der getesteten Anwendung wurden gegen den Commit abgeglichen. Der gezielte Node-Testlauf ergab fünf bestandene Tests. Canvas-Übergänge wurden zusätzlich im simulierten DOM geprüft. Kontrastdarstellung und Höhenmessung wurden anhand des Codes beurteilt. Ein eigener Browserlauf, echtes Windows-Kontrastdesign, Android, die vollständige Testsuite und die Veröffentlichungshistorie lagen außerhalb dieser Nachprüfung. Ohne ResizeObserver bleibt der feste CSS-Ersatzwert bestehen."
+}

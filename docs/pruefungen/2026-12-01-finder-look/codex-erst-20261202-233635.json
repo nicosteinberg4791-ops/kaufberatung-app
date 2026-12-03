@@ -1,0 +1,52 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Zwei Abnahmekriterien sind verletzt. Zwei weitere Befunde betreffen die Überdeckung bei vergrößerter Schrift und die Canvas-Initialisierung.",
+  "befunde": [
+    {
+      "id": "F01",
+      "schwere": "schwer",
+      "titel": "Vorname des Besitzers steht im Commit",
+      "datei": "STATUS.md",
+      "zeile": 12,
+      "beleg": "Das Fertigkriterium lautet „Keine persönlichen Daten, lokalen Pfade oder Zugangsdaten in versionierten Dateien“. Der neu hinzugefügte Abschnitt nennt in Zeilen 12 und 43 den Vornamen des Besitzers. Beide Stellen gehören zu a579786.",
+      "auswirkung": "Bei einem Push dieses Stands wird der Vorname mit dem Projektverlauf im öffentlichen Repository verknüpft.",
+      "vorschlag": "Den Vornamen an beiden Stellen durch „Besitzer“ ersetzen und vor dem Push die beiden neuen Commits auf die Namensnennung prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F02",
+      "schwere": "schwer",
+      "titel": "Die Glasleiste verfehlt die Kontrastvorgaben",
+      "datei": "app/finder/finder.css",
+      "zeile": 92,
+      "beleg": "Das Fertigkriterium verlangt „Ausweichen bei `prefers-reduced-transparency`, `prefers-contrast: more` (festes `--surface`) und `forced-colors: active` (Rahmen, `Highlight` für gewählte Wahlkachel)“. Bei mehr Kontrast erhält `.leiste-band` `--bg`. Im Kontrastmodus fehlen `.leiste-band` und `.vgl-modelle` in der Rahmenregel ab Zeile 542. Ihre Trennlinien bestehen aus `box-shadow` in Zeilen 89 und 425, den der Browser in diesem Modus ausblendet.",
+      "auswirkung": "Die obere Glasleiste nutzt bei mehr Kontrast die falsche Ersatzfläche. Im Kontrastmodus verlieren beide klebenden Köpfe ihre sichtbare Abgrenzung zum scrollenden Inhalt.",
+      "vorschlag": "Für die obere Glasleiste bei mehr Kontrast `--surface` setzen. Beiden klebenden Köpfen im Kontrastmodus eine Unterkante in `CanvasText` geben.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F03",
+      "schwere": "mittel",
+      "titel": "Eine mehrzeilige Kopfleiste überdeckt den Vergleichskopf",
+      "datei": "app/finder/finder.css",
+      "zeile": 424,
+      "beleg": "Der Vergleichskopf verwendet `top: var(--leiste-h)` mit konstanten 52 px plus Safe Area (Zeile 24). Die obere Leiste hat nur Mindesthöhen für ihre Links (Zeilen 84 und 93–95). Wenn der Ratgeberlink bei einer Schriftbasis von 32 px auf zwei Zeilen umbricht, benötigt sein Text allein 86,4 px Höhe. Die obere Leiste liegt mit `z-index: 20` vor dem Vergleichskopf.",
+      "auswirkung": "Bei großer Schrift und schmaler Ansicht kann die Kopfleiste beim Scrollen Modellnamen im Vergleich verdecken. Derselbe zu kleine Abstand wirkt auf Sprungziele über `scroll-padding-top` in Zeile 47.",
+      "vorschlag": "Die tatsächliche Höhe der oberen Leiste für den Sticky-Abstand und `scroll-padding-top` verwenden. Den Vergleich bei schmaler Ansicht und 200 Prozent Textgröße prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F04",
+      "schwere": "mittel",
+      "titel": "Der Canvas wird auch im hellen oder verdeckten Tab dimensioniert",
+      "datei": "app/finder/finder-app.js",
+      "zeile": 133,
+      "beleg": "`groesse()` läuft beim Start und bei relevanten Größenänderungen unabhängig von `aktiv()` (Zeilen 128 und 133). Ein Node-Lauf mit simuliertem DOM bestätigt im hellen und im verdeckten Tab bei 1920 × 1080 CSS-Pixeln und Pixeldichte 2 einen Haupt-Canvas von 3840 × 2160 Pixeln samt Größenänderung, obwohl kein Bild gezeichnet wird. Ein RGBA-Puffer dieser Größe benötigt bei tatsächlicher Allokation rund 32 MiB.",
+      "auswirkung": "Auch bei unsichtbarem Himmel fallen Größenberechnung und Sternaufbau an. Ob der Browser dabei den vollen Pixelpuffer belegt, hängt von seiner Canvas-Implementierung ab.",
+      "vorschlag": "Canvas und Zeichenkontexte erst beim ersten sichtbaren Wechsel ins dunkle Thema initialisieren. Größenänderungen im hellen oder verdeckten Tab erst beim nächsten sichtbaren Zeichnen übernehmen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Lesende Prüfung von a5797866c934e79158e9dcc1ad8114a7a9bea95e gegen 618f15b. Git-Diff-Prüfung und JavaScript-Syntaxprüfung waren fehlerfrei. Der Canvas-Test lief mit simuliertem DOM. Test-Suite und dist-Bau wurden im Nur-Lese-Auftrag nicht erneut ausgeführt und sind nur durch die Selbstprüfung belegt. Darstellung, Tastatur- und Screenreader-Bedienung sowie Systemeinstellungen wurden nicht eigenständig im Browser oder auf Android geprüft. Ratgeber und ausgeschlossene Arbeitsbaumänderungen blieben außerhalb des Prüfumfangs."
+}

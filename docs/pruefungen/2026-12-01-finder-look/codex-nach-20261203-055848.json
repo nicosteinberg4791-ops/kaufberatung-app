@@ -1,0 +1,19 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "F07 ist im Dateistand f533ecc geschlossen. STATUS.md:15 verweist nur noch auf die archivierten Sitzungsnotizen „(lokal, nicht im Repo)“. Der r3-Bericht ist gültiges JSON und verwendet `<Sitzungsnotizen>`. Die Suche nach `local_[0-9a-f]{6}` trifft ausschließlich den übernommenen Ratgeber. Ein Push der bestehenden Paket-Commits würde die entfernten Angaben dennoch veröffentlichen.",
+  "befunde": [
+    {
+      "id": "F08",
+      "schwere": "schwer",
+      "titel": "Lokale und persönliche Angaben bleiben in der unveröffentlichten Paket-Historie",
+      "datei": "docs/pruefungen/2026-12-01-finder-look/codex-nach-20261203-002256.json",
+      "zeile": 11,
+      "beleg": "Die Projektregel lautet „keine Zugangsdaten, keine Wunschpreise, keine persönlichen Daten (Namen, E-Mail, lokale Pfade, Konto-URLs) in versionierten Dateien“. Der Zwischencommit `86827a2` enthält an dieser Stelle den echten lokalen Ordnernamen. Weitere Treffer derselben Klasse stehen in `8c039ee:STATUS.md:13` mit Unterordner und Sitzungspräfix sowie in `a853667:docs/pruefungen/2026-12-01-finder-look/bewertung-r1.md:7` mit dem Vornamen. Diese Commits sind Vorfahren von `f533ecc` und liegen nach dem lokalen Stand von `origin/main` bei `618f15b`.",
+      "auswirkung": "Ein regulärer Push von `f533ecc` auf `main` macht die Angaben in den früheren Dateiversionen öffentlich abrufbar.",
+      "vorschlag": "Das Finder-Look-Paket vor dem Push als bereinigten Commit auf `618f15b` veröffentlichen oder die unveröffentlichten Paket-Commits einzeln bereinigen. Anschließend alle zu pushenden Dateistände erneut auf die Fehlerklasse prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": ["F07"],
+  "pruefgrenzen": "Die Klassenprüfung umfasste die seit `618f15b` hinzugefügten oder geänderten Dateien im Stand `f533ecc` einschließlich der acht Screenshots. In den unveröffentlichten Zwischenständen wurden die bekannten Suchbegriffe gezielt geprüft. Ältere öffentliche Historie, Ratgeber-Inhalt über die geforderte Treffersuche hinaus sowie F04, F05 und F06 blieben außerhalb der Nachprüfung."
+}

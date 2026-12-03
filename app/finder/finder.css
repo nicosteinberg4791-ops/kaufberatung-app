@@ -15,9 +15,13 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --spring: cubic-bezier(.32, .72, 0, 1); --t-press: 140ms; --t-swap: 200ms;
   --track: #dfe4ea; --thumb: #ffffff; --thumb-shadow: 0 0 0 .5px rgba(16, 24, 40, .14), 0 2px 7px rgba(16, 24, 40, .22);
+  /* Daumen der Segmentschalter wie im Ratgeber (.seg .thumb) */
+  --seg-thumb: #ffffff; --seg-shadow: 0 1px 2px rgba(16, 24, 40, .12), 0 3px 10px rgba(16, 24, 40, .08);
   --shadow: rgba(16, 24, 40, .12);
   --schatten: inset 0 1px 0 var(--edge), 0 0 0 1px var(--line), 0 28px 56px -40px var(--shadow);   /* Ratgeber .panel */
   --kb-schein-t: rgba(63, 224, 214, .10); --kb-schein-l: rgba(157, 116, 255, .09);
+  --nav-bg: rgba(238, 241, 245, .74);   /* Ratgeber .localnav */
+  --leiste-h: calc(52px + env(safe-area-inset-top, 0px));
   /* Vergleichsfarben je Modell (dataviz-Validator --pairs all hell und dunkel bestanden; Name steht immer als Text daneben) */
   --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a;
   --c: var(--ink);
@@ -31,19 +35,28 @@
     --good: #5fcf8a; --good-bg: rgba(95, 207, 138, .12); --warn: #f0b04a; --warn-bg: rgba(240, 176, 74, .12);
     --focus: #8ab4ff;
     --track: #2a2f38; --thumb-shadow: 0 2px 7px rgba(0, 0, 0, .6); --shadow: rgba(0, 0, 0, 0);
+    --seg-thumb: #3a3f49; --seg-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .5);
     --kb-schein-t: rgba(63, 224, 214, .16); --kb-schein-l: rgba(157, 116, 255, .14);
+    --nav-bg: rgba(0, 0, 0, .68);
     --c1: #3987e5; --c2: #d95926; --c3: #199e70;
   }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 html {
-  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: 6rem;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-bottom: 6rem; scroll-padding-top: calc(var(--leiste-h) + 8px);
   /* stehender Schein in den Icon-Farben am Seitenanfang (Ratgeber), keine Bewegung */
   background: radial-gradient(70rem 32rem at -10% -8%, var(--kb-schein-t), transparent 70%),
     radial-gradient(60rem 30rem at 110% -4%, var(--kb-schein-l), transparent 70%), var(--bg);
   background-repeat: no-repeat; background-color: var(--bg);
 }
+/* Look-Angleichung 01.12.2026: dunkel trägt der Nebelhimmel (Canvas aus finder-app.js) wie im Ratgeber, hell bleibt der Schein */
+.himmel { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; display: none; }
+@media (prefers-color-scheme: dark) {
+  html { background: var(--bg); }
+  .himmel { display: block; }
+}
+::selection { background: rgba(157, 116, 255, .32); }
 body {
   margin: 0; background: transparent; color: var(--ink); -webkit-font-smoothing: antialiased;
   font: 400 1rem/1.5 var(--font); font-feature-settings: "tnum" 0;
@@ -68,18 +81,26 @@ button { cursor: pointer; }
 /* ---------- Rahmen ---------- */
 /* P1-02: Layoutklasse .hauptspalte, „haupt“ allein ist nur der Knopfstil (knopf haupt) */
 .leiste, .hauptspalte, .fuss { width: 100%; max-width: 42rem; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
-.leiste {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-top: calc(8px + env(safe-area-inset-top, 0px)); padding-bottom: 4px;
+.leiste { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; padding-bottom: 4px; }
+/* Glasleiste wie der Ratgeber (.localnav): bleibt oben, Inhalt scheint verschwommen durch */
+.leiste-band {
+  position: sticky; top: 0; z-index: 20; padding-top: env(safe-area-inset-top, 0px);
+  background: var(--nav-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: inset 0 -1px 0 var(--line);
 }
-.leiste-marke { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+@media (prefers-reduced-transparency: reduce) { .leiste-band { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .leiste-band { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -1px 0 var(--ink); } }
+.leiste-marke { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; }
+.leiste-logo { width: 26px; height: 26px; border-radius: 23%; display: block; flex: none; }
 .leiste-link { color: var(--muted); font-size: .9rem; display: inline-flex; align-items: center; min-height: 44px; text-align: right; }
 .hauptspalte { padding-bottom: 8rem; outline: none; }
 .laden { padding: 3rem 0; color: var(--muted); }
 
 /* ---------- Schirme ---------- */
-.schirm { display: grid; gap: 1.25rem; padding-top: .5rem; }
-.schirm.neu { animation: auftauchen 200ms var(--ease-out) both; }   /* nur beim Schrittwechsel, nicht bei jeder Antwort */
+.schirm { display: grid; gap: 1.25rem; padding-top: 1rem; }
+/* nur beim Schrittwechsel, nicht bei jeder Antwort. „backwards“ statt „both“: eine danach gehaltene Deckkraft-Animation
+   macht den Schirm zur Unschärfe-Wurzel, dann verwischt kein Glas darin den Himmel und der klebende Vergleichskopf zeigt Inhalt lesbar durch */
+.schirm.neu { animation: auftauchen 200ms var(--ease-out) backwards; }
 @keyframes auftauchen { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .titel { font-size: clamp(1.6rem, 6.4vw, 2.15rem); line-height: 1.12; font-weight: 680; letter-spacing: -.025em; outline: none; max-width: 22ch; }
 .lead { color: var(--muted); font-size: 1.02rem; max-width: 34rem; }
@@ -104,17 +125,19 @@ button { cursor: pointer; }
 .kacheln { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: 10px; }
 .kachel {
   width: 100%; min-height: 7rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
-  padding: 14px 14px 12px; text-align: left; border-radius: 18px;
-  background: var(--surface); border: 0; box-shadow: var(--schatten);
+  padding: 14px 14px 12px; text-align: left; border-radius: 18px; border: 0;   /* Grund und Ring: Glas (unten, „Glasfenster“) */
   transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-press) var(--ease-out);
 }
 .kachel-sym { width: 30px; height: 30px; stroke-width: 1.5; }
 .kachel-name { font-weight: 620; font-size: 1rem; line-height: 1.25; }
 .kachel-zahl { color: var(--muted); font-size: .8rem; margin-top: -6px; }
-.kachel.leer { background: transparent; box-shadow: 0 0 0 1px var(--line); }
+/* leere Kategorie bleibt bewusst ohne Glas: nur Umriss, Inhalt gedämpft */
+.kachel.leer { background: transparent; box-shadow: 0 0 0 1px var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.kachel.leer::before { display: none; }
 .kachel.leer .kachel-sym, .kachel.leer .kachel-name { opacity: .62; }
 .kachel:active { transform: scale(.98); }
-@media (hover: hover) and (pointer: fine) { .kachel:hover { box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px var(--ink), 0 28px 56px -40px var(--shadow); } }
+/* Hover: der Lila-Schein unter dem Glas wird kräftiger (kein Tintenring mehr, der die Lichtkante verdeckt) */
+@media (hover: hover) and (pointer: fine) { .kachel:not(.leer):hover { box-shadow: var(--gh-tiefe), 0 14px 32px -14px rgba(var(--gh-l), .7); } }
 
 /* ---------- Eingaben ---------- */
 .budget-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -132,7 +155,7 @@ button { cursor: pointer; }
 .budget-zahl:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .euro { position: absolute; right: 16px; font-size: 1.5rem; font-weight: 600; color: var(--muted); pointer-events: none; }
 
-.budget-leiste { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-panel); background: var(--surface-2); box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px var(--line); }
+.budget-leiste { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-panel); }
 .budget-leiste .budget-zahl { width: 9.5rem; min-height: 48px; font-size: 1.35rem; padding-right: 2.2rem; border-radius: 12px; }
 .budget-leiste .euro { font-size: 1.1rem; right: 12px; }
 
@@ -146,16 +169,25 @@ button { cursor: pointer; }
 .chip:active { transform: scale(.97); }
 .chips.kompakt .chip { font-size: .88rem; padding: 0 13px; }
 
-.frage { border: 0; padding: 0; display: grid; gap: .6rem; min-width: 0; }
-.frage legend { font-weight: 620; font-size: 1.08rem; line-height: 1.3; padding: 0; margin-bottom: .6rem; }
-.optionen { display: grid; gap: 8px; }
+.frage { border: 0; padding: 0; display: grid; gap: .6rem; min-width: 0; margin: 0; }
+/* float holt die Legende in den Inhalt (sonst säße sie auf der Kante des Glasblatts) */
+.frage legend { float: left; width: 100%; font-weight: 640; font-size: clamp(1.08rem, 2.2vw, 1.22rem); letter-spacing: -.015em; line-height: 1.3; padding: 0; margin-bottom: .75rem; }
+.frage legend + * { clear: both; }
+/* Glasblatt: eine Frage je Blatt wie die Einstiegsfragen im Ratgeber (.ein-blatt.glas-hin), ohne Lichtstreif */
+.glas-blatt { border-radius: 18px; padding: 16px 16px 16px 18px; }
+.budget-blatt { display: grid; gap: .75rem; }
+/* Antworten: Radiogruppe als Wahlkacheln wie im Ratgeber (.ein-wahl-k); das Radio bleibt bedienbar, nur unsichtbar */
+.optionen { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: 8px; }
 .option {
-  display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 10px 14px;
-  border-radius: var(--r-feld); background: var(--surface); border: 1px solid var(--line); cursor: pointer;
-  transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  position: relative; display: flex; align-items: center; min-height: 48px; min-width: 0; padding: 10px 14px;
+  border-radius: 14px; background: var(--seg-bg); border: 1px solid transparent; cursor: pointer;
+  font-size: .95rem; font-weight: 540; line-height: 1.3; overflow-wrap: anywhere;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-swap) var(--ease-out), color var(--t-swap) var(--ease-out);
 }
-.option input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; }
-.option:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.option:has(input:checked) { background: var(--ctl); color: var(--ctl-ink); font-weight: 600; }
+.option:active { transform: scale(.97); }
+@media (hover: hover) and (pointer: fine) { .option:not(:has(input:checked)):hover { border-color: var(--line); } }
 .option:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 .option input:focus-visible { outline: none; }
 
@@ -167,6 +199,16 @@ button { cursor: pointer; }
 }
 .knopf.haupt { background: var(--ctl); color: var(--ctl-ink); }
 .knopf.neben { background: var(--seg-bg); color: var(--ink); }
+/* Dunkel liegt --seg-bg fast auf der Helligkeit des Glasgrunds: Nebenknopf durchscheinend hell wie .seg im Ratgeber-Vergleich */
+@media (prefers-color-scheme: dark) { .knopf.neben { background: rgba(255, 255, 255, .09); } }
+/* Ebenso nicht gewählte Chips und Wahlkacheln sowie „＋ Vergleichen“: auf dunklem Glas sonst kaum abgesetzt (Kritik 01.12.2026).
+   Gewählt (aria-pressed, :checked) bleibt durch höhere Spezifität hell. */
+@media (prefers-color-scheme: dark) {
+  .chip, .option { background: rgba(255, 255, 255, .07); border-color: rgba(255, 255, 255, .12); }
+}
+@media (prefers-color-scheme: dark) and (hover: hover) and (pointer: fine) {
+  .option:not(:has(input:checked)):hover { border-color: rgba(255, 255, 255, .32); }
+}
 .knopf.breit { width: 100%; }
 .knopf:active { transform: scale(.97); }
 .knopf:disabled { opacity: .45; cursor: default; transform: none; }
@@ -174,8 +216,7 @@ button { cursor: pointer; }
 .textlink { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .92rem; }
 
 /* ---------- Karten ---------- */
-.karte, .panel { background: var(--surface); border-radius: var(--r-panel); padding: 18px; display: grid; gap: .75rem; overflow-wrap: anywhere; box-shadow: var(--schatten); }
-.karte.leise { background: var(--surface-2); box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px var(--line); }
+.karte, .panel { border-radius: var(--r-panel); padding: 18px; display: grid; gap: .75rem; overflow-wrap: anywhere; }   /* Glas: unten */
 .karte .gross { font-size: 1.15rem; font-weight: 620; }
 .auswahl { color: var(--muted); font-size: .9rem; margin-bottom: .25rem; }
 
@@ -214,7 +255,8 @@ button { cursor: pointer; }
 .skala-spanne { position: absolute; top: 5px; height: 8px; border-radius: 4px; background: var(--c); opacity: .32; }
 .skala-punkt { position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--surface); }
 .skala-marken, .rang-achse { position: relative; height: 1.1rem; margin-top: 2px; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.skala-marken span, .rang-achse span { position: absolute; transform: translateX(-50%); }
+/* nowrap: absolut gesetzte Marken schrumpfen sonst auf Mindestbreite, „100“ stand bei 375 px senkrecht (Kritik 01.12.2026) */
+.skala-marken span, .rang-achse span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .skala-marken span:first-child, .rang-achse span:first-child { transform: none; }
 .skala-marken span:last-child, .rang-achse span:last-child { transform: translateX(-100%); }
 .farbe-1 { --c: var(--c1); } .farbe-2 { --c: var(--c2); } .farbe-3 { --c: var(--c3); }
@@ -252,6 +294,8 @@ button { cursor: pointer; }
 /* D29-04: Im Kontrastmodus ersetzt der Browser Hintergrundfarben; ohne diese Regel würde der maskierte Winkel zur Fläche. */
 @media (forced-colors: active) {
   .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after { forced-color-adjust: none; background: CanvasText; }
+  /* Gewählte Wahlkachel der Fragen (Look-Angleichung 01.12.2026): sonst wäre die Wahl ohne Radiokreis unsichtbar */
+  .option:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }
 .kauf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: .5rem 0 .25rem; padding: .9rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .tests h3 { font-size: .9rem; font-weight: 600; color: var(--muted); }
@@ -262,8 +306,10 @@ button { cursor: pointer; }
 .kauf .knopf { flex: 1 1 10rem; }
 
 .hinweis { gap: .4rem; }
-/* Glas-Hinweise wie der Ratgeber (.glas-hin): Verlaufsring per Maske, Lichtstreif nur mit .is-sicht */
-.glas-hin {
+/* Glas-Hinweise wie der Ratgeber (.glas-hin): Verlaufsring per Maske, Lichtstreif nur mit .is-sicht.
+   Glasfenster (Besitzer 01.12.2026: „alle Fenster im Glas-Style wie Ratgeber/TV-Vergleich“): dasselbe Rezept ohne Lichtstreif
+   für Kacheln, Karten (Empfehlung, Angaben), Prioritäten, Budgetleiste, Rangliste, Vergleich und Ablage. */
+.glas-hin, .glas-blatt, .kachel, .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
   --gh-t: 63, 224, 214; --gh-l: 157, 116, 255;
   --gh-grund: linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .72) 52%, rgba(255, 255, 255, .86));
   --gh-ton: linear-gradient(115deg, rgba(var(--gh-t), .16), rgba(var(--gh-l), .14));
@@ -275,7 +321,11 @@ button { cursor: pointer; }
   -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
   box-shadow: var(--gh-tiefe);
 }
-.glas-hin::before {
+/* Nur der Hinweis braucht overflow: hidden (Lichtstreif). Die Fenster lassen es offen: der Vergleichskopf klebt (sticky)
+   an der Leiste, und ein Vorfahr mit hidden würde ihn an das Fenster binden. */
+.glas-blatt, .kachel, .karte:not(.glas-hin), .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis { overflow: visible; }
+.glas-hin::before, .glas-blatt::before, .kachel::before, .karte::before, .panel::before, .budget-leiste::before,
+.rang::before, .vgl-tabelle::before, .ablage::before, .app-hinweis::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; padding: 1px; pointer-events: none;
   background: var(--gh-ring);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -290,7 +340,7 @@ button { cursor: pointer; }
 .glas-hin.is-sicht::after { animation-play-state: running; }
 @keyframes gh-glanz { 0% { transform: translateX(-120%) skewX(-18deg); } 30%, 100% { transform: translateX(260%) skewX(-18deg); } }
 @media (prefers-color-scheme: dark) {
-  .glas-hin {
+  .glas-hin, .glas-blatt, .kachel, .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
     --gh-grund: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .035) 50%, rgba(255, 255, 255, .07));
     --gh-ton: linear-gradient(115deg, rgba(var(--gh-t), .09), rgba(15, 17, 21, .55) 45%, rgba(var(--gh-l), .13));
     --gh-ring: linear-gradient(135deg, rgba(var(--gh-t), .7), rgba(255, 255, 255, .22) 35%, rgba(255, 255, 255, .06) 60%, rgba(var(--gh-l), .65));
@@ -312,6 +362,8 @@ button { cursor: pointer; }
 .vgl-knopf[aria-pressed="true"] { background: var(--ctl); color: var(--ctl-ink); box-shadow: none; }
 .vgl-knopf:active { transform: scale(.97); }
 .vgl-knopf:disabled { color: var(--muted); cursor: default; transform: none; }
+/* dunkel: Ring heller als --line, sonst wirkt „＋ Vergleichen“ auf Glas wie Text (Kritik 01.12.2026); gedrückt bleibt ohne Ring */
+@media (prefers-color-scheme: dark) { .vgl-knopf:not([aria-pressed="true"]) { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); } }
 .vgl-zeichen { font-weight: 700; }
 
 /* ---------- Rangliste ---------- */
@@ -326,11 +378,13 @@ button { cursor: pointer; }
   border-radius: var(--r-ctl); font-size: .86rem; font-weight: 560; line-height: 1.15;
   transition: background-color 140ms var(--ease-out);
 }
-.segment-wahl input:checked + span { background: var(--surface); box-shadow: 0 1px 3px rgba(16, 24, 40, .18); font-weight: 650; }
+.segment-wahl input:checked + span { background: var(--seg-thumb); box-shadow: var(--seg-shadow); font-weight: 650; }
 .segment-wahl input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 1px; }
 @media (pointer: coarse) { .segment-wahl span { min-height: 44px; } }
 
-.rang { list-style: none; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+/* Rangliste als ein Glasfenster (nicht jede Zeile einzeln: ruhiger und nur eine Unschärfe-Ebene) */
+.rang { list-style: none; padding: 4px 12px; border-radius: var(--r-panel); display: grid; gap: 0; }
+.rang > .rang-eintrag:last-child { border-bottom-color: transparent; }
 .rang-eintrag {
   display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) auto; gap: 4px 10px; align-items: start;
   padding: 12px 4px 6px; border-bottom: 1px solid var(--line);
@@ -344,7 +398,8 @@ button { cursor: pointer; }
 .hersteller-inline { color: var(--muted); font-weight: 450; }
 .rang-marken { color: var(--warn); font-size: .82rem; margin-top: 2px; }
 .rang-aktionen { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.rang-werte { text-align: right; }
+/* feste Mindestbreite: sonst hängt die Breite der Mittelspalte am Preis, und „✓ Im Vergleich“ bricht nur in manchen Zeilen um */
+.rang-werte { text-align: right; min-width: 4.5rem; }
 .rang-note { display: grid; justify-items: end; line-height: 1.05; }
 .rang-note .zahl { font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; }
 .rang-preis { font-size: .95rem; font-weight: 600; margin-top: .3rem; white-space: nowrap; }
@@ -353,15 +408,25 @@ button { cursor: pointer; }
 .rang-eintrag.erste .skala-bahn::before { background: color-mix(in srgb, var(--ink) 16%, transparent); }
 .rang-achse { margin: 0 4px -4px; }
 .rang-vorn { font-size: .9rem; font-weight: 560; overflow-wrap: anywhere; }
-.rang-vorn.gleichauf { color: var(--warn); }
+/* Gleichstand ist eine Information, keine Warnung (Besitzer 01.12.2026): ruhig in Grau statt Warnfarbe */
+.rang-vorn.gleichauf { color: var(--muted); font-weight: 500; }
 .rang-eintrag { will-change: auto; }
 
 /* ---------- Vergleich (Bahnen wie Ratgeber .lane) ---------- */
-.vgl-tabelle { display: grid; gap: 2px; }
-.vgl-reihe { display: grid; gap: 6px; }
+/* Vergleich als ein Glasfenster; der Modellkopf füllt dessen obere Kante und klebt beim Rollen unter der Leiste */
+.vgl-tabelle { display: grid; gap: 2px; padding: 0 12px 6px; border-radius: var(--r-panel); }
+/* ohne eigene Unschärfe: sonst ist das Fenster Unschärfe-Wurzel, und der klebende Kopf zeigt den Inhalt darunter lesbar
+   (im Browser 01.12.2026 geprüft); Grund, Ton und Lichtkante bleiben */
+.vgl-tabelle { -webkit-backdrop-filter: none; backdrop-filter: none; }.vgl-reihe { display: grid; gap: 6px; }
 .vgl-reihe.spalten-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vgl-reihe.spalten-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.vgl-modelle { position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 8px 0; box-shadow: inset 0 -1px 0 var(--line); }
+.vgl-modelle {
+  position: sticky; top: var(--leiste-h); z-index: 2; margin: 1px -11px 0; padding: 10px 11px 8px; border-radius: calc(var(--r-panel) - 1px) calc(var(--r-panel) - 1px) 0 0;
+  background: var(--nav-bg); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: inset 0 -1px 0 var(--line);
+}
+/* Ausweichen des klebenden Kopfs hinter seiner Grundregel, sonst überschreibt diese es (Vorprüfung 02.12.2026); Grund wie das Fenster */
+@media (prefers-reduced-transparency: reduce) { .vgl-modelle { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { .vgl-modelle { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -1px 0 var(--ink); } }
 .vgl-name { font-weight: 620; font-size: .88rem; line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
 .vgl-farbe { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: .05em; }
 .vgl-note { font-size: .8rem; color: var(--muted); }
@@ -386,6 +451,11 @@ button { cursor: pointer; }
 .vgl-spur.leer::before { background: none; border-top: 1px dashed var(--line); height: 0; }
 .vgl-punkt { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
 .vgl-achse { margin: 0 calc(6.5rem + 10px); }
+/* breit: Modellnamen in einer Zeile statt umgebrochen in 6,5rem (Kritik 01.12.2026, 1280 px) */
+@media (min-width: 48rem) {
+  .vgl-bahn { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 9rem); }
+  .vgl-achse { margin: 0 calc(9rem + 10px) 0 calc(11rem + 10px); }
+}
 
 /* ---------- Prioritäten-Regler (Ratgeber .slider) ---------- */
 .prio { gap: .5rem; }
@@ -415,9 +485,13 @@ button { cursor: pointer; }
 .ablage {
   position: fixed; z-index: 30; left: 50%; transform: translateX(-50%);
   bottom: calc(12px + env(safe-area-inset-bottom, 0px)); width: min(calc(100% - 24px), 40rem);
-  display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 14px;
-  background: var(--surface); border-radius: var(--r-panel);
-  box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px var(--line), 0 24px 48px -24px rgba(16, 24, 40, .45);
+  display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 14px; border-radius: var(--r-panel);
+}
+/* Ablage und Hinweis „Neue Fassung“ schweben über laufendem Inhalt: Glas auf der Unterlage der Leiste (--nav-bg), stärker verwischt */
+.ablage, .app-hinweis {
+  background-color: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--gh-tiefe), 0 24px 48px -24px rgba(16, 24, 40, .45);
 }
 .ablage-text { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ablage .knopf { min-height: 44px; padding: 0 14px; font-size: .92rem; flex: none; }
@@ -430,7 +504,6 @@ button { cursor: pointer; }
 .app-hinweis {
   position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
   top: calc(12px + env(safe-area-inset-top, 0px)); width: min(calc(100% - 24px), 30rem);
-  box-shadow: inset 0 1px 0 var(--edge), 0 0 0 1px var(--line), 0 24px 48px -24px rgba(16, 24, 40, .45);
 }
 .app-hinweis-reihe { display: flex; gap: 8px; flex-wrap: wrap; }
 .app-hinweis .knopf { min-height: 44px; width: auto; flex: 1 1 0; }
@@ -441,6 +514,12 @@ button { cursor: pointer; }
 .methode p { margin-top: .5rem; max-width: 38rem; }
 .fuss a { display: inline-flex; align-items: center; min-height: 44px; }
 
+/* Desktop wie der Ratgeber: breitere Bühne, großer Titel */
+@media (min-width: 64rem) {
+  .leiste, .hauptspalte, .fuss { max-width: 52rem; }
+  .titel { font-size: clamp(2.15rem, 3.4vw, 2.9rem); max-width: 20ch; }
+  .lead { font-size: 1.1rem; }
+}
 @media (min-width: 40rem) {
   .kacheln { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .empfehlung { padding: 26px 26px 22px; }
@@ -448,10 +527,32 @@ button { cursor: pointer; }
   .segment { width: 24rem; }
 }
 
+/* Glasfenster bei weniger Transparenz bzw. mehr Kontrast: festes Fenster wie das frühere Panel, ohne Unschärfe; Kontrastmodus: Rahmen.
+   Am Dateiende, damit es auch die späteren Regeln der Ablage überstimmt. */
+@media (prefers-reduced-transparency: reduce) {
+  .glas-hin, .glas-blatt, .kachel:not(.leer), .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .glas-hin, .glas-blatt, .kachel:not(.leer), .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis {
+    background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 0 0 1px var(--ink);
+  }
+}
+@media (forced-colors: active) {
+  .glas-hin, .glas-blatt, .kachel, .karte, .panel, .budget-leiste, .rang, .vgl-tabelle, .ablage, .app-hinweis { border: 1px solid CanvasText; }
+  /* Gewählt sonst nur an der Hintergrundfarbe erkennbar, die der Browser ersetzt (Vorprüfung 02.12.2026); am Dateiende, damit es die Grundregeln überstimmt */
+  .chip[aria-pressed="true"], .vgl-knopf[aria-pressed="true"], .segment-wahl input:checked + span { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .option { border-color: CanvasText; }
+  .option:has(input:checked) { border-color: Highlight; }
+  /* Kante der klebenden Köpfe ist ein box-shadow, den der Kontrastmodus ausblendet (Codex F02, 02.12.2026) */
+  .leiste-band, .vgl-modelle { border-bottom: 1px solid CanvasText; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .schirm.neu { animation: none; }
   .kachel, .chip, .knopf, .option, .segment-wahl span, .ablage, .vgl-knopf, .regler-spur::-webkit-slider-thumb { transition: none; }
-  .kachel:active, .chip:active, .knopf:active, .vgl-knopf:active { transform: none; }
+  .kachel:active, .chip:active, .knopf:active, .vgl-knopf:active, .option:active { transform: none; }
   .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after { transition: none; }
   .glas-hin::after { animation: none; transform: none; left: -10%; width: 60%; opacity: .35; }
   @starting-style { .ablage { opacity: 0; transform: translateX(-50%); } }

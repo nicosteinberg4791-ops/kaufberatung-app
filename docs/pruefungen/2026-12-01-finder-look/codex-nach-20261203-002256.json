@@ -1,0 +1,19 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "F01 ist geschlossen. Die groß-/kleinschreibungssensitive Feststringsuche über HEAD ergab 0 Treffer für den Vornamen. Der r2-Bericht ist gültiges JSON und enthält `<Vorname>` nur im F01-Beleg. In den seit `618f15b` geänderten Dateien bleibt ein lokaler Sitzungspfad stehen.",
+  "befunde": [
+    {
+      "id": "F07",
+      "schwere": "schwer",
+      "titel": "STATUS.md enthält einen lokalen Sitzungspfad",
+      "datei": "STATUS.md",
+      "zeile": 13,
+      "beleg": "Die Projektregel lautet „keine Zugangsdaten, keine Wunschpreise, keine persönlichen Daten (Namen, E-Mail, lokale Pfade, Konto-URLs) in versionierten Dateien“. Der Diff `618f15b..HEAD` fügt einen Verweis auf archivierte Sitzungsnotizen hinzu. In HEAD steht unter dem Platzhalter `<Claude-Daten>` weiterhin der lokale Unterpfad `<Sitzungsnotizen>/` mit dem Anfang einer konkreten Sitzungskennung.",
+      "auswirkung": "Ein Push veröffentlicht den lokalen Ablagepfad samt Sitzungspräfix und verknüpft ihn mit der dokumentierten Freigabe.",
+      "vorschlag": "Den vollständigen Pfad einschließlich des Sitzungspräfixes durch „in den archivierten Sitzungsnotizen“ ersetzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": ["F01"],
+  "pruefgrenzen": "Geprüft wurde der Dateistand von `8c039ee3567f1d8ab1af9b3de8c3ce236c14e4f8`. Die Klassenprüfung auf weitere persönliche Angaben umfasste die in `618f15b..HEAD` hinzugefügten oder geänderten Dateien einschließlich der acht Screenshots. Der r2-Bericht wurde mit diesem Commit erstmals versioniert. Ein vollständiger Vergleich mit seiner ursprünglichen Fassung war anhand der Git-Basis nicht möglich. F04 und F05 bleiben bewusst offen, F06 liegt außerhalb des Prüfumfangs. Frühere Commit-Stände waren nicht Gegenstand der Nachprüfung."
+}

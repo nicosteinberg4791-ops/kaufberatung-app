@@ -1,1 +1,15 @@
-{"telemetry": false}
+{
+  "telemetry": false,
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-01T14:54:20.419Z",
+        "reason": "D26 (Besitzer 24.11.2026): Finder übernimmt Schrift des Ratgebers; Besitzer bestätigt 01.12.2026 genau den Ratgeber-Look"
+      }
+    ]
+  }
+}

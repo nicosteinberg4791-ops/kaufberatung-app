@@ -361,12 +361,15 @@
     const teile = [
       kopf(kat, "budget"),
       titel("Wie viel möchtest du höchstens ausgeben?"),
-      budgetFeld(kat, false),
-      h("p", { id: "budget-" + kat.id + "-hilfe", class: "hilfe" }, ["Betrag in Euro eintippen oder unten wählen. Leer lassen heißt: egal."]),
-      budgetChips(kat, false),
+      // Look-Angleichung 01.12.2026: jede Frage steht in einem Glasblatt wie die Einstiegsfragen im Ratgeber
+      h("div", { class: "glas-blatt budget-blatt" }, [
+        budgetFeld(kat, false),
+        h("p", { id: "budget-" + kat.id + "-hilfe", class: "hilfe" }, ["Betrag in Euro eintippen oder unten wählen. Leer lassen heißt: egal."]),
+        budgetChips(kat, false),
+      ]),
     ];
     if (kat.id === "fernseher") {
-      teile.push(h("fieldset", { class: "frage" }, [
+      teile.push(h("fieldset", { class: "frage glas-blatt" }, [
         h("legend", null, ["Welche Größe soll er haben?"]),
         h("div", { class: "chips" }, [chip("Egal", !zustand.g, () => setze({ g: null }, false), { "data-fokus": "g-egal" })]
           .concat(GROESSEN.map(g => chip(g.text, zustand.g === g.id, () => setze({ g: g.id }, false), { "data-fokus": "g-" + g.id })))),
@@ -374,7 +377,7 @@
     }
     const bauarten = bauartWerte(kat);
     if (bauarten.length > 1) {
-      teile.push(h("fieldset", { class: "frage" }, [
+      teile.push(h("fieldset", { class: "frage glas-blatt" }, [
         h("legend", null, ["Welche Bauart?"]),
         h("div", { class: "chips" }, [chip("Egal", !zustand.ba, () => setze({ ba: null }, false), { "data-fokus": "ba-egal" })]
           .concat(bauarten.map(b => chip(stufeText(b), zustand.ba === b, () => setze({ ba: b }, false), { "data-fokus": "ba-" + b })))),
@@ -394,7 +397,7 @@
       const name = "frage-" + f.id;
       const hatEgal = f.antworten.some(x => x.id === "egal");
       const optionen = (hatEgal ? [] : [{ id: "", text: "Egal / weiß nicht" }]).concat(f.antworten.map(a => ({ id: a.id, text: a.text })));
-      return h("fieldset", { class: "frage" }, [
+      return h("fieldset", { class: "frage glas-blatt" }, [
         h("legend", null, [f.text]),
         h("div", { class: "optionen" }, optionen.map(o => {
           const oid = name + "-" + (o.id || "egal");
