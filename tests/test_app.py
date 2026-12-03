@@ -905,8 +905,20 @@ class Preise(unittest.TestCase):
                             "--abruf", str(a), "--ziel", str(ziel), "--skript", str(self.SKRIPT), "--meldung", str(self.meldung)],
                            capture_output=True, text=True, encoding="utf-8", env=env)
         self.assertEqual(r.returncode, code, r.stderr)
-        self.ausgabe = r.stdout + r.stderr
+        self.ausgabe = self.ohne_pfade(r.stdout + r.stderr, a, ziel, self.SKRIPT, self.meldung, WURZEL, self.tmp.name)
         return json.loads(ziel.read_text(encoding="utf-8")), json.loads(r.stdout.strip().splitlines()[-1])
+
+    @staticmethod
+    def ohne_pfade(text, *pfade):
+        """Eigene Pfade (roh und JSON-maskiert) durch <pfad> ersetzen: Spurensuchen wie „777“ sollen
+        Wunschpreise finden, nicht Ziffern im Ordnernamen (Fehlalarm im Worktree …-f77722…, 03.12.2026)."""
+        formen = set()
+        for p in pfade:
+            s = str(p)
+            formen.update((s, json.dumps(s)[1:-1], json.dumps(s, ensure_ascii=False)[1:-1]))
+        for f in sorted(formen, key=len, reverse=True):   # längste zuerst, sonst bleiben Reste
+            text = text.replace(f, "<pfad>")
+        return text
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
