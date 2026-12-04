@@ -1106,11 +1106,14 @@ function bauMitStand(commit, tmp, ziel) {
   const w = path.join(tmp, "stand");
   fs.mkdirSync(path.join(w, "werkzeuge"), { recursive: true }); fs.mkdirSync(path.join(w, "daten", "schema"), { recursive: true });
   fs.writeFileSync(path.join(w, "werkzeuge", "datenbank.py"), git("show", commit + ":werkzeuge/datenbank.py"));
-  fs.writeFileSync(path.join(w, "daten", "schema", "kategorien.json"), git("show", commit + ":daten/schema/kategorien.json"));
+  const schema = git("show", commit + ":daten/schema/kategorien.json");
+  fs.writeFileSync(path.join(w, "daten", "schema", "kategorien.json"), schema);
   fs.copyFileSync(path.join(PROJEKT, "daten", "quellen.json"), path.join(w, "daten", "quellen.json"));
   fs.cpSync(path.join(PROJEKT, "daten", "produkte"), path.join(w, "daten", "produkte"), { recursive: true });
-  // D33: Produktdateien später aufgenommener Kategorien kennt das alte Schema nicht (der alte Bau bricht sonst ab)
-  for (const id of NEU_NACH_FASSUNG1) fs.rmSync(path.join(w, "daten", "produkte", id + ".json"), { force: true });
+  // D33: Produktdateien später aufgenommener Kategorien kennt ein altes Schema nicht (der alte Bau bricht sonst ab);
+  // nur dann entfernen – kennt das Schema des Stands sie schon (z. B. Live ab c555065), werden sie mitgebaut und verglichen
+  const bekannt = new Set(JSON.parse(schema.replace(/^﻿/, "")).kategorien.map(k => k.id));
+  for (const id of NEU_NACH_FASSUNG1) if (!bekannt.has(id)) fs.rmSync(path.join(w, "daten", "produkte", id + ".json"), { force: true });
   execFileSync(PY, ["-I", path.join(w, "werkzeuge", "datenbank.py"), "bauen", ziel], { stdio: "pipe" });
 }
 /* Vorgabe und jede einzelne Antwort (wie Test 21), für jedes Modell direkt über bewerteModell */

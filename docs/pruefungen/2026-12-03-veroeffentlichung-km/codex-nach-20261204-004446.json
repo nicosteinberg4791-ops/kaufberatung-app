@@ -1,0 +1,30 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "KM-R2-01 ist für beide Kenwood-Pakete geschlossen. Beide hinterlegten Links führen zur jeweiligen Produktseite, die den Multi-Zerkleinerer unter „Lieferumfang“ aufführt. Die Kurz-URL für KCL95.424SI leitet auf die richtige Produktseite weiter. Die Klassenprüfung ergab zwei mittelgradige Altbefunde. Im geprüften Paket ist kein Blocker offen. [Kenwood KCL96.424BK](https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-sally-s-edition-black-kcl96.424bk/KCL96.424BK.html) · [Kenwood KCL95.424SI](https://www.kenwoodworld.com/de-de/p/cooking-chef-cooking-chef-xl-kcl95.424si/KCL95.424SI.html)",
+  "befunde": [
+    {
+      "id": "KM-R3-01",
+      "schwere": "mittel",
+      "titel": "Prospero+-Feldbeleg zur eingebauten Waage führt zur Zubehörseite",
+      "datei": "daten/produkte/kuechenmaschine.json",
+      "zeile": 1041,
+      "beleg": "Für KHC29A.X0SI gilt der Modellwert `waage: false` aus Zeile 1030. Der Feldbeleg führt zur separat angebotenen Waage KAP00.000GY. Die Produktseite der Küchenmaschine führt die EasyWeigh-Waage im Lieferumfang auf. Beide Quellen zusammen stützen die Unterscheidung zwischen Zubehör und eingebauter Waage. [Kenwood Zubehör KAP00.000GY](https://www.kenwoodworld.com/de-de/p/prospero-zubehorteile-prospero-easyweigh-waage-kap00.000gy/KAP00.000GY.html) · [Kenwood Prospero+ KHC29A.X0SI](https://www.kenwoodworld.com/de-de/prosperoplus-silber-khc29a-x0si/p/KHC29A.X0SI)",
+      "auswirkung": "Über den hinterlegten Feldbeleg lässt sich die Ausstattung des konkreten Küchenmaschinenpakets nur indirekt nachvollziehen.",
+      "vorschlag": "Die Produktseite des KHC29A.X0SI als Modellbeleg ergänzen und die Zubehörquelle für die Einordnung als separaten Aufsatz heranziehen.",
+      "im_pruefumfang": false
+    },
+    {
+      "id": "KM-R3-02",
+      "schwere": "mittel",
+      "titel": "SKMS 1200 C1 übernimmt Feldbelege der Ausführung A1",
+      "datei": "daten/produkte/kuechenmaschine_kochen.json",
+      "zeile": 254,
+      "beleg": "Alle neun Modellbelege in Zeilen 255 bis 263 verweisen auf die Produktseite oder Anleitung des SKMS 1200 A1. Die beiden C1-Ausführungen ab Zeile 289 übernehmen diese Werte und Belege ohne eigene Einträge. Lidl führt beide C1-Ausführungen mit eigenen Produktseiten. [Lidl SKMS 1200 C1 anthrazit](https://www.lidl.de/p/silvercrest-monsieur-cuisine-smart-skms-1200-c1-anthrazit/p100401349) · [Lidl SKMS 1200 C1 schwarz](https://www.lidl.de/p/silvercrest-monsieur-cuisine-smart-skms-1200-c1-schwarz/p100405422)",
+      "auswirkung": "Die hinterlegten Feldbelege dokumentieren die Übertragbarkeit der A1-Werte auf C1 nicht. Mehrere Werte, darunter 3 Liter Füllmenge, 8 Zoll und 1.200 Watt, sind auf den C1-Produktseiten separat nachvollziehbar.",
+      "vorschlag": "Die geerbten Werte gegen die C1-Produktseiten und die dort verlinkten Anleitungen abgleichen und passende Belege für C1 hinterlegen.",
+      "im_pruefumfang": false
+    }
+  ],
+  "geschlossen": ["KM-R2-01"],
+  "pruefgrenzen": "Geprüft wurde Commit c555065e2c24a1212ae5fad016c983e9498aec2e. Die Datenbankprüfung gegen 60f3ed536a0c109ceefbdc42d21d9e7216414082 ergab unabhängig Fehler 0 und Warnungen 83. Das Ergebnis des Commit-Hooks wurde nicht unabhängig bestätigt. Ein erneuter Lauf von tests/alle-tests.ps1 hätte Dateien geschrieben. PW-R2-01 und PW-R2-02 blieben auftragsgemäß ungeprüft. KM-01 bis KM-05 galten bereits als geschlossen."
+}

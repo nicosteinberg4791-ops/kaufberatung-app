@@ -1,5 +1,13 @@
 # Stand – Kaufberatung-App
 
+Stand: 04.12.2026 · **Live:** gh-pages App 5d3455dd2ab7 aus c555065 (Finder-Look 6fd7260, Küchenmaschinen D33/D35 + Korrekturen, Preiswecker 2a7bc04, Test 709d8a5) · origin/main = c555065 (+ dieser STATUS-Commit) · Prüfstufe Küchenmaschinen: selbst geprüft, unabhängig geprüft (Codex high r1 nicht bestanden; medium r2 nicht bestanden, KM-R2-01 behoben; medium r3 bestanden mit Hinweisen, im Umfang 0 offen), Push/Veröffentlichung vom Besitzer freigegeben (03.12.2026, „erst Küchenmaschinen“).
+
+## Erledigt (04.12.2026, Veröffentlichung Küchenmaschinen)
+
+- **Commits:** 2e2b308 (KM-01..05, `kuechenmaschine_kochen` `gewichte_version` 2 / 2026-12-04 wegen geänderter Abo-Gewichte, Besitzer 03.12.; Tests `FASSUNG_SPAETER`/`als_erstfassung`, Mutante rot), c555065 (KM-R2-01 Feldbelege der Kenwood-Pakete auf die Produktseiten). Prüfunterlagen `docs/pruefungen/2026-12-03-veroeffentlichung-km/` (bewertung-r1/r2, auftrag-r2/r2b/r3, Berichte).
+- **Selbst geprüft:** Commit-Hooks `alle-tests` Fehler 0 · Warnungen 0 (2e2b308 vor dem Rebase, c555065); `pruefen --gegen 60f3ed5` Fehler 0 · Warnungen 83. Live (App 5d3455dd2ab7): `sw.js` VERSION und `index.html` `?v=` = 5d3455dd2ab7; nach Abmelden des Service Workers und Leeren der Caches 375 px: 16 Kategorien in `finder-daten.json`, Gruppe „Küche“ mit „Küchenmaschine“ und „Küchenmaschine mit Kochfunktion“ (Fassung 2), Seitenbreite 375, Konsole ohne Fehler. Nicht geprüft: Fragenablauf live, Android.
+- **Offen (mittel, außerhalb):** PW-R2-01 Ratgeber-Rückfalltext 01.12.2026 (Quell-Artifact, nächste Ratgeber-Fassung); PW-R2-02 in 07becfc behoben (noch nicht live). Finder-Bewegung (e22c19e, 8570176) und 07becfc liegen auf lokalem main über 709d8a5 → auf c555065 rebasen, eigene Prüfung und Freigabe.
+
 Stand: 03.12.2026 · Branch `main`, ein Paket-Commit vor origin/main 618f15b (Finder-Look, Zwischenstände wegen F08 zusammengefasst), **nicht gepusht** · Prüfstufe Finder-Look: selbst geprüft, unabhängig geprüft (Codex medium r1–r4; F07 in r4 geschlossen; F08 durch Zusammenfassen behoben, nur selbst geprüft), Look vom Besitzer freigegeben
 
 Stand: 01.12.2026 · Branch `main` = origin/main 3d7083e (+ dieser STATUS-Commit) · **Live:** gh-pages App 2bbd4fd3adf5 aus 3d7083e (D32) · Prüfstufe D32: selbst geprüft, unabhängig geprüft (Codex r1 high nicht bestanden, behoben; r2 medium bestanden mit Hinweisen), Push vom Besitzer freigegeben, Hilfetext D32 noch nicht freigegeben · Verlauf: [docs/status-verlauf.md](docs/status-verlauf.md).
@@ -57,7 +65,7 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 
 ## Nächster Schritt
 
-**Küchenmaschinen Codex:** Besitzer hat den Commit freigegeben (03.12.2026); nur Küchenmaschinen-Teile committet (finder.js nur Gruppe „Küche“, Symbole, Stufennamen; datenbank.py nur HERSTELLERSHOPS; D34- und Bewegungs-Teile bleiben unkommittet). Danach Codex medium mit [Auftrag](docs/pruefungen/2026-12-03-kuechenmaschinen/auftrag.md), Basis 6fd7260 (Finder-Look-Paketcommit). Fertig: Codex ohne Blocker, Urteil bewertet, nicht gepusht.
+**Küchenmaschinen: erledigt und live (04.12.2026, siehe oben).** Alter Text: **Küchenmaschinen Codex:** Besitzer hat den Commit freigegeben (03.12.2026); nur Küchenmaschinen-Teile committet (finder.js nur Gruppe „Küche“, Symbole, Stufennamen; datenbank.py nur HERSTELLERSHOPS; D34- und Bewegungs-Teile bleiben unkommittet). Danach Codex medium mit [Auftrag](docs/pruefungen/2026-12-03-kuechenmaschinen/auftrag.md), Basis 6fd7260 (Finder-Look-Paketcommit). Fertig: Codex ohne Blocker, Urteil bewertet, nicht gepusht.
 
 **Finder-Look abschließen:** Paket geprüft (Codex r1–r4, F08 durch Zusammenfassen behoben); Push nur auf Auftrag des Besitzers. Nächste Stufe: Bewegung (Pauli-Muster) mit F04/F05/F06 aus bewertung-r2/r3. Parallel offen: Freigabe Hilfetext D32, danach P0 und P2b (D30).
 
