@@ -1,5 +1,14 @@
 # Stand – Kaufberatung-App
 
+Stand: 04.12.2026 · **Live:** gh-pages 4fcc12e, App 45d57fab49f2 aus 2bb6f47 (Finder D38 Bewegung + Farbbild über 48712bd) · origin/main = 2bb6f47 (+ dieser STATUS-Commit) · Prüfstufe D38: selbst geprüft, unabhängig geprüft (Codex medium r1/r2, Codex high Veröffentlichung r1 bestanden mit Hinweisen), Live-Stellen vom Besitzer freigegeben (04.12.2026, „Ja, nach Codex live“).
+
+## Erledigt (04.12.2026, Veröffentlichung Finder D38)
+
+- **Commits:** 9cd1f89, 4010839, 6bbee19 (D38 und Preiswecker-Test, auf 48712bd rebased), 2bb6f47 (D38-09). Prüfunterlagen: `docs/pruefungen/2026-12-03-finder-bewegung/` und [2026-12-04-finder-release/bewertung-r1.md](docs/pruefungen/2026-12-04-finder-release/bewertung-r1.md).
+- **Codex high (c555065..770e31a):** bestanden mit Hinweisen, 0 kritisch, 0 schwer, 2 mittel. D38-09 behoben: Die Spanne steht im Vergleich als eigene Zeile über der ganzen Bahn. Probe: Test D38/A6, ohne die Korrektur rot. D38-08 ist bewusst zurückgestellt (siehe Offen).
+- **Selbst geprüft:** Commit-Hook `alle-tests` auf 2bb6f47: Fehler 0 · Warnungen 0. Finder-Tests 72/72. Browser lokal bei 375 px und 20 px Grundschrift: Spannenzeile ohne Überlauf. Live geprüft nach Abmelden des Service Workers und Leeren der Caches: `sw.js` VERSION und `?v=` = 45d57fab49f2, Herkunft in `finder-daten.json` 2bb6f47, 16 Kategorien, 375 px ohne waagrechten Überlauf, Konsole ohne Fehler. Nicht geprüft: Android.
+- **Offen:** D38-08 (mittel): Die Pille behält nach Größenänderung während des Gleitens und anschließendem Wechsel auf reduzierte Bewegung die alte Breite. Korrektur nach der Teilung von `finder.js` (P0, Branch `claude/suspicious-franklin-ffae78`), dort zusammen mit dem Übertrag von D38-09 nach `ansichten/vergleich.js`. Am Rand (schon vor D38): Bei 20 px Grundschrift und 375 px läuft die Vergleichsachse „0 50 100“ zusammen. O15 („gleichauf“ Gelb oder Grau) entscheidet der Besitzer.
+
 Stand: 04.12.2026 · **Live:** gh-pages App 5d3455dd2ab7 aus c555065 (Finder-Look 6fd7260, Küchenmaschinen D33/D35 + Korrekturen, Preiswecker 2a7bc04, Test 709d8a5) · origin/main = c555065 (+ dieser STATUS-Commit) · Prüfstufe Küchenmaschinen: selbst geprüft, unabhängig geprüft (Codex high r1 nicht bestanden; medium r2 nicht bestanden, KM-R2-01 behoben; medium r3 bestanden mit Hinweisen, im Umfang 0 offen), Push/Veröffentlichung vom Besitzer freigegeben (03.12.2026, „erst Küchenmaschinen“).
 
 ## Erledigt (04.12.2026, Veröffentlichung Küchenmaschinen)
