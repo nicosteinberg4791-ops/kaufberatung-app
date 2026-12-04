@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-04T07:02:00+01:00",
+ "zeit": "2026-12-04T16:06:24+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -1129,9 +1129,9 @@
     "artikel": 1399.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
-    "sterne": "2,5 (3.091)",
-    "lieferung": "siehe Shop",
-    "zeit": "2026-11-30T22:31:07+01:00"
+    "sterne": "2,5 (3.092)",
+    "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -1218,6 +1218,11 @@
      "d": "2026-11-30",
      "g": 1399.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 1399.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -1229,9 +1234,9 @@
     "artikel": 1899.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
-    "sterne": "2,5 (3.091)",
-    "lieferung": "siehe Shop",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "sterne": "2,5 (3.092)",
+    "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -1313,6 +1318,11 @@
      "d": "2026-11-29",
      "g": 1899.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 1899.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -1326,13 +1336,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Alternate",
-    "sterne": "4,6 (3.688)",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "sterne": "4,7 (3.690)",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -1414,6 +1424,11 @@
      "d": "2026-11-29",
      "g": 919.94,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 919.94,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1421,19 +1436,19 @@
    "name": "TCL 65C8L",
    "heiseUrl": "https://preisvergleich.heise.de/tcl-65c8l-a3810509.html",
    "aktuell": {
-    "gesamt": 1199.0,
-    "artikel": 1199.0,
+    "gesamt": 1348.99,
+    "artikel": 1348.99,
     "versand": 0.0,
     "haendler": "Amazon.de",
-    "sterne": "2,5 (3.091)",
+    "sterne": "2,5 (3.092)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "roh": {
-    "artikel": 1125.0,
+    "artikel": 1239.0,
     "haendler": "Gamingoase.de",
-    "sterne": "4,6 (453)",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "sterne": "4,5 (454)",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -1515,6 +1530,11 @@
      "d": "2026-11-29",
      "g": 1199.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 1348.99,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -1522,19 +1542,19 @@
    "name": "TCL 75C8L",
    "heiseUrl": "https://preisvergleich.heise.de/tcl-75c8l-a3810580.html",
    "aktuell": {
-    "gesamt": 1499.0,
-    "artikel": 1499.0,
+    "gesamt": 1899.0,
+    "artikel": 1899.0,
     "versand": 0.0,
-    "haendler": "Mediamarkt.de",
-    "sterne": "2,4 (1.015)",
-    "lieferung": "Lieferung in 3-7 Werktagen",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "haendler": "Gamingoase",
+    "sterne": "keine Bewertung",
+    "lieferung": "2-5 Werktage",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "roh": {
-    "artikel": 1479.0,
+    "artikel": 1699.0,
     "haendler": "Gamingoase.de",
-    "sterne": "4,6 (453)",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "sterne": "4,5 (454)",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -1616,6 +1636,11 @@
      "d": "2026-11-29",
      "g": 1499.0,
      "h": "Mediamarkt.de"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 1899.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1623,13 +1648,13 @@
    "name": "Cosori Turbo Tower Pro Smart",
    "heiseUrl": "https://preisvergleich.heise.de/cosori-turbo-tower-pro-smart-schwarz-gold-caf-dc123s-dder-a3472492.html",
    "aktuell": {
-    "gesamt": 199.0,
-    "artikel": 199.0,
+    "gesamt": 249.0,
+    "artikel": 249.0,
     "versand": 0.0,
     "haendler": "Mediamarkt.de",
     "sterne": "2,4 (1.015)",
-    "lieferung": "Lieferung in 3-5 Werktagen",
-    "zeit": "2026-11-29T16:44:14+01:00"
+    "lieferung": "Lieferung in 2-4 Werktagen",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 199.0,
@@ -1736,6 +1761,11 @@
      "d": "2026-11-29",
      "g": 199.0,
      "h": "Mediamarkt.de"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 249.0,
+     "h": "Mediamarkt.de"
     }
    ]
   },
@@ -1749,7 +1779,7 @@
     "haendler": "medionshop-deutschland",
     "sterne": "2,5 (9)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 71.39,
@@ -1856,6 +1886,11 @@
      "d": "2026-11-29",
      "g": 74.9,
      "h": "medionshop-deutschland"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 74.9,
+     "h": "medionshop-deutschland"
     }
    ]
   },
@@ -1863,13 +1898,13 @@
    "name": "Cosori Dual Basket R901",
    "heiseUrl": "https://preisvergleich.heise.de/cosori-doppel-heissluftfritteuse-schwarz-caf-r901-aeu-a3146998.html",
    "aktuell": {
-    "gesamt": 101.39,
-    "artikel": 101.39,
+    "gesamt": 110.17,
+    "artikel": 110.17,
     "versand": 0.0,
-    "haendler": "expert_ecommerce",
-    "sterne": "5,0 (1)",
-    "lieferung": "Lieferzeit 2-4 Werktage",
-    "zeit": "2026-11-29T15:21:41+01:00"
+    "haendler": "deltatecc-home",
+    "sterne": "3,0 (2)",
+    "lieferung": "Lieferzeit 1-4 Werktage",
+    "zeit": "2026-12-04T16:06:24+01:00"
    },
    "tief": {
     "gesamt": 101.39,
@@ -1976,6 +2011,11 @@
      "d": "2026-11-29",
      "g": 101.39,
      "h": "expert_ecommerce"
+    },
+    {
+     "d": "2026-12-04",
+     "g": 110.17,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -2880,9 +2920,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-04T07:02:00+01:00",
-  "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901.",
+  "letzter": "2026-12-04T16:06:24+01:00",
+  "status": "ok",
+  "meldung": "Alle 24 Preise gelesen.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-04T07:02:00+01:00",
@@ -2900,14 +2940,14 @@
    "lg_c6elb_65": "2026-12-04T07:02:00+01:00",
    "lg_c6elb_77": "2026-12-04T07:02:00+01:00",
    "sam_s90h_55": "2026-12-04T07:02:00+01:00",
-   "sam_s90h_65": "2026-11-30T22:31:07+01:00",
-   "sam_s90h_77": "2026-11-30T22:31:07+01:00",
-   "tcl_c8l_55": "2026-11-30T22:31:07+01:00",
-   "tcl_c8l_65": "2026-11-30T22:31:07+01:00",
-   "tcl_c8l_77": "2026-11-30T22:31:07+01:00",
-   "af_cosori_tt": "2026-11-30T22:31:07+01:00",
-   "af_medion_p20": "2026-11-30T22:31:07+01:00",
-   "af_cosori_r901": "2026-11-30T22:31:07+01:00",
+   "sam_s90h_65": "2026-12-04T16:06:24+01:00",
+   "sam_s90h_77": "2026-12-04T16:06:24+01:00",
+   "tcl_c8l_55": "2026-12-04T16:06:24+01:00",
+   "tcl_c8l_65": "2026-12-04T16:06:24+01:00",
+   "tcl_c8l_77": "2026-12-04T16:06:24+01:00",
+   "af_cosori_tt": "2026-12-04T16:06:24+01:00",
+   "af_medion_p20": "2026-12-04T16:06:24+01:00",
+   "af_cosori_r901": "2026-12-04T16:06:24+01:00",
    "af_caso_3186": "2026-12-04T07:02:00+01:00"
   }
  }
