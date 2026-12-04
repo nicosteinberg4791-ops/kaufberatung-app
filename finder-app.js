@@ -55,32 +55,58 @@
 /* 3. Hintergrund „Nebel“ wie im Ratgeber (Look-Angleichung 01.12.2026): gleiche Logik wie dort (ratgeber.html, Skript
    „Hintergrund Nebel“, V29). Nur im dunklen Thema, fest hinter dem Inhalt: Türkis unten links, Lila oben rechts, kaum
    sichtbare stehende Sterne. Beim Laden gleitet der Nebel einmal 1,6 s ausklingend in die Ruhelage, dann steht er;
-   bei „Bewegung reduzieren“ sofort die Ruhelage. Verdeckter Tab bricht das Gleiten ab. */
+   bei „Bewegung reduzieren“ sofort die Ruhelage. Verdeckter Tab bricht das Gleiten ab.
+   Stufe 2 (03.12.2026, Codex F04/F05 aus der Finder-Look-Prüfung): Canvas-Elemente und 2D-Kontexte entstehen erst beim
+   ersten sichtbaren Zeichnen (dunkel, Tab sichtbar), hell gibt es keinen Canvas; vor jedem Zeichnen werden Fenstergröße
+   und Pixeldichte geprüft, eine reine Änderung der Pixeldichte (anderer Bildschirm, Zoom) zeichnet neu. */
 (function () {
   "use strict";
+  let begonnen = false;
   function himmel() {
-    if (document.getElementById("himmel")) return;
-    const c = document.createElement("canvas");
-    c.id = "himmel"; c.className = "himmel"; c.setAttribute("aria-hidden", "true");
-    document.body.insertBefore(c, document.body.firstChild);
-    if (!c.getContext) return;
-    const g = c.getContext("2d");
-    if (!g) return;
+    if (begonnen || document.getElementById("himmel")) return;
+    begonnen = true;
     const T = [63, 224, 214], L = [157, 116, 255], W = [220, 232, 250];
     const rgba = (f, a) => "rgba(" + f[0] + "," + f[1] + "," + f[2] + "," + a + ")";
     const mqDunkel = matchMedia("(prefers-color-scheme: dark)");
     const mqRuhig = matchMedia("(prefers-reduced-motion: reduce)");
-    // veraltet: Größe erst beim ersten Zeichnen setzen, hell und im verdeckten Tab bleibt der Puffer klein (Codex F04, 02.12.2026)
-    let w = 0, h = 0, d = 1, sterne = [], veraltet = true;
-    const neb = document.createElement("canvas"), gn = neb.getContext("2d");
     const NS = 4;   // Nebel in viertel Auflösung, beim Hochskalieren geglättet
+    let c = null, g = null, neb = null, gn = null, ohneCanvas = false;
+    let w = 0, h = 0, d = 0, sterne = [], mqDichte = null;
+    // F04: erst hier entstehen Canvas und Kontexte; scheitert es einmal, bleibt die Seite ohne Himmel (schwarz)
+    function bereit() {
+      if (g) return true;
+      if (ohneCanvas) return false;
+      c = document.createElement("canvas");
+      c.id = "himmel"; c.className = "himmel"; c.setAttribute("aria-hidden", "true");
+      neb = document.createElement("canvas");
+      g = c.getContext ? c.getContext("2d") : null;
+      gn = neb.getContext ? neb.getContext("2d") : null;
+      if (!g || !gn) { ohneCanvas = true; g = null; return false; }
+      document.body.insertBefore(c, document.body.firstChild);
+      return true;
+    }
+    const dichte = () => Math.min(2, devicePixelRatio || 1);
     function zufall(s) { return () => (s = (s * 16807) % 2147483647) / 2147483647; }
     function groesse() {
-      w = innerWidth; h = innerHeight; d = Math.min(2, devicePixelRatio || 1);
+      w = innerWidth; h = innerHeight; d = dichte();
       c.width = Math.round(w * d); c.height = Math.round(h * d);
       neb.width = Math.max(1, Math.round(w / NS)); neb.height = Math.max(1, Math.round(h / NS));
       const z = zufall(7), n = Math.round(40 * Math.pow(Math.max(1, (w * h) / (340 * 700)), .5));
       sterne = Array.from({ length: n }, () => ({ x: z() * w, y: z() * h, r: .3 + z() * .8, f: .3 + z() * .7 }));
+      dichteBeobachten();
+    }
+    // F05: reine Änderung der Pixeldichte löst kein resize aus; die Abfrage auf die aktuelle Dichte meldet den Wechsel.
+    // Bei jedem Wechsel neu stellen, auch wenn die begrenzte Puffergröße gleich bleibt (3 → 2,5 → 1,5; Codex D38-05)
+    function dichteGeaendert() { dichteBeobachten(); nachzeichnen(); }
+    function dichteBeobachten() {
+      if (mqDichte && mqDichte.removeEventListener) mqDichte.removeEventListener("change", dichteGeaendert);
+      try { mqDichte = matchMedia("(resolution: " + (devicePixelRatio || 1) + "dppx)"); } catch (e) { mqDichte = null; }
+      if (mqDichte && mqDichte.addEventListener) mqDichte.addEventListener("change", dichteGeaendert);
+    }
+    // F05: vor jedem Zeichnen; kleine Höhenänderungen (Adressleiste am Handy) bauen den Puffer nicht neu auf
+    function groessePruefen() {
+      if (d && d === dichte() && innerWidth === w && Math.abs(innerHeight - h) <= 150) return;
+      groesse();
     }
     function fleck(k, x, y, r, f, a) {
       const v = k.createRadialGradient(x, y, 0, x, y, r);
@@ -88,7 +114,8 @@
       k.fillStyle = v; k.fillRect(0, 0, w, h);
     }
     function zeichne(t) {
-      if (veraltet) { groesse(); veraltet = false; }
+      if (!bereit()) return;
+      groessePruefen();
       const s = 1 / NS;
       gn.setTransform(s, 0, 0, s, 0, 0);
       gn.fillStyle = "#000"; gn.fillRect(0, 0, w, h);
@@ -122,14 +149,11 @@
       if (!gelaufen && aktiv() && !mqRuhig.matches) { gelaufen = true; start = 0; letzt = 0; lauf = requestAnimationFrame(bild); return; }
       ruhe();
     }
+    // stehender Himmel: nach Größen- oder Dichtewechsel einmal neu zeichnen (zeichne prüft selbst, ob der Puffer passt);
+    // während des Gleitens prüft jedes Bild ohnehin
+    function nachzeichnen() { if (aktiv() && !lauf) zeichne(RUHE); }
     let rz = 0;
-    addEventListener("resize", () => {
-      clearTimeout(rz);
-      rz = setTimeout(() => {
-        // Adressleiste am Handy: kleine Höhenänderung nicht neu aufbauen
-        if (innerWidth !== w || Math.abs(innerHeight - h) > 150) { veraltet = true; if (aktiv() && !lauf) zeichne(RUHE); }
-      }, 150);
-    });
+    addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(nachzeichnen, 150); });
     document.addEventListener("visibilitychange", steuere);
     [mqDunkel, mqRuhig].forEach(m => m.addEventListener ? m.addEventListener("change", steuere) : m.addListener(steuere));
     steuere();
