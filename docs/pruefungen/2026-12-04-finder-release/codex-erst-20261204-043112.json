@@ -1,0 +1,36 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Finder D38 ist mit zwei Hinweisen bestanden. Der Push auf gh-pages bleibt bis zur Korrektur des bekannten Küchenmaschinen-Befunds P2a-2 (37) und einem vollständigen grünen Testlauf am tatsächlichen Push-Stand ausstehend.",
+  "befunde": [
+    {
+      "id": "D38-08",
+      "schwere": "mittel",
+      "titel": "Pille bleibt nach Größenänderung und Wechsel auf reduzierte Bewegung falsch positioniert",
+      "datei": "app/finder/finder.js",
+      "zeile": 1345,
+      "beleg": "In einer DOM-Probe einen Budget-Chip wählen, während des Gleitens seine Breite von 90 auf 60 px ändern, den ResizeObserver auslösen und anschließend reduzierte Bewegung einschalten. Die Animation endet, aber die Pille bleibt 90 px breit. Zeile 638 überspringt die Messung während des Gleitens. Der Abbruch in Zeile 1345 holt die Messung aus dem regulären Abschluss in Zeile 664 nicht nach.",
+      "auswirkung": "Die sichtbare Markierung kann bis zur nächsten Größen- oder Auswahländerung über den gewählten Chip hinausragen.",
+      "vorschlag": "Beim Einschalten reduzierter Bewegung nach dem Abbruch die verbundenen Pillengruppen sofort ohne Animation neu vermessen. Die Abfolge aus Größenänderung und Abbruch als Test ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D38-09",
+      "schwere": "mittel",
+      "titel": "Spannenbeschriftung im Vergleich passt bei größerer Schrift nicht in ihre Spalte",
+      "datei": "app/finder/finder.css",
+      "zeile": 321,
+      "beleg": "Bei 375 px Ansichtsbreite und 20 px Basisschrift bleiben der mittleren Vergleichsspalte nach Außenabständen, Innenabständen, den beiden 6,5-rem-Spalten und den Rasterabständen 39 px. „Spanne 84–100“ misst in der Ersatzschrift Segoe UI bei 0,8 rem rund 108 px. Zeile 321 verhindert den Umbruch.",
+      "auswirkung": "Die neue Beschriftung ragt in die Modellnamensspalte und kann dort Text überdecken. Das betrifft auch die Ansicht mit reduzierter Bewegung.",
+      "vorschlag": "Der Spannenbeschriftung im schmalen Vergleich eine eigene Zeile über mehrere Spalten geben und den Vergleich bei 375 px mit vergrößerter Schrift prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "D38-02",
+    "D38-03",
+    "D38-04",
+    "D38-05",
+    "D38-07"
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit 770e31a05152ef846108d1d86df3867b833731c2. Die gezielten Finder-Tests liefen mit 72 von 72 bestandenen Tests. Der geänderte Preiswecker-Test bestand einzeln. Der Build lief mit Ausgabe im Speicher erfolgreich, alle 16 Precache-Verweise waren auflösbar und der Cache-Schlüssel wechselte. Die Ratgeberquelle war im Diff unverändert. Im Diff fanden sich keine Zugangsdaten oder persönlichen Angaben. Die Bewertungsproben reproduzierten mit temporären Daten im Speicher ausschließlich den bekannten Fremdbefund P2a-2 (37) für die Kategorie kuechenmaschine. Der vollständige PowerShell-Testlauf benötigt Schreibzugriff. Die 375-px-Ansicht wurde anhand der CSS-Maße und einer Schriftmessung beurteilt. Ein Browsertest und ein Live-Update des Service Workers stehen aus."
+}

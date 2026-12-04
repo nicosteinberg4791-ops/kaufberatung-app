@@ -1172,11 +1172,14 @@
       h("p", { class: "vgl-feld" }, [h("span", { class: "vgl-feld-name", text: "Note" }), notenSpitze.marke]),
       h("div", { class: "vgl-bahnen" }, gewaehlt.map(e => {
         const vorn = notenSpitze.vorneId === e.modell.id;
+        // Codex D38-09: Spanne als eigene Zeile über die ganze Bahn, sonst ragt sie bei 375 px und großer Schrift aus der Mittelspalte
+        const sp = e.note === null ? null : spanneAngezeigt(e);
         return h("div", { class: "vgl-bahn farbe-" + farbe(e) + (vorn ? " vorn" : "") }, [
           h("span", { class: "vgl-bahn-name", text: modellName(e.modell) }),
-          e.note === null ? h("span", { class: "vgl-spur leer", "aria-hidden": "true" }) : notenSkala(e, { farbe: farbe(e), name: modellName(e.modell), rng: true }),
+          e.note === null ? h("span", { class: "vgl-spur leer", "aria-hidden": "true" }) : notenSkala(e, { farbe: farbe(e), name: modellName(e.modell) }),
           h("span", { class: "vgl-bahn-wert" }, [e.note === null ? "keine Note" : note(e.note),
             vorn ? h("span", { class: "visuell-weg", text: " (vorn)" }) : null]),
+          sp ? h("p", { class: "skala-rng vgl-rng", "aria-hidden": "true", text: "Spanne " + sp[0] + "–" + sp[1] }) : null,
         ]);
       })),
       achse("rang-achse vgl-achse"),

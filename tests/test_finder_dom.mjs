@@ -1543,7 +1543,7 @@ test("D38/A5: Modellfarben wie der Ratgeber, hell und dunkel", () => {
 });
 
 test("D38/A6: Spanne als eigene Zeile „Spanne a–b“ in Rangliste und Vergleich, nicht in der Empfehlung", async () => {
-  const rng = w => alle(w).filter(e => e.className === "skala-rng");
+  const rng = w => alle(w).filter(e => /(^|\s)skala-rng(\s|$)/.test(e.className));
   const d = JSON.parse(BEISPIEL);
   const kat = d.kategorien.find(k => k.id === "fernseher");
   for (const m of kat.modelle) for (const k of Object.keys(m.teilpunkte)) m.teilpunkte[k] = 20;
@@ -1556,6 +1556,9 @@ test("D38/A6: Spanne als eigene Zeile „Spanne a–b“ in Rangliste und Vergle
   assert.ok(rng(liste).every(e => e.getAttribute("aria-hidden") === "true"), "vorgelesen wird das aria-label der Bahn");
   const gesamt = alle(dok.body).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
   assert.deepEqual(rng(gesamt).map(e => e.textContent), ["Spanne 73–89", "Spanne 56–72"]);
+  // Codex D38-09: im Vergleich eigene Zeile der Bahn (nicht in der schmalen Mittelspalte), CSS spannt sie über alle Spalten
+  assert.ok(rng(gesamt).every(e => /(^|\s)vgl-bahn(\s|$)/.test(e.parentNode.className)), "Spanne ist Kind der Bahn");
+  assert.match(fs.readFileSync(new URL("../app/finder/finder.css", import.meta.url), "utf8"), /\.vgl-rng \{ grid-column: 1 \/ -1; white-space: normal;/);
   const empf = klassen(dok, "empfehlung");
   assert.ok(empf.length && empf.every(k => rng(k).length === 0), "Empfehlung bleibt ohne Zeile");
 });

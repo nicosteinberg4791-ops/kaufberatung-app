@@ -514,6 +514,9 @@ button { cursor: pointer; }
 .vgl-bahn.vorn .vgl-bahn-wert { font-weight: 650; }
 .vgl-bahn.fehlt .vgl-bahn-wert { color: var(--muted); }
 .vgl-bahn .skala { margin: 0; }
+/* Codex D38-09: Spanne über die ganze Bahn (Name bis Wert), rechtsbündig; darf umbrechen */
+.vgl-bahn { row-gap: 0; }
+.vgl-rng { grid-column: 1 / -1; white-space: normal; margin: 0; }
 .vgl-spur { position: relative; height: 12px; }
 .vgl-spur::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; border-radius: 1px; background: var(--track); }
 .vgl-spur.leer::before { background: none; border-top: 1px dashed var(--line); height: 0; }
