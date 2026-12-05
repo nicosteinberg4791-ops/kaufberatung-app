@@ -1796,6 +1796,62 @@ test("P2b: Leistenlink „So bewerten wir“ trägt den Zustand mit, auch beim N
   assert.equal(l(), "#s=methodik", "ohne Kategorie bleibt der Link schlicht");
 });
 
+test("Codex P2b-01: Leistenlink folgt Budget-Eingabe, Schnellwahl, Regler und Regler-Reset; Rückweg behält den Stand", async () => {
+  const { dok, ort, hashWechsel } = await starte("#k=fernseher&s=ergebnis&b=900&a=zweck.spiele");
+  const l = () => dok.getElementById("leiste-methodik").getAttribute("href");
+  const soll = () => ort.hash.replace("s=ergebnis", "s=methodik");
+  const feld = dok.getElementById("budget-fernseher-oben");
+  feld.focus(); feld.value = "500"; feld.ausloesen("input");
+  assert.match(ort.hash, /b=500/); assert.equal(l(), soll(), "nach Budget-Eingabe");
+  knopf(dok, "Egal").ausloesen("click");
+  assert.equal(/b=/.test(ort.hash), false); assert.equal(l(), soll(), "nach Schnellwahl Egal");
+  feld.value = "700"; feld.ausloesen("input");
+  const r = regler(dok)[0], fid = r.id.replace("prio-", "");
+  r.value = "4"; r.ausloesen("input");
+  assert.ok(ort.hash.includes("p=" + fid + ".4"), ort.hash); assert.equal(l(), soll(), "nach Regler");
+  assert.ok(l().includes("b=700") && l().includes("p=" + fid + ".4"), l());
+  // Rückweg über den Leistenlink und „Zurück zum Ergebnis“ zeigt den zuletzt eingestellten Stand
+  await hashWechsel(l());
+  assert.ok(text(dok.body).includes("Zurück zum Ergebnis"));
+  knopf(dok, "Zurück zum Ergebnis").ausloesen("click");
+  assert.ok(ort.hash.includes("s=ergebnis") && ort.hash.includes("b=700") && ort.hash.includes("p=" + fid + ".4"), ort.hash);
+  assert.equal(dok.getElementById("budget-fernseher-oben").value, "700");
+  dok.getElementById("prio-zurueck").ausloesen("click");
+  assert.equal(/p=/.test(ort.hash), false); assert.equal(l(), soll(), "nach Regler-Reset");
+});
+
+test("Codex P2b-03: Methodik zeigt Regelwerte mit Nachkommastellen ungerundet, Abdeckungsfaktor aus methodik()", async () => {
+  const d = mitBelegen();
+  Object.assign(d.regeln.datenblatt_abschlag, { faktor: 0.854, abdeckung_mindest: 0.704, spanne_plus_minus: 7.5 });
+  d.regeln.datenblatt_abschlag.getestet.mischung = { test: 0.605, datenblatt_roh: 0.395 };
+  const B = bewertung();
+  const m = B.methodik(B.datenPruefen(JSON.parse(JSON.stringify(d))));
+  assert.equal(m.abschlag.faktor, 0.854, "Regeln von datenPruefen angenommen");
+  const { dok } = await starte("#s=methodik", JSON.stringify(d));
+  const t = text(dok.body);
+  assert.ok(t.includes("(Rohwert − 50) × 0,854 − 3 − Abdeckungsabzug"), t.slice(0, 900));
+  assert.ok(t.includes("Unter 70,4 % Abdeckung gibt es keine Note"));
+  assert.ok(t.includes("etwa ± 7,5 Punkte"));
+  assert.ok(t.includes("Testergebnis (60,5 %) mit dem Rohwert aus dem Datenblatt (39,5 %)"));
+  assert.ok(t.includes("Der Abdeckungsabzug ist (1 − Abdeckung) × " + String(m.abschlag.abdeckung_punkte).replace(".", ",") + " Punkte."), "P2b-02");
+});
+
+test("Codex P2b-04: Zusatz bei passt nein/unbelegt bezieht sich auf alle Angaben, nicht auf die geänderte Antwort", async () => {
+  // unbelegt: Mindestdiagonale aus der unverändert gewählten Abstandsfrage fehlt (Codex-Beleg); nein: „Spiele“ verlangt HDMI 4K120
+  for (const [feld, soll] of [["diagonale_zoll", "Ob es dann alle deine Angaben erfüllt, steht nicht ganz im Datenblatt."],
+                              ["hdmi_4k120_anzahl", "Das Modell passt dann aber nicht mehr zu allen deinen Angaben."]]) {
+    const d = mitBelegen();
+    const k = d.kategorien.find(x => x.id === "fernseher");
+    for (const m of k.modelle) { if (feld === "diagonale_zoll") { delete m.werte[feld]; delete m.teilpunkte[feld]; } else m.werte[feld] = 0; }
+    const { dok } = await starte("#k=fernseher&s=ergebnis&a=abstand.a_2_25", JSON.stringify(d));
+    const block = alle(empfehlung(dok)).find(e => e.className === "anders");
+    assert.ok(block, "Block „Bei anderer Antwort“");
+    const zeilen = alle(block).filter(e => e.tagName === "LI").map(text);
+    assert.ok(zeilen.some(z => z.endsWith(soll)), zeilen.join(" | "));
+    assert.equal(/diese Angabe|dieser Angabe/.test(text(block)), false);
+  }
+});
+
 // Codex P0-03 (r1): Der Router reagiert auf hashchange, nicht nur auf popstate
 test("Codex P0-03: Hashwechsel von der geöffneten Startseite zu #s=methodik zeichnet die Methodik", async () => {
   const { dok, hashWechsel } = await starte("");

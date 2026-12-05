@@ -1,0 +1,65 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Der Leistenlink übernimmt direkte Budget- und Regleränderungen nicht. Beim Rückweg aus der Methodik erscheint dadurch der alte Ergebniszustand. Die Methodikseite schreibt außerdem den Abdeckungsfaktor fest in den Text. Alle 74 Finder-DOM-Tests sind grün.",
+  "befunde": [
+    {
+      "id": "P2b-01",
+      "schwere": "schwer",
+      "titel": "Der Leistenlink verwirft aktuelle Budget- und Regleränderungen",
+      "datei": "app/finder/finder.js",
+      "zeile": 94,
+      "beleg": "DOM-Probe im Fernseher-Ergebnis. Budget von 900 auf 500 Euro ändern und den Bildtechnik-Regler auf 4 stellen. Die Ergebnisadresse enthält danach `b=500` und `p=bildtechnik.4`. Der Leistenlink enthält weiterhin `b=900` und keinen Reglerwert. Über diesen Link und „Zurück zum Ergebnis“ erscheinen wieder 900 Euro und die Standardpriorität. Soll ist der zuletzt eingestellte Zustand. Die Eingabe-Handler in `ansichten/budget.js:41–46` und `ansichten/ergebnis.js:104–111` aktualisieren das Ergebnis direkt und umgehen die Link-Aktualisierung in `zeichne()`. Der Leistenlinktest in `tests/test_finder_dom.mjs:1713` simuliert stattdessen einen `popstate`.",
+      "auswirkung": "Die Empfehlung kann sich allein durch den Besuch der Methodik ändern, obwohl die Person Budget und Prioritäten bereits eingestellt hatte.",
+      "vorschlag": "Den Leistenlink bei jeder Zustandsänderung mit aktualisieren. Den Rückweg im DOM-Test nach Budget-Eingabe, Regleränderung und Regler-Reset prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-02",
+      "schwere": "schwer",
+      "titel": "Der Faktor des Abdeckungsabzugs steht fest im Methodiktext",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 57,
+      "beleg": "Das Fertigkriterium lautet „Zahlen der Methodikseite = `KBBewertung.methodik(daten)` und `regeln.datenblatt_abschlag`; keine Zahl fest im Text.“ Die Seite schreibt „(1 − Abdeckung) × 20 Punkte“ als Textliteral. `bewertung.js:116` verwendet eine separate Konstante mit demselben Wert. `KBBewertung.methodik` liefert den Faktor derzeit nicht.",
+      "auswirkung": "Eine Änderung des Abdeckungsabzugs in der Bewertung kann die veröffentlichte Formel veralten lassen. Derzeit stimmen die beiden Werte überein.",
+      "vorschlag": "Den Faktor in der Bewertungslogik einmal definieren, über `KBBewertung.methodik` ausgeben und daraus die Formel anzeigen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-03",
+      "schwere": "mittel",
+      "titel": "Die Methodik rundet gültige Regelwerte für die Formel und die Notengrenze",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 42,
+      "beleg": "Eine DOM-Probe mit von `datenPruefen` akzeptierten Regeln zeigt für den Faktor `0.854` in der Formel `0,85` und für `abdeckung_mindest: 0.704` die Grenze `70 %`. `bewertung.js:115–116` rechnet mit `0.854` und verlangt rund `70,4 %`. Bei einer Testmischung von `0.605` und `0.395` zeigt `methodik.js:67` zudem `61 %` und `40 %` an.",
+      "auswirkung": "Bei gültigen Regeln mit feineren Abstufungen lässt sich die Note mit der angezeigten Formel nicht exakt nachvollziehen. Die angezeigte Mindestabdeckung kann eine Note erwarten lassen, die die Bewertung verweigert.",
+      "vorschlag": "Formelparameter, Mindestabdeckung und Mischungsanteile mit ihrer erforderlichen Genauigkeit ausgeben. Die Anzeige mit geprüften Regelwerten testen, die Nachkommastellen benötigen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-04",
+      "schwere": "mittel",
+      "titel": "Bei anderer Antwort kann der Hinweis auf die falsche Anforderung zeigen",
+      "datei": "app/finder/ansichten/notenblatt.js",
+      "zeile": 34,
+      "beleg": "`bewertung.js:359–364` bestimmt `passt` aus allen Antwortanforderungen der Kombination. Die Anzeige bezieht den Befund mit „diese Angabe“ auf die einzelne geänderte Antwort. In einer DOM-Probe fehlte die Zollangabe für eine unverändert gewählte Mindestgröße von 55 Zoll. Der Zusatz „Ob es diese Angabe erfüllt, steht nicht im Datenblatt“ erschien bei „Filme und Serien“, obwohl die Anforderung aus der separaten Größenfrage stammte.",
+      "auswirkung": "Lesende können eine fehlende oder nicht erfüllte Anforderung fälschlich der Antwort zuordnen, deren Einfluss auf die Note gerade erklärt wird.",
+      "vorschlag": "Den Zusatz auf die gesamte Antwortkombination beziehen oder die konkrete Anforderung aus der Bewertungslogik mitliefern und benennen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-05",
+      "schwere": "mittel",
+      "titel": "Die zweizeilige Leiste überdeckt beim Scrollen den Vergleichskopf",
+      "datei": "app/finder/finder.css",
+      "zeile": 605,
+      "beleg": "Im beschriebenen 375-px-Layout stehen zwei Links mit je mindestens 44 px Höhe untereinander. Die neue Navigation hat zusätzlich 14 px Abstand und die Leiste 8 px vertikales Padding. Damit belegt sie ohne Safe Area mindestens 110 px. Der Vergleichskopf bleibt laut `finder.css:29,502` bei 52 px kleben, während die Leiste laut `finder.css:98` mit höherem Z-Index darüberliegt. Der für Fokus-Scrollen verwendete Abstand in `finder.css:58` bleibt ebenfalls am alten Wert.",
+      "auswirkung": "Beim Scrollen kann die obere Leiste bis zu mindestens 58 px des klebenden Vergleichskopfs verdecken. Modellnamen und Noten können dadurch aus dem sichtbaren Bereich geraten.",
+      "vorschlag": "Für Vergleichskopf und Scroll-Abstand die tatsächliche Leistenhöhe verwenden. Den Vergleich bei 375 px bis in die Merkmalszeilen scrollen und die Sichtbarkeit des Modellkopfs prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "P0-03. Der neue Test löst den Wechsel von der geöffneten Startseite zur kategorielosen Methodik per `hashchange` aus. Bei der im Speicher geprüften Mutation von `alsAdresse` blieb die Startüberschrift „Was suchst du?“ stehen und der Test schlug fehl. Der Rückweg über „Kategorien“ führte im Original wieder zur Startseite."
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit `ef3ed1f36e8dbd0e737b44802cdf3a75c541a805` gegen `6a802f4`. `node --test tests/test_finder_dom.mjs` lief mit 74 von 74 bestandenen Tests. Die Python-Suite blieb offen. In der Prüfumgebung war kein Python verfügbar und die Suite benötigt temporäre Schreibzugriffe. Der 375-px-Befund beruht auf der CSS-Prüfung für den im Auftrag beschriebenen Umbruch. Ein eigener Chromium- oder Android-Lauf erfolgte nicht."
+}

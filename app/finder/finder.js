@@ -76,22 +76,31 @@
     if (p) teile.push("p=" + p);
     return "#" + teile.join("&");
   }
-  function setze(aenderung, neuerEintrag) {
-    S.zustand = Object.assign({}, S.zustand, aenderung);
+  /* Codex P2b-01: einzige Stelle, die den Zustand in die Adresse schreibt. Zieht den Leistenlink „So bewerten wir“
+     mit, auch wenn Budget-Eingabe oder Regler nur das Ergebnis neu füllen (ohne zeichne()). */
+  function adresseSchreiben(neuerEintrag) {
     const ziel = alsAdresse(S.zustand) || location.pathname + location.search;
     try {
       if (neuerEintrag) history.pushState(null, "", ziel);
       else history.replaceState(null, "", ziel);
     } catch (e) { /* ohne Verlauf (z. B. file:) bleibt die Seite bedienbar */ }
+    leisteNachziehen();
+  }
+  /* P2b: Leistenlink trägt den Zustand mit (wie der Link im Notenblatt), damit Zurück ins Ergebnis führt */
+  function leisteNachziehen() {
+    const methodikLink = document.getElementById("leiste-methodik");
+    if (methodikLink) methodikLink.setAttribute("href", alsAdresse(Object.assign({}, S.zustand, { s: METHODIK })));
+  }
+  function setze(aenderung, neuerEintrag) {
+    S.zustand = Object.assign({}, S.zustand, aenderung);
+    adresseSchreiben(neuerEintrag);
     zeichne();
   }
   /* ---------- Zeichnen ---------- */
   function zeichne() {
     if (!S.daten) return;
     const kat = katVon(S.zustand.k);
-    // P2b: Leistenlink „So bewerten wir“ trägt den Zustand mit (wie der Link im Notenblatt), damit Zurück ins Ergebnis führt
-    const methodikLink = document.getElementById("leiste-methodik");
-    if (methodikLink) methodikLink.setAttribute("href", alsAdresse(Object.assign({}, S.zustand, { s: METHODIK })));
+    leisteNachziehen();   // auch nach hashchange/popstate, die die Adresse nicht selbst schreiben
     let schluessel = "kategorien";
     if (S.zustand.s === METHODIK) schluessel = METHODIK + ":" + (kat ? kat.id : "");
     else if (kat && !kat.modelle.length) schluessel = "leer:" + kat.id;
@@ -201,7 +210,7 @@
     window.addEventListener("hashchange", () => { const z = ausAdresse(); if (alsAdresse(z) !== alsAdresse(S.zustand)) { S.zustand = z; zeichne(); } });
   }
 
-  Object.assign(F, { alsAdresse, setze, zeichne });
+  Object.assign(F, { adresseSchreiben, alsAdresse, setze, zeichne });
 
   if (!B || !wurzel) return;
   laden();

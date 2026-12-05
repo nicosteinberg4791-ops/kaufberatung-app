@@ -8,7 +8,10 @@
   const { B, PFEIL_ZURUECK, anteilText, datum, h, katVon, link, symbol, titel } = F;
   const setze = F.ruf("setze");
 
-  const zahl = (x, stellen) => x.toLocaleString("de-DE", { maximumFractionDigits: stellen === undefined ? 2 : stellen });
+  // Codex P2b-03: Regelwerte mit ihrer vollen Genauigkeit zeigen (bis 6 Stellen), sonst ließe sich die Note nicht nachrechnen;
+  // Prozente aus Anteilen ebenso (0.704 → „70,4 %“), Rundung nur gegen Gleitkommareste
+  const zahl = x => x.toLocaleString("de-DE", { maximumFractionDigits: 6 });
+  const prozent = x => zahl(Math.round(x * 1e8) / 1e6);
 
   function abschnitt(id, ueberschrift, kinder) {
     return h("section", { class: "glas-blatt methodik-teil", "aria-labelledby": id }, [h("h2", { id, class: "methodik-titel" }, [ueberschrift])].concat(kinder));
@@ -39,7 +42,7 @@
     const a = m.abschlag;
     const db = S.daten.regeln.datenblatt_abschlag;
     const mischung = db.getestet && db.getestet.mischung;
-    const mindest = Math.round(a.abdeckung_mindest * 100);
+    const mindest = prozent(a.abdeckung_mindest);
     const kats = m.kategorien.slice().sort((x, y) => (y.id === (kat && kat.id)) - (x.id === (kat && kat.id)));
     return h("section", { class: "schirm methodik" }, [
       h("div", { class: "kopf" }, [h("button", { type: "button", class: "zurueck", on: { click: () => setze(kat ? { s: "ergebnis" } : { k: null, s: "budget" }, true) } },
@@ -54,7 +57,7 @@
       abschnitt("m-abschlag", "Abschlag für Datenblatt-Noten", [
         h("p", null, ["Ein Datenblatt zeigt die Ausstattung, aber nicht, wie gut Bild, Ton oder Saugen wirklich sind. Deshalb ziehen wir Datenblatt-Noten zur Mitte hin und ziehen etwas ab:"]),
         h("p", { class: "formel" }, ["Note = " + zahl(a.anker) + " + (Rohwert − " + zahl(a.anker) + ") × " + zahl(a.faktor) + " − " + zahl(a.abzug) + " − Abdeckungsabzug"]),
-        h("p", null, ["Abdeckung heißt: welcher Anteil der Gewichte, die für dich zählen, einen belegten Datenblattwert hat. Der Abdeckungsabzug ist (1 − Abdeckung) × 20 Punkte. "
+        h("p", null, ["Abdeckung heißt: welcher Anteil der Gewichte, die für dich zählen, einen belegten Datenblattwert hat. Der Abdeckungsabzug ist (1 − Abdeckung) × " + zahl(a.abdeckung_punkte) + " Punkte. "
           + "Die Note bleibt zwischen 0 und 100. Unter " + mindest + " % Abdeckung gibt es keine Note („zu wenig Daten“)."]),
         h("p", null, ["Eine Datenblatt-Note ist unsicher. Die Spanne um den Punkt zeigt etwa ± " + zahl(a.spanne_plus_minus) + " Punkte."]),
       ]),
@@ -64,7 +67,7 @@
       ]),
       abschnitt("m-getestet", "Was „getestet“ hieße", [
         h("p", null, [mischung
-          ? "Eine Note „mit unabhängigem Test“ mischte ein Testergebnis (" + Math.round(mischung.test * 100) + " %) mit dem Rohwert aus dem Datenblatt (" + Math.round(mischung.datenblatt_roh * 100) + " %), ohne Abschlag. "
+          ? "Eine Note „mit unabhängigem Test“ mischte ein Testergebnis (" + prozent(mischung.test) + " %) mit dem Rohwert aus dem Datenblatt (" + prozent(mischung.datenblatt_roh) + " %), ohne Abschlag. "
           : "Eine Note „mit unabhängigem Test“ mischte ein Testergebnis mit den Datenblattwerten. ",
         "Testberichte anderer verlinken wir nur; sie gehen nicht in die Punkte ein. Je Kategorie steht unten, ob eine Testquelle hinterlegt ist."]),
       ]),

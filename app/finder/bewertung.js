@@ -21,6 +21,8 @@
   "use strict";
 
   const EPS = 1e-9;
+  // Abdeckungsabzug: (1 − Abdeckung) × ABDECKUNG_PUNKTE (D12); einmal hier, Rechnung und Methodikseite lesen ihn (Codex P2b-02)
+  const ABDECKUNG_PUNKTE = 20;
   const ge = (a, b) => a >= b - EPS;
   const le = (a, b) => a <= b + EPS;
   const istZahl = x => typeof x === "number" && isFinite(x);
@@ -115,12 +117,12 @@
     }
   }
 
-  /* Datenblatt-Note mit Abschlag: anker + (R − anker) × faktor − abzug − (1 − abdeckung) × 20 (D12: ohne Kappung),
+  /* Datenblatt-Note mit Abschlag: anker + (R − anker) × faktor − abzug − (1 − abdeckung) × ABDECKUNG_PUNKTE (D12: ohne Kappung),
      unter abdeckung_mindest keine Note (null). Ergebnis auf 0..100 begrenzt. */
   function datenblattNote(R, abdeckung, db) {
     if (!istZahl(R) || !istZahl(abdeckung)) return null;
     if (abdeckung < db.abdeckung_mindest - EPS) return null;
-    const n = db.anker + (R - db.anker) * db.faktor - db.abzug - (1 - abdeckung) * 20;
+    const n = db.anker + (R - db.anker) * db.faktor - db.abzug - (1 - abdeckung) * ABDECKUNG_PUNKTE;
     return Math.max(0, Math.min(100, n));
   }
 
@@ -433,7 +435,7 @@
     const db = daten.regeln.datenblatt_abschlag;
     return {
       abschlag: { anker: db.anker, faktor: db.faktor, abzug: db.abzug, abdeckung_mindest: db.abdeckung_mindest,
-        spanne_plus_minus: db.spanne_plus_minus },
+        spanne_plus_minus: db.spanne_plus_minus, abdeckung_punkte: ABDECKUNG_PUNKTE },
       kategorien: (daten.kategorien || []).map(k => {
         const g = gewichte(k, {});
         const grund = (k.felder || []).filter(f => eigen(g, f.id)).map((f, i) => ({ feld: f.id, name: f.name, anteil: g[f.id], i }))

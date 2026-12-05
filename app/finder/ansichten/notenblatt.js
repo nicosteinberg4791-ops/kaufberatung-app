@@ -31,8 +31,8 @@
     const neu = a.anzeige === null ? (a.art === "keine_merkmale" ? "keine Note (kein Merkmal zählt)" : "keine Note (zu wenig Daten)")
       : a.anzeige + " Punkte";
     const alt = jetzt === null ? "keine Note" : jetzt + " Punkte";
-    const zusatz = a.passt === "nein" ? " Das Modell passt dann aber nicht mehr zu dieser Angabe."
-      : a.passt === "unbelegt" ? " Ob es diese Angabe erfüllt, steht nicht im Datenblatt." : "";
+    const zusatz = a.passt === "nein" ? " Das Modell passt dann aber nicht mehr zu allen deinen Angaben."
+      : a.passt === "unbelegt" ? " Ob es dann alle deine Angaben erfüllt, steht nicht ganz im Datenblatt." : "";
     return h("li", null, [h("span", { class: "anders-frage", text: a.frage_text }), " „" + a.antwort_text + "“: ",
       h("strong", { text: neu }), " statt " + alt + "." + zusatz]);
   }
