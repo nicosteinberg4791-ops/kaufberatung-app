@@ -1,5 +1,15 @@
 # Stand – Kaufberatung-App
 
+Stand: 05.12.2026 · **Live:** gh-pages c643d49, App 3e0b887e246a aus f749e0a (Finder P0 Teilung + D38-08) · origin/main = f749e0a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high D38-08 r1 bestanden ohne Befunde; P0 r1 eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (05.12.2026, „Nach Codex pushen und live stellen“).
+
+## Erledigt (05.12.2026, P0 und D38-08)
+
+- **Commits:** 6a802f4 (P0, Teilung von finder.js), 1d45461 (Codex P0 r1 eingeordnet, Test P0-03), f749e0a (D38-08, O15). P2b bleibt auf Branch `claude/suspicious-franklin-ffae78`.
+- **P0:** Gepusht nach Freigabe „nach Hook grün“, obwohl Codex P0 r1 formal „nicht bestanden“ war. Kein Fehler im Code: P0-01 betraf nur den Auftrag, P0-02 ist eine bewusste Entscheidung, P0-03 war eine Testlücke. Test und Bewertung kamen mit 1d45461 nach ([bewertung-r1.md](docs/pruefungen/2026-12-05-p0/bewertung-r1.md)).
+- **D38-08:** `pillenStoppen` vermisst laufende Pillen nach dem Abbruch neu. Codex high r1 bestanden ohne Befunde ([bewertung-r1.md](docs/pruefungen/2026-12-05-d38-08/bewertung-r1.md)). Hook: 0 Fehler, 0 Warnungen.
+- **Live geprüft** (Service Worker abgemeldet, Caches geleert): `sw.js` VERSION und `?v=` = 3e0b887e246a, Herkunft f749e0a, 16 Kategorien, 375 px ohne waagrechten Überlauf, Budget-Pille deckt die Wahl, Konsole ohne Fehler der App. Nicht geprüft: Android.
+- **Offen:** Vergleichsachse „0 50 100“ bei 20 px Grundschrift und 375 px (schon vor D38). P2b-Veröffentlichung nach dessen Codex-Prüfung.
+
 Stand: 04.12.2026 · **Live:** gh-pages 4fcc12e, App 45d57fab49f2 aus 2bb6f47 (Finder D38 Bewegung + Farbbild über 48712bd) · origin/main = 2bb6f47 (+ dieser STATUS-Commit) · Prüfstufe D38: selbst geprüft, unabhängig geprüft (Codex medium r1/r2, Codex high Veröffentlichung r1 bestanden mit Hinweisen), Live-Stellen vom Besitzer freigegeben (04.12.2026, „Ja, nach Codex live“).
 
 ## Erledigt (04.12.2026, Veröffentlichung Finder D38)
