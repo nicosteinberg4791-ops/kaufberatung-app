@@ -8,10 +8,15 @@
   const { B, PFEIL_ZURUECK, anteilText, datum, h, katVon, link, symbol, titel } = F;
   const setze = F.ruf("setze");
 
-  // Codex P2b-03: Regelwerte mit ihrer vollen Genauigkeit zeigen (bis 6 Stellen), sonst ließe sich die Note nicht nachrechnen;
-  // Prozente aus Anteilen ebenso (0.704 → „70,4 %“), Rundung nur gegen Gleitkommareste
-  const zahl = x => x.toLocaleString("de-DE", { maximumFractionDigits: 6 });
-  const prozent = x => zahl(Math.round(x * 1e8) / 1e6);
+  // Codex P2b-03 (r1, r2): Regelwerte in ihrer kürzesten exakten Dezimalform (ICU), sonst ließe sich die Note nicht nachrechnen.
+  // Prozente durch Verschieben des Kommas im Dezimaltext, nicht durch × 100 (0.704 → „70,4“, 0.704000004 → „70,4000004“)
+  const dezimal = x => x.toLocaleString("en-US", { maximumFractionDigits: 20, useGrouping: false });
+  const zahl = x => dezimal(x).replace(".", ",");
+  function prozent(x) {
+    const [ganz, rest = ""] = dezimal(x).split(".");
+    const b = rest.padEnd(2, "0");
+    return (ganz + b.slice(0, 2)).replace(/^0+(?=\d)/, "") + (b.length > 2 ? "," + b.slice(2) : "");
+  }
 
   function abschnitt(id, ueberschrift, kinder) {
     return h("section", { class: "glas-blatt methodik-teil", "aria-labelledby": id }, [h("h2", { id, class: "methodik-titel" }, [ueberschrift])].concat(kinder));
@@ -30,7 +35,7 @@
       h("span", { class: "gewichte-name", text: g.name }), h("span", { class: "gewichte-anteil", text: anteilText(g.anteil) })])));
     return h("details", { class: "gewichte-mehr", open: aktuell }, [
       h("summary", { "data-fokus": "gewichte-" + k.id }, [h("span", { text: k.name }), h("span", { class: "gewichte-fassung", text: fassung })]),
-      h("p", { class: "hilfe" }, ["Grundgewichte ohne Antworten und ohne Regler, Summe 100 %:"]),
+      h("p", { class: "hilfe" }, ["Grundgewichte ohne Antworten und ohne Regler, zusammen 100 % (einzeln auf ganze Prozent gerundet):"]),
       liste,
       testquelle(k.testquelle),
     ]);

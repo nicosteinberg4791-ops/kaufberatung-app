@@ -1836,6 +1836,37 @@ test("Codex P2b-03: Methodik zeigt Regelwerte mit Nachkommastellen ungerundet, A
   assert.ok(t.includes("Der Abdeckungsabzug ist (1 − Abdeckung) × " + String(m.abschlag.abdeckung_punkte).replace(".", ",") + " Punkte."), "P2b-02");
 });
 
+test("Codex P2b-03 r2: Werte jenseits von 6 Stellen exakt, Mindestabdeckung passt zu datenblattNote", async () => {
+  const d = mitBelegen();
+  Object.assign(d.regeln.datenblatt_abschlag, { faktor: 0.8540004, abdeckung_mindest: 0.704000004 });
+  d.regeln.datenblatt_abschlag.getestet.mischung = { test: 0.605000004, datenblatt_roh: 0.394999996 };
+  const B = bewertung();
+  const db = B.datenPruefen(JSON.parse(JSON.stringify(d))).regeln.datenblatt_abschlag;
+  assert.equal(db.abdeckung_mindest, 0.704000004, "von datenPruefen angenommen");
+  const { dok } = await starte("#s=methodik", JSON.stringify(d));
+  const t = text(dok.body);
+  assert.ok(t.includes("× 0,8540004 − 3"), t.slice(0, 900));
+  assert.ok(t.includes("Unter 70,4000004 % Abdeckung gibt es keine Note"));
+  assert.ok(t.includes("Testergebnis (60,5000004 %) mit dem Rohwert aus dem Datenblatt (39,4999996 %)"));
+  // angezeigte Grenze = Rechengrenze: knapp darunter keine Note, an der Grenze eine
+  assert.equal(B.datenblattNote(70, 0.704, db), null);
+  assert.notEqual(B.datenblattNote(70, 0.704000004, db), null);
+  // ganze und einstellige Anteile ohne Nachkommastellen
+  const d2 = mitBelegen(); d2.regeln.datenblatt_abschlag.abdeckung_mindest = 0.7;
+  d2.regeln.datenblatt_abschlag.getestet.mischung = { test: 1, datenblatt_roh: 0 };
+  const t2 = text((await starte("#s=methodik", JSON.stringify(d2))).dok.body);
+  assert.ok(t2.includes("Unter 70 % Abdeckung") && t2.includes("Testergebnis (100 %) mit dem Rohwert aus dem Datenblatt (0 %)"), t2.slice(0, 2000));
+});
+
+test("Codex P2b-03a: Grundgewichte nennen die Einzelrundung, wenn die Summe der Anzeige von 100 abweicht", async () => {
+  const d = mitBelegen();
+  d.kategorien.find(k => k.id === "fernseher").felder.find(f => f.id === "bildtechnik").gewicht = 31;
+  const { dok } = await starte("#k=fernseher&s=methodik", JSON.stringify(d));
+  const b = klassen(dok, "gewichte-mehr")[0];
+  assert.ok(text(b).includes("zusammen 100 % (einzeln auf ganze Prozent gerundet)"), text(b).slice(0, 300));
+  assert.equal(/Summe 100 %/.test(text(b)), false);
+});
+
 test("Codex P2b-04: Zusatz bei passt nein/unbelegt bezieht sich auf alle Angaben, nicht auf die geänderte Antwort", async () => {
   // unbelegt: Mindestdiagonale aus der unverändert gewählten Abstandsfrage fehlt (Codex-Beleg); nein: „Spiele“ verlangt HDMI 4K120
   for (const [feld, soll] of [["diagonale_zoll", "Ob es dann alle deine Angaben erfüllt, steht nicht ganz im Datenblatt."],
