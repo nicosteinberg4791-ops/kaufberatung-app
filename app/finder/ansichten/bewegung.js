@@ -31,6 +31,7 @@
   const pillenVorher = new Map(), pillGruppen = new Set();
   const kontrast = () => { try { return window.matchMedia("(forced-colors: active)").matches; } catch (e) { return false; } };
   let pillLauf = [], pillBeobachter = null;
+  const pillGruppeVon = new WeakMap();   // Pillenbewegung → ihre Gruppe (D38-08)
   const istPille = k => /(^|\s)pille(\s|$)/.test(k.className || "");
   function mitPille(e, schluessel) {
     e.setAttribute("data-pille", schluessel);
@@ -84,9 +85,17 @@
     }
     pillLauf = pillLauf.filter(x => x.playState !== "finished" && x.playState !== "idle");
   }
+  /* Codex D38-08: Abbruch ruft onfinish nicht auf. Gruppen, deren Pille noch lief, sofort ohne Bewegung neu vermessen,
+     sonst behält die Pille eine während des Gleitens übersprungene Größenänderung (pillSetzen, laufende Bewegung). */
   function pillenStoppen() {
-    for (const a of pillLauf) { try { a.cancel(); } catch (e) { /* schon beendet */ } }
+    const nach = new Set();
+    for (const a of pillLauf) {
+      const g = pillGruppeVon.get(a);
+      try { a.cancel(); } catch (e) { /* schon beendet */ }
+      if (g && g.isConnected !== false) nach.add(g);
+    }
     pillLauf = [];
+    for (const g of nach) pillSetzen(g, false);
   }
   function pillenSetzen(teile, gleiten) {
     // Erst alle Gruppen auf pille-an, dann messen: schon die erste Messung (offset*) berechnet den Stil der ganzen Seite.
@@ -139,6 +148,7 @@
     ], { duration: PILLE_MS, easing: kurve, id: "pille" });
     if (!a) return;
     pillLauf.push(a);
+    pillGruppeVon.set(a, g);
     a.onfinish = () => { if (g.isConnected) pillSetzen(g, false); };
     schriftEbene(g, p, i, alt, z, kurve);
   }

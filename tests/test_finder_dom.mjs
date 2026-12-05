@@ -1426,6 +1426,62 @@ test("Stufe 2 (Codex D38-04): freier Betrag mitten im Gleiten räumt Pille, Farb
   }
 });
 
+/* Codex D38-08 (Veröffentlichungsprüfung 04.12.2026): Größenänderung mitten im Gleiten wird übersprungen, weil das Ende
+   der Bewegung ohnehin nachmisst. Bricht danach die eingeschaltete Bewegungsreduktion die Bewegung ab, fällt dieses Ende
+   weg: Die Pille muss beim Abbruch sofort neu vermessen werden, sonst behält sie die alte Breite. */
+test("Stufe 2 (Codex D38-08): Größenänderung im Gleiten, dann Bewegungsreduktion: Pille nimmt die neue Breite an", async () => {
+  const laeufe = [], beobachter = [];
+  const stand = { reduziert: false, hoerer: [], breite: 90 };
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return stand.breite; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: stand.breite, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) {
+    const a = { kf, opt, id: opt && opt.id, ziel: this, playState: "running", cancel() { this.playState = "idle"; } };
+    laeufe.push(a); this._laeufe = (this._laeufe || []).concat([a]); return a;
+  };
+  Element.prototype.getAnimations = function () { return (this._laeufe || []).filter(a => a.playState !== "idle"); };
+  class RO { constructor(f) { this.f = f; beobachter.push(this); } observe() {} disconnect() {} }
+  klonEinbauen();
+  try {
+    const farbe = e => ({ color: e.getAttribute("aria-pressed") === "true" ? "rgb(255, 255, 255)" : "rgb(14, 18, 24)" });
+    const mq = { get matches() { return stand.reduziert; }, addEventListener: (t, f) => { if (t === "change") stand.hoerer.push(f); } };
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null,
+      { fenster: { getComputedStyle: farbe, matchMedia: () => mq }, kontext: { ResizeObserver: RO } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const gruppe = chips()[0].parentNode;
+    const pille = () => alle(gruppe).find(e => /(^|\s)pille(\s|$)/.test(e.className || ""));
+    const breite = () => Number((/width: ([\d.]+)px/.exec(pille().getAttribute("style") || "") || [])[1]);
+    chips()[0].ausloesen("click");
+    for (const a of laeufe) a.playState = "finished";
+    chips()[2].ausloesen("click");      // gleitet jetzt
+    assert.ok(laeufe.some(a => a.playState === "running" && a.ziel === pille()), "Pille gleitet");
+    assert.equal(breite(), 90);
+    // Chips werden schmaler (Fenster, Schrift), der Beobachter meldet es mitten im Gleiten
+    stand.breite = 60;
+    assert.ok(beobachter.length >= 1, "Größenbeobachter angelegt");
+    for (const b of beobachter) b.f([{ target: gruppe }]);
+    assert.equal(breite(), 90, "Probe: während des Gleitens wird nicht nachgemessen");
+    // Bewegungsreduktion einschalten: Abbruch muss die neue Breite übernehmen
+    stand.reduziert = true;
+    for (const f of stand.hoerer) f({ matches: true });
+    assert.equal(laeufe.filter(a => a.playState === "running").length, 0, "keine Bewegung läuft weiter");
+    assert.equal(breite(), 60, "Pille nach dem Abbruch neu vermessen");
+    assert.ok(!alle(gruppe).some(e => /(^|\s)pille-schrift(\s|$)/.test(e.className || "")), "Schriftebene entfernt");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; delete Element.prototype.getAnimations; klonAusbauen();
+  }
+});
+
 test("Stufe 2 (Codex D38-07): schnelle Sortierwechsel lassen nur die Pille der aktuellen Gruppe laufen", async () => {
   const laeufe = [];
   const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
