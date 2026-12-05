@@ -163,7 +163,8 @@ def eans(p):
 def _genau_typ(o, typ):
     """@type ist genau ein Text „typ“ oder „http(s)://schema.org/typ“ (kein fremder Namensraum, keine Typliste)."""
     t = o.get("@type") if isinstance(o, dict) else None
-    return isinstance(t, str) and _schema_wert(t) == typ
+    # N1-03b: exakter Vergleich ohne Leerraumangleichung (" Offer " ist kein Offer)
+    return isinstance(t, str) and t in (typ, "http://schema.org/" + typ, "https://schema.org/" + typ)
 
 
 # R3 (Neuansatz): Ein AggregateOffer ist nur eine Zusammenfassung seiner Unterangebote. Erlaubt sind allein diese
@@ -231,8 +232,9 @@ _SCHEMA_WERT = re.compile(r"(?:https?://schema\.org/)?([A-Za-z]+)")
 
 def _schema_wert(x):
     """R2 (D36-03): Kurzwert nur aus „Wert“ oder „http(s)://schema.org/Wert“; fremde Namensräume bleiben unverändert
-    (passen damit auf keine Positivliste und gelten als ungeklärt)."""
-    s = str(x or "").strip()
+    (passen damit auf keine Positivliste und gelten als ungeklärt). N1-03b (Klasse): ohne Leerraumangleichung,
+    „ InStock “ ist kein bekannter Wert."""
+    s = str(x or "")
     m = _SCHEMA_WERT.fullmatch(s)
     return m.group(1) if m else s
 
@@ -360,6 +362,12 @@ def _vorlauf_frei(vorne):
         if m.group(0) == "<!--":
             ende = vorne.find("-->", m.end())
             if ende < 0:
+                return False
+            inhalt = vorne[m.end():ende]
+            # N1-02: Kommentar nur überspringen, wenn seine Grenzen eindeutig sind: nicht „<!-->“ oder „<!--->“
+            # (Browser beendet sofort), kein „--!“ (Browser beendet auch bei „--!>“) und kein Element-Öffner im
+            # Inhalt (sonst könnte ein anders gelesener Kommentar, z. B. im Attributwert, ihn verdecken)
+            if vorne.startswith((">", "->"), m.end()) or "--!" in inhalt or _ROH_OEFFNER.search(inhalt):
                 return False
             pos = ende + 3
             continue
@@ -606,7 +614,7 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
 def auswerten_seite(text, modell, quelle, link, zeit):
     """Alle Angebote der Seite prüfen. Rückgabe: (gültige Angebote, Protokoll aller geprüften Angebote)."""
     ziel = {norm_ean(e) for e in modell["eans"]} - {""}
-    gueltig, protokoll = [], []
+    gueltig, protokoll, unklar = [], [], 0
     prods = [p for b in jsonld_bloecke(text) for p in produkte(b)]
     if not prods:
         protokoll.append({"grund": "kein Product im JSON-LD"})
@@ -620,6 +628,8 @@ def auswerten_seite(text, modell, quelle, link, zeit):
             ok, grund, d = pruefe_angebot(o, modell, quelle, text, p.get("sku"))
             protokoll.append(dict(d, grund=grund))
             if not ok:
+                if not d.get("entfall"):
+                    unklar += 1
                 continue
             v = versand_von(o)
             herkunft = "json-ld"
@@ -631,6 +641,9 @@ def auswerten_seite(text, modell, quelle, link, zeit):
                             "preis": round(d["preis"], 2), "versand": None if v is None else round(v, 2),
                             "versand_herkunft": herkunft,
                             "gesamt": None if v is None else round(d["preis"] + v, 2), "link": link, "zeit": zeit})
+    if gueltig and unklar:   # N1-03a: wie Erneuerer (D36-04) – ungeklärtes Angebot passender EAN → kein Preis
+        protokoll.append({"grund": f"mehrdeutig: {unklar} ungeklärte(s) Angebot(e) neben gültigem Preis"})
+        return [], protokoll
     return gueltig, protokoll
 
 
@@ -866,7 +879,8 @@ class _StrengeAntwort(http.client.HTTPResponse):
             if len(werte) != 1 or werte[0].strip().lower() != "chunked" or laenge:
                 raise UnklarerRahmen(f"Transfer-Encoding {werte!r}, Content-Length {laenge!r}", self.status)
             self.chunked, self.chunk_left, self.length = True, None, None
-        elif self.status == 200 and (len(laenge) != 1 or not LAENGE.fullmatch(laenge[0].strip(" \t"))):
+        elif (self.status == 200 or laenge) and (len(laenge) != 1 or not LAENGE.fullmatch(laenge[0].strip(" \t"))):
+            # N1-01: vorhandene Längenangaben bei jedem Status prüfen (Sperr-/5xx-Status bleibt in abrufen() Sperre)
             raise UnklarerRahmen(f"weder chunked noch eindeutige Content-Length ({laenge!r})", self.status)
 
     def _zeile(self):

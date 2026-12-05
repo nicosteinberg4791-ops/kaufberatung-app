@@ -492,6 +492,69 @@ class NachpruefungR3(unittest.TestCase):
         markt = t.replace('"shopOfferType":"RETAIL"', '"shopOfferType":"MARKETPLACE"')
         self.assertEqual(pe.bewerten(markt, self.G, q)[0], "entfaellt")   # D36 E5b unverändert
 
+    # ---- Codex n2 (05.12.2026, Runde 5): N1-02, N1-03a, N1-03b; N1-01 in test_shopabfrage.D36Abruf ----
+    def test_n2_02_kommentargrenzen_eindeutig(self):
+        for name_v, j, q, anker, soll in (
+                ("galaxus_ninja.html", self.G, QUELLEN["www.galaxus.de"], '<script id="__NEXT_DATA__"', 202.54),
+                ("saturn_ninja.html", job("v", "www.saturn.de", SA + "1.html", 200.0, [NINJA]), QUELLEN["www.saturn.de"],
+                 "<script>window.__PRELOADED_STATE__", 219.99)):
+            t = vorlage(name_v)
+            i = t.index(anker)
+            for name, davor in (("Ende --!>", "<!-- a --!><template/> b -->"),
+                                ("Ende --!> ohne Leerraum", "<!----!><template/>-->"),
+                                ("<!-->", "<!--><template/>-->"),
+                                ("<!--->", "<!---><template/>-->"),
+                                ("Kommentar im Attribut", '<p title="<!--"><template/>-->'),
+                                ("unechter Kommentar", "<!x <!-- ><template/>-->")):
+                with self.subTest(seite=name_v, name=name):
+                    self.assertEqual(pe.bewerten(t[:i] + davor + t[i:], j, q)[:2], ("verworfen", None))
+            # Gegenprobe: eindeutiger Kommentar ohne Element darin stört nicht
+            self.assertEqual(pe.bewerten(t[:i] + "<!-- Hinweis - Text --->" + t[i:], j, q)[:2], ("erneuert", soll))
+
+    def test_n2_03a_shopabfrage_ungeklaertes_angebot(self):
+        import abruf
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        modell = {"eans": ["0622356270366"], "korridor": [100.0, 300.0]}
+        zweit = '<script type="application/ld+json">{"@type":"Product","sku":"37855289","gtin":"622356270366",' \
+                '"offers":%s}</script>'
+        k = t.index("</script>") + len("</script>")
+        self.assertEqual([g["preis"] for g in sa.auswerten_seite(t, modell, q, self.G["url"], "z")[0]], [202.54])
+        for name, offers in (("null", "null"), ("Text", '"#o2"'), ("Typ mit Leerraum", '{"@type":" Offer "}')):
+            neu = t[:k] + zweit % offers + t[k:]
+            with self.subTest(name=name):
+                gueltig, prot = sa.auswerten_seite(neu, modell, q, self.G["url"], "z")
+                self.assertEqual(gueltig, [])
+                self.assertIn("mehrdeutig", prot[-1]["grund"])
+                self.assertEqual(pe.bewerten(neu, self.G, q)[:2], ("verworfen", None))      # alle drei Aufrufer gleich
+                self.assertFalse(abruf.eigenes_angebot(neu, NachpruefungR2.GX)["galaxus_eigenes_angebot"]
+                                 ["als_preis_nutzbar"])
+        # Gegenprobe: zweites Produkt ohne offers-Schlüssel bzw. nur ausverkauft beim Shop ändert nichts
+        for offers_teil in ('', ',"offers":{"@type":"Offer","price":"202.54","priceCurrency":"EUR",'
+                                '"availability":"OutOfStock","seller":{"name":"Galaxus"}}'):
+            neu = t[:k] + (zweit % "X").replace(',"offers":X', offers_teil) + t[k:]
+            with self.subTest(gegenprobe=offers_teil[:20]):
+                self.assertEqual([g["preis"] for g in sa.auswerten_seite(neu, modell, q, self.G["url"], "z")[0]],
+                                 [202.54])
+
+    def test_n2_03b_typ_exakt(self):
+        for typ in (" Offer ", "Offer ", "\tOffer", "offer", "https://schema.org/Offer ", "schema.org/Offer"):
+            with self.subTest(typ=typ):
+                self.assertEqual(self.alt(self.GUT.replace('"Offer"', json.dumps(typ)))[:2], ("verworfen", None))
+        agg = '{"@type":" AggregateOffer","offers":[%s]}' % self.GUT
+        self.assertEqual(self.alt(agg)[:2], ("verworfen", None))
+        self.assertEqual(self.alt(self.GUT.replace("https://schema.org/InStock", " InStock "))[:2], ("verworfen", None))
+        for typ in ("Offer", "http://schema.org/Offer", "https://schema.org/Offer"):   # Gegenproben
+            with self.subTest(gegenprobe=typ):
+                self.assertEqual(self.alt(self.GUT.replace('"Offer"', json.dumps(typ)))[:2], ("erneuert", 110.0))
+        # alle drei Aufrufer mit echter Vorlage
+        import abruf
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        neu = t.replace('"offers": {"@type": "Offer"', '"offers": {"@type": " Offer "', 1)
+        self.assertEqual(pe.bewerten(neu, self.G, q)[:2], ("verworfen", None))
+        self.assertEqual(sa.auswerten_seite(neu, {"eans": ["0622356270366"], "korridor": [100.0, 300.0]}, q,
+                                            self.G["url"], "z")[0], [])
+        self.assertFalse(abruf.eigenes_angebot(neu, NachpruefungR2.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"])
+
 
 class Lauf(unittest.TestCase):
     def test_takt_reihum_robots_zuerst(self):

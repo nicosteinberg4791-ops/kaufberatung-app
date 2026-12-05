@@ -1154,6 +1154,19 @@ class D36Abruf(unittest.TestCase):
                     self.wfile.flush()
                     self.close_connection = True
                     return
+                if self.path.startswith("/laenge_"):   # N1-01 (n2): ungültige oder widersprüchliche Längenangabe
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    art, status = self.path.split("_")[1:3]
+                    self.send_response(int(status))
+                    for wert in {"nope": ["nope"], "zwei": ["0", "7"], "gleich": ["0", "0"], "leer": [""]}[art]:
+                        self.send_header("Content-Length", wert)
+                    self.end_headers()
+                    self.close_connection = True
+                    return
                 if self.path.startswith("/stillstand_"):   # R3-01: Status gelesen, dann bleibt der Kopf stehen
                     if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
                         self.send_response(404)
@@ -1254,6 +1267,30 @@ class D36Abruf(unittest.TestCase):
         with self.assertRaises(s.NichtAbrufbar) as k:
             abruf.einmal_abrufen(self.basis + "/eof_502")
         self.assertIn("HTTP 502", str(k.exception))
+
+    def test_n2_01_laenge_bei_jedem_status(self):
+        import preis_erneuern as pe
+        for art in ("nope", "zwei", "gleich", "leer"):
+            for status, sperrt in (("502", True), ("500", True), ("429", True), ("404", False), ("200", False)):
+                with self.subTest(art=art, status=status):
+                    self.treffer.clear()
+                    with self.assertRaises(s.NichtAbrufbar) as k:
+                        s.abrufen(self.basis + f"/laenge_{art}_{status}")
+                    self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+                    if sperrt:
+                        self.assertIn("HTTP " + status, str(k.exception))
+                    self.assertEqual(len(self.treffer), 1, self.treffer)   # keine Wiederholung
+        sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
+        import abruf
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            abruf.einmal_abrufen(self.basis + "/laenge_nope_502")
+        self.assertIn("HTTP 502", str(k.exception))
+        # Gegenprobe: 500 mit gültiger Länge wird wie bisher einmal wiederholt
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar):
+            s.abrufen(self.basis + "/fuenfhundert")
+        self.assertEqual(len(self.treffer), 2)
 
     def test_r3_01_datenpflege_stillstand(self):
         sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
