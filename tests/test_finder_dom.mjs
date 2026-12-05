@@ -12,6 +12,10 @@ import { createRequire } from "node:module";
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const ORDNER = path.resolve(HIER, "..", "app", "finder");
 const BEISPIEL = fs.readFileSync(path.join(HIER, "vorlagen", "finder-beispiel.json"), "utf8");
+// P0 (D30): Oberfläche = Grundlage, Ansichten und Router finder.js, in der Reihenfolge der <script>-Verweise von index.html
+const OBERFLAECHE = [...fs.readFileSync(path.join(ORDNER, "index.html"), "utf8").matchAll(/<script src="([^"]+)"><\/script>/g)]
+  .map(m => m[1]).filter(d => d !== "bewertung.js");
+const oberflaecheQuelle = () => OBERFLAECHE.map(d => fs.readFileSync(path.join(ORDNER, d), "utf8")).join("\n");
 
 // ---- DOM-Ersatz: nur, was finder.js benutzt ----
 class Knoten {
@@ -81,13 +85,13 @@ async function starte(hash = "", daten = BEISPIEL, preise = null, extra = {}) {
   kontext.self = kontext.window;
   vm.runInContext(fs.readFileSync(path.join(ORDNER, "bewertung.js"), "utf8"), kontext);
   kontext.window.KBBewertung = kontext.self.KBBewertung;
-  vm.runInContext(fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8"), kontext);
+  for (const d of OBERFLAECHE) vm.runInContext(fs.readFileSync(path.join(ORDNER, d), "utf8"), kontext, { filename: d });
   await warte();
   return { dok, ort, geschichte, zurueck: async h => { ort.hash = h; for (const f of hoerer.popstate || []) f(); await warte(); } };
 }
 
 test("Quelltext: kein innerHTML, Links nur mit noopener noreferrer", () => {
-  const js = fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const js = oberflaecheQuelle().replace(/\/\*[\s\S]*?\*\//g, "");
   assert.equal(/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js), false);
   assert.match(js, /rel: "noopener noreferrer"/);
   assert.equal(/<script[^>]+src="https?:/i.test(fs.readFileSync(path.join(ORDNER, "index.html"), "utf8")), false);
@@ -103,7 +107,7 @@ test("P1-02: „haupt“ ist nur noch Knopfstil, das Layout heißt .hauptspalte 
   assert.match(css, /(^|\})\s*\.leiste, \.hauptspalte, \.fuss \{[^}]*width: 100%/);
   assert.match(fs.readFileSync(path.join(ORDNER, "index.html"), "utf8"), /<main id="inhalt" class="hauptspalte"/);
   // in den Skripten steht „haupt“ als Klasse nur zusammen mit „knopf“ (Ablage, Angebotslink, Neu laden, Weiter)
-  for (const datei of ["finder.js", "finder-app.js"]) {
+  for (const datei of OBERFLAECHE.concat(["finder-app.js"])) {
     const js = fs.readFileSync(path.join(ORDNER, datei), "utf8");
     for (const m of js.matchAll(/(?:class(?:Name)?\s*[:=]\s*)"([^"]*)"/g)) {
       if (m[1].split(/\s+/).includes("haupt")) assert.ok(m[1].split(/\s+/).includes("knopf"), datei + ": " + m[1]);
@@ -676,7 +680,7 @@ test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei wenig
   const ruhig = (css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/) || [])[1] || "";
   assert.match(ruhig, /summary::after[^{]*\{[^}]*transition: none/, "weniger Bewegung: Marke ohne Übergang");
   // alle Aufklappbereiche der Oberfläche sind abgedeckt
-  const js = fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8") + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
+  const js = oberflaecheQuelle() + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
   const klassen = new Set([...js.matchAll(/h\("details", \{ class: "([\w-]+)"/g), ...js.matchAll(/<details class="([\w-]+)"/g)].map(m => m[1]));
   assert.deepEqual([...klassen].sort(), ["hz-mehr", "methode", "note-herkunft", "regler-mehr"]);
 });
@@ -1561,4 +1565,22 @@ test("D38/A6: Spanne als eigene Zeile „Spanne a–b“ in Rangliste und Vergle
   assert.match(fs.readFileSync(new URL("../app/finder/finder.css", import.meta.url), "utf8"), /\.vgl-rng \{ grid-column: 1 \/ -1; white-space: normal;/);
   const empf = klassen(dok, "empfehlung");
   assert.ok(empf.length && empf.every(k => rng(k).length === 0), "Empfehlung bleibt ohne Zeile");
+});
+
+/* P0 (D30, Entwurf §9.8): Router-Ziel s=methodik ohne und mit Kategorie; Zurück führt ins Ergebnis bzw. zu den Kategorien */
+test("P0: Router-Ziel s=methodik ohne und mit Kategorie", async () => {
+  const ohne = await starte("#s=methodik");
+  assert.equal(text(ohne.dok.getElementById("inhalt").childNodes[0].childNodes.find(e => e.tagName === "H1")), "So bewerten wir");
+  assert.equal(ohne.ort.hash, "#s=methodik");
+  knopf(ohne.dok, "Kategorien").ausloesen("click");
+  assert.equal(ohne.ort.hash, "", "zurück zur Startseite");
+  assert.ok(text(ohne.dok.body).includes("Was suchst du?"));
+  const mit = await starte("#k=fernseher&s=methodik&b=500&a=zweck.spiele");
+  assert.ok(text(mit.dok.body).includes("So bewerten wir"));
+  knopf(mit.dok, "Zurück zum Ergebnis").ausloesen("click");
+  assert.match(mit.ort.hash, /^#k=fernseher&s=ergebnis&b=500&a=zweck\.spiele$/, "Zustand bleibt erhalten");
+  assert.ok(text(mit.dok.body).includes("Alle passenden Modelle"));
+  // unbekanntes Ziel bleibt wie bisher: Budget
+  const falsch = await starte("#k=fernseher&s=unsinn");
+  assert.ok(text(falsch.dok.body).includes("Wie viel möchtest du höchstens ausgeben?"));
 });

@@ -120,7 +120,7 @@ class Bau(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             self.skipTest("node nicht vorhanden")
-        for d in ("app.js", "sw.js", "finder-app.js", "finder.js", "bewertung.js"):
+        for d in ["app.js", "sw.js"] + [x for x in app_bauen.FINDER if x.endswith(".js")]:
             r = subprocess.run([node, "--check", str(self.dist / d)], capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(r.returncode, 0, f"{d}: {r.stderr}")
 
@@ -140,9 +140,14 @@ class Bau(unittest.TestCase):
         self.assertIn('<main id="inhalt"', seite)
         self.assertIn('<link rel="manifest" href="manifest.webmanifest">', seite)
         self.assertNotIn("Manifest, Symbole und app.js", seite, "Anker der Hülle steht noch in der Seite")
-        for d in ("finder.css", "bewertung.js", "finder-app.js", "finder.js"):
+        for d in app_bauen.FINDER:   # P0: auch grundlage.js und ansichten/*.js
             self.assertIn(f"{d}?v={version}", seite)
             self.assertIn(f"{d}?v={version}", liste)
+            self.assertTrue((self.dist / d).is_file(), d)
+        # P0: Skripte in der Reihenfolge von FINDER, Grundlage vor den Ansichten, Router finder.js zuletzt
+        skripte = re.findall(r'<script src="([^"?]+)\?v=', seite)
+        self.assertEqual(skripte, ["finder-app.js"] + [d for d in app_bauen.FINDER if d.endswith(".js") and d != "finder-app.js"])
+        self.assertEqual(skripte[-1], "finder.js")
         for d in ("index.html", "ratgeber.html"):
             self.assertIn(d, liste)
         # finder-app.js (Weiterleitung, Service Worker) vor finder.js
