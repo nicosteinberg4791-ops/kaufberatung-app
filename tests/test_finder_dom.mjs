@@ -1851,6 +1851,10 @@ test("Codex P2b-03 r2: Werte jenseits von 6 Stellen exakt, Mindestabdeckung pass
   // angezeigte Grenze = Rechengrenze: knapp darunter keine Note, an der Grenze eine
   assert.equal(B.datenblattNote(70, 0.704, db), null);
   assert.notEqual(B.datenblattNote(70, 0.704000004, db), null);
+  // Codex P2b-03 r3: Werte unter der Stellengrenze von toLocaleString (1e-21) nicht als 0
+  const d3 = mitBelegen(); Object.assign(d3.regeln.datenblatt_abschlag, { faktor: 1e-21, abdeckung_mindest: 1e-21 });
+  const t3 = text((await starte("#s=methodik", JSON.stringify(d3))).dok.body);
+  assert.ok(t3.includes("× 0," + "0".repeat(20) + "1 − 3") && t3.includes("Unter 0," + "0".repeat(18) + "1 % Abdeckung"), t3.slice(0, 900));
   // ganze und einstellige Anteile ohne Nachkommastellen
   const d2 = mitBelegen(); d2.regeln.datenblatt_abschlag.abdeckung_mindest = 0.7;
   d2.regeln.datenblatt_abschlag.getestet.mischung = { test: 1, datenblatt_roh: 0 };
@@ -1863,8 +1867,10 @@ test("Codex P2b-03a: Grundgewichte nennen die Einzelrundung, wenn die Summe der 
   d.kategorien.find(k => k.id === "fernseher").felder.find(f => f.id === "bildtechnik").gewicht = 31;
   const { dok } = await starte("#k=fernseher&s=methodik", JSON.stringify(d));
   const b = klassen(dok, "gewichte-mehr")[0];
-  assert.ok(text(b).includes("zusammen 100 % (einzeln auf ganze Prozent gerundet)"), text(b).slice(0, 300));
-  assert.equal(/Summe 100 %/.test(text(b)), false);
+  assert.ok(text(b).includes("Grundgewichte ohne Antworten und ohne Regler, einzeln auf ganze Prozent gerundet:"), text(b).slice(0, 300));
+  assert.equal(/Summe 100 %|zusammen 100 %/.test(text(b)), false, "keine Summenangabe (Codex P2b-03a r3)");
+  const summe = alle(b).filter(e => e.className === "gewichte-anteil").reduce((s, e) => s + Number(text(e).match(/\d+/)[0]), 0);
+  assert.equal(summe, 101, "die sichtbaren Anteile ergeben hier 101");
 });
 
 test("Codex P2b-04: Zusatz bei passt nein/unbelegt bezieht sich auf alle Angaben, nicht auf die geänderte Antwort", async () => {

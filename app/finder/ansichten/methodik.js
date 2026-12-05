@@ -10,7 +10,14 @@
 
   // Codex P2b-03 (r1, r2): Regelwerte in ihrer kürzesten exakten Dezimalform (ICU), sonst ließe sich die Note nicht nachrechnen.
   // Prozente durch Verschieben des Kommas im Dezimaltext, nicht durch × 100 (0.704 → „70,4“, 0.704000004 → „70,4000004“)
-  const dezimal = x => x.toLocaleString("en-US", { maximumFractionDigits: 20, useGrouping: false });
+  // String(x) ist die kürzeste exakte Form; Exponentschreibweise (1e-21) wird ohne Stellengrenze aufgelöst (Codex P2b-03 r3)
+  function dezimal(x) {
+    const s = String(x), m = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(s);
+    if (!m) return s;
+    const ziffern = m[2] + (m[3] || ""), e = Number(m[4]);
+    if (e < 0) return m[1] + "0." + "0".repeat(-e - 1) + ziffern;
+    return m[1] + ziffern + "0".repeat(Math.max(0, e - ziffern.length + 1));
+  }
   const zahl = x => dezimal(x).replace(".", ",");
   function prozent(x) {
     const [ganz, rest = ""] = dezimal(x).split(".");
@@ -35,7 +42,7 @@
       h("span", { class: "gewichte-name", text: g.name }), h("span", { class: "gewichte-anteil", text: anteilText(g.anteil) })])));
     return h("details", { class: "gewichte-mehr", open: aktuell }, [
       h("summary", { "data-fokus": "gewichte-" + k.id }, [h("span", { text: k.name }), h("span", { class: "gewichte-fassung", text: fassung })]),
-      h("p", { class: "hilfe" }, ["Grundgewichte ohne Antworten und ohne Regler, zusammen 100 % (einzeln auf ganze Prozent gerundet):"]),
+      h("p", { class: "hilfe" }, ["Grundgewichte ohne Antworten und ohne Regler, einzeln auf ganze Prozent gerundet:"]),
       liste,
       testquelle(k.testquelle),
     ]);

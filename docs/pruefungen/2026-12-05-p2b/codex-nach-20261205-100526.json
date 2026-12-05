@@ -1,0 +1,43 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Am Commit a1771d9cf7794c526999ef43c4d2098eb3b96121 sind 79 von 79 DOM-Tests grün. P2b-03 und P2b-03a bleiben offen. Die Skala 0–100 ist im Punkteschema festgelegt und im r3-Auftrag ausdrücklich ausgenommen. Die Einordnung von P2b-02 trägt.",
+  "befunde": [
+    {
+      "id": "P2b-03",
+      "schwere": "schwer",
+      "titel": "Die Dezimalformatierung rundet zulässige Regelwerte auf null",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 13,
+      "beleg": "Das Fertigkriterium verlangt „Werte aus `regeln.datenblatt_abschlag` und `methodik().abschlag` in kürzester exakter Dezimalform, Prozente ohne Rundung“. In der DOM-Probe akzeptiert `datenPruefen` `1e-21` als Faktor, Mindestabdeckung und Testanteil. Die Methodik zeigt für den Faktor `0` und für beide Anteile `0 %`. Erwartet sind `0,000000000000000000001` und jeweils `0,0000000000000000001 %`. Die Grenze von 20 Nachkommastellen greift vor dem Verschieben des Dezimalkommas.",
+      "auswirkung": "Gültige positive Regelwerte erscheinen als null. Die Anzeige lässt sich für diese Werte nicht zur Nachrechnung verwenden.",
+      "vorschlag": "Die kürzeste Dezimaldarstellung der Zahl verwenden, gegebenenfalls die Exponentialschreibweise auflösen und anschließend das Dezimalkomma für Prozentwerte im Text verschieben. Einen Wert unterhalb der bisherigen Anzeigegrenze im DOM-Test abdecken.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-03b",
+      "schwere": "schwer",
+      "titel": "Die angezeigte Mindestabdeckung liegt über der wirksamen Grenze",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 66,
+      "beleg": "Das Fertigkriterium verlangt „angezeigte Mindestabdeckung = Grenze in `datenblattNote`“. Mit `abdeckung_mindest = 0.704000004` zeigt die Methodik „Unter 70,4000004 % Abdeckung gibt es keine Note“. Bei `0.7040000035` Abdeckung (70,40000035 %) liefert `datenblattNote(70, 0.7040000035, db)` trotzdem `58.08000007`. `bewertung.js:117` prüft gegen `db.abdeckung_mindest - EPS`, mit `EPS = 1e-9` aus Zeile 23. Der DOM-Test prüft einen Wert außerhalb des Toleranzbereichs und den konfigurierten Grenzwert.",
+      "auswirkung": "Im Toleranzbereich erscheint eine Note, obwohl die Methodik für dieselbe Abdeckung keine Note ankündigt.",
+      "vorschlag": "Die wirksame Grenze aus derselben Berechnung wie `datenblattNote` beziehen und den konfigurierten Regelwert bei Bedarf separat ausweisen. Den Vergleich innerhalb des Toleranzbereichs testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-03a",
+      "schwere": "schwer",
+      "titel": "Die Summenangabe widerspricht weiterhin den sichtbaren Grundgewichten",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 38,
+      "beleg": "Das Fertigkriterium lautet „Grundgewichte nennen die Einzelrundung, keine Summenangabe, die der Anzeige widerspricht.“ Mit Bildtechnik-Grundgewicht 31 zeigt die DOM-Probe die Anteile 31, 15, 10, 10, 10, 8, 5, 5, 4 und 3 Prozent. Das ergibt sichtbar 101 %. Der Text behauptet weiterhin „zusammen 100 % (einzeln auf ganze Prozent gerundet)“. Der neue Test erwartet genau diesen Text.",
+      "auswirkung": "Der Rundungshinweis ist vorhanden, aber die Summenangabe lässt offen, dass sie sich auf die ungerundeten Werte bezieht.",
+      "vorschlag": "Die Summenangabe streichen und den Rundungshinweis beibehalten. Im DOM-Test die sichtbaren 101 % und den dazu passenden Hinweis prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "P2b-02 – Einordnung als bewusste Entscheidung bestätigt. Die verbleibenden Zahlen zur Punkteskala sind von r3 ausgenommen. Die Abweichungen bei Abdeckungsgrenze und Gewichtssumme sind in den offenen Befunden erfasst."
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung der benannten Korrekturen und Fehlerklassen. Für P2b-02 enthält die Einordnung keine separate Klassenangabe. Geprüft wurde die im r3-Auftrag formulierte Frage nach fest eingetragenen Regel- und Rechenzahlen. P2b-01, P2b-04 und P2b-05 wurden nicht erneut bewertet. P2a-2, Commit-Hook und Browsertests lagen außerhalb dieser Nachprüfung. Die Zusatzproben liefen im DOM-Ersatz."
+}
