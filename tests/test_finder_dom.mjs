@@ -87,7 +87,8 @@ async function starte(hash = "", daten = BEISPIEL, preise = null, extra = {}) {
   kontext.window.KBBewertung = kontext.self.KBBewertung;
   for (const d of OBERFLAECHE) vm.runInContext(fs.readFileSync(path.join(ORDNER, d), "utf8"), kontext, { filename: d });
   await warte();
-  return { dok, ort, geschichte, zurueck: async h => { ort.hash = h; for (const f of hoerer.popstate || []) f(); await warte(); } };
+  return { dok, ort, geschichte, zurueck: async h => { ort.hash = h; for (const f of hoerer.popstate || []) f(); await warte(); },
+    hashWechsel: async h => { ort.hash = h; for (const f of hoerer.hashchange || []) f(); await warte(); } };
 }
 
 test("Quelltext: kein innerHTML, Links nur mit noopener noreferrer", () => {
@@ -1583,4 +1584,15 @@ test("P0: Router-Ziel s=methodik ohne und mit Kategorie", async () => {
   // unbekanntes Ziel bleibt wie bisher: Budget
   const falsch = await starte("#k=fernseher&s=unsinn");
   assert.ok(text(falsch.dok.body).includes("Wie viel möchtest du höchstens ausgeben?"));
+});
+
+// Codex P0-03 (r1): Der Router reagiert auf hashchange, nicht nur auf popstate
+test("Codex P0-03: Hashwechsel von der geöffneten Startseite zu #s=methodik zeichnet die Methodik", async () => {
+  const { dok, hashWechsel } = await starte("");
+  assert.equal(text(dok.body).includes("So bewerten wir"), false);
+  await hashWechsel("#s=methodik");
+  const h1 = alle(dok.body).find(e => e.tagName === "H1");
+  assert.equal(text(h1), "So bewerten wir");
+  await hashWechsel("#k=fernseher&s=budget");
+  assert.notEqual(text(alle(dok.body).find(e => e.tagName === "H1")), "So bewerten wir");
 });
