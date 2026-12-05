@@ -34,6 +34,7 @@ Stand: 07.12.2026 · **Live:** gh-pages, App 8a8d759f8ce2 aus 8b07f2a (Korrektur
 - **Tests 8b07f2a:** DOM-Test klickt Kopfknöpfe und Rücksprünge im Ergebnis; `tests/test_finder_module.py` prüft jeden aufgerufenen Namen der 12 Finder-Module auf Bindung und jeden `F.ruf`-Namen auf einen Anbieter. Mutanten (Bindung fehlt, Tippfehler, Destrukturierung, karten.js ohne notenblatt) rot, mit Korrektur grün. Hook: 0 Fehler, 0 Warnungen. Bewertung: [bewertung-r1.md](docs/pruefungen/2026-12-07-zurueck-knopf/bewertung-r1.md).
 - **Live geprüft** (Service Worker abgemeldet, Caches geleert, 375 px): Kategorien, Zurück, Antworten ändern, Andere Kategorie führen richtig, auch per echtem Mausklick; Konsole ohne Fehler. Nicht geprüft: Android-Gerät. Veröffentlicht aus sauberem Worktree, weil der Hauptordner fremde, unkommittete Arbeit (Preis-Erneuerer) enthält.
 - **Hinweis:** Installierte App lädt die neue Fassung über „Neue Fassung bereit → Neu laden“.
+Stand: 05.12.2026 · Branch `claude/suspicious-franklin-ffae78`, letzter Commit 403ec51 (P2b r3), nicht gepusht · **Live:** gh-pages 4fcc12e, App 45d57fab49f2 aus 2bb6f47 (Finder D38) · origin/main = 6a802f4 (P0, gepusht von der D38-Sitzung mit Besitzerfreigabe) · Prüfstufe P2b: selbst geprüft, unabhängig geprüft bis 403ec51 (Codex medium r1–r3, r3 nicht bestanden: 2 behoben, 1 bewusst), nicht freigegeben.
 
 Stand: 05.12.2026 · **Live:** gh-pages c643d49, App 3e0b887e246a aus f749e0a (Finder P0 Teilung + D38-08) · origin/main = f749e0a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high D38-08 r1 bestanden ohne Befunde; P0 r1 eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (05.12.2026, „Nach Codex pushen und live stellen“).
 
@@ -145,7 +146,8 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 
 ## Offen
 
-- **Hilfetext D32** („Reicht die Spanne (oder der Punkt) eines Modells …“) live, vom Besitzer noch nicht freigegeben. Danach P0 und P2b (D30).
+- **P2b-R4:** Nach r3 ist die Schwelle KERN §4 erreicht. Offen ist nur P2b-03b (`EPS` in `app/finder/bewertung.js:117`, als bewusste Entscheidung eingeordnet). Der Besitzer hat am 05.12.2026 eine letzte, eng begrenzte Codex r4 freigegeben (nur `dezimal()` und Summentext aus 403ec51, [Auftrag](docs/pruefungen/2026-12-05-p2b/auftrag-r4.md)); bei Nichtbestehen keine r5, der Besitzer entscheidet.
+- **Hilfetext D32** („Reicht die Spanne (oder der Punkt) eines Modells …“) ist live und vom Besitzer noch nicht freigegeben.
 - P2a-2: einmaliger, nicht reproduzierter Fehlschlag `test_datei_an_kandidat_gebunden` im Mutantenlauf ([bewertung-r3.md](docs/pruefungen/2026-11-26-p2a2-bau/bewertung-r3.md)).
 - O13, O10, O5, O6, O7: Wortlaut im Verlauf; O12 entschieden (D28), Rechtsfrage Heimrechner offen.
 - Nicht auf echtem Android-Handy geprüft: Icons, Push-Zustellung, Besitzer-Merker.
@@ -154,9 +156,9 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 
 ## Frühere nächste Schritte (überholt)
 
-**Küchenmaschinen: erledigt und live (04.12.2026, siehe oben).** Alter Text: **Küchenmaschinen Codex:** Besitzer hat den Commit freigegeben (03.12.2026); nur Küchenmaschinen-Teile committet (finder.js nur Gruppe „Küche“, Symbole, Stufennamen; datenbank.py nur HERSTELLERSHOPS; D34- und Bewegungs-Teile bleiben unkommittet). Danach Codex medium mit [Auftrag](docs/pruefungen/2026-12-03-kuechenmaschinen/auftrag.md), Basis 6fd7260 (Finder-Look-Paketcommit). Fertig: Codex ohne Blocker, Urteil bewertet, nicht gepusht.
-
-**Finder-Look abschließen:** Paket geprüft (Codex r1–r4, F08 durch Zusammenfassen behoben); Push nur auf Auftrag des Besitzers. Nächste Stufe: Bewegung (Pauli-Muster) mit F04/F05/F06 aus bewertung-r2/r3. Parallel offen: Freigabe Hilfetext D32, danach P0 und P2b (D30).
+**P2b abschließen:** Codex r4 (eng, freigegeben 05.12.2026) läuft; Einordnung in `bewertung-r4.md`. P2b-03b in [bewertung-r3.md](docs/pruefungen/2026-12-05-p2b/bewertung-r3.md) bleibt bewusst gelassen. Nach r4 bzw. Besitzerentscheidung: den Branch auf origin/main rebasen (P0 steht dort schon). Danach braucht der Push eine Veröffentlichungsprüfung (kritisch, Codex high, Basis 6a802f4) und die Freigabe des Besitzers. D38-08 (`ansichten/bewegung.js`) liegt bei der D38-Sitzung.
+Fertig, wenn: die Entscheidung in `bewertung-r3.md` steht, der Hook grün ist und die Veröffentlichungsprüfung ohne Blocker durch ist. Kein Push ohne Auftrag.
+Lesen: `docs/pruefungen/2026-12-05-p2b/bewertung-r3.md`, `app/finder/ansichten/methodik.js`, `app/finder/bewertung.js` (Zeile 117).
 
 ## Wegweiser
 
