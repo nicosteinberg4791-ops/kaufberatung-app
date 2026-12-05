@@ -182,7 +182,8 @@ class Bewerten(unittest.TestCase):
                                              QUELLEN["www.alternate.de"])[0], "entfaellt")
         g = job("v", "www.galaxus.de", "https://www.galaxus.de/de/s2/product/x-37855289", 200.0, ["0622356270366"])
         gt = vorlage("galaxus_ninja.html")
-        for typ, soll in (("MARKETPLACE", "entfaellt"), ("REFURBISHED", "entfaellt"), ("SONDERFALL", "verworfen")):
+        # N1-05: REFURBISHED ohne belegten Shop-Verkäufer (Galaxus-JSON-LD nennt keinen) ist unklar, nicht „entfällt“
+        for typ, soll in (("MARKETPLACE", "entfaellt"), ("REFURBISHED", "verworfen"), ("SONDERFALL", "verworfen")):
             with self.subTest(typ=typ):
                 self.assertEqual(pe.bewerten(gt.replace('"shopOfferType":"RETAIL"', f'"shopOfferType":"{typ}"'), g,
                                              QUELLEN["www.galaxus.de"])[0], soll)
@@ -262,7 +263,7 @@ class NachpruefungR2(unittest.TestCase):
             with self.subTest(offers=offers[-40:]):
                 st, p, grund, _ = pe.bewerten(seite % (NINJA, offers), j, q)
                 self.assertEqual((st, p), ("verworfen", None))
-                self.assertIn("mehrdeutig", grund)
+                self.assertIn("kein Preis", grund)   # N1-03: die ganze Angebotsform ist ungeklärt
         # Gegenprobe: nur auflösbare Angebote
         self.assertEqual(pe.bewerten(seite % (NINJA, '{"@type":"AggregateOffer","offers":[%s]}' % gut), j, q)[:2],
                          ("erneuert", 110.0))
@@ -421,7 +422,7 @@ class NachpruefungR3(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertEqual(pe.bewerten(seite, self.G, q)[0], "verworfen")
         # Gegenprobe: geschlossene Elemente davor stören nicht
-        davor = "<textarea>a</textarea><!-- k --><template><p>x</p></template><noscript>n</noscript><script>1</script>"
+        davor = "<textarea>a</textarea><!-- k --><noscript>n</noscript><script>1</script>"   # N1-02: ohne template
         self.assertEqual(pe.bewerten(t[:i] + davor + t[i:], self.G, q)[:2], ("erneuert", 202.54))
 
     def test_r3_02_mms_rohtext(self):
@@ -437,6 +438,59 @@ class NachpruefungR3(unittest.TestCase):
                             ("Fundstelle danach", t[:k] + "<p>__PRELOADED_STATE__</p>" + t[k:])):
             with self.subTest(name=name):
                 self.assertEqual(pe.bewerten(seite, j, q)[0], "verworfen")
+
+
+    # ---- Codex n1 (05.12.2026): strenge Korrekturen N1-02 bis N1-05; N1-01 in test_shopabfrage.D36Abruf ----
+    def test_n1_02_template_vor_zustand(self):
+        for name_v, j, q, anker, soll in (
+                ("galaxus_ninja.html", self.G, QUELLEN["www.galaxus.de"], '<script id="__NEXT_DATA__"', 202.54),
+                ("saturn_ninja.html", job("v", "www.saturn.de", SA + "1.html", 200.0, [NINJA]), QUELLEN["www.saturn.de"],
+                 "<script>window.__PRELOADED_STATE__", 219.99)):
+            t = vorlage(name_v)
+            i = t.index(anker)
+            self.assertEqual(pe.bewerten(t, j, q)[:2], ("erneuert", soll))   # Gegenprobe: echte Seite
+            for name, davor in (("Kommentar schließt scheinbar", "<template/><!-- </template> -->"),
+                                ("geschlossene Vorlage", "<template><p>x</p></template>"),
+                                ("TEMPLATE groß", "<TEMPLATE></TEMPLATE>")):
+                with self.subTest(seite=name_v, name=name):
+                    self.assertEqual(pe.bewerten(t[:i] + davor + t[i:], j, q)[:2], ("verworfen", None))
+
+    def test_n1_03_angebotsform_als_ganzes(self):
+        agg = self.GUT.replace('"@type":"Offer"', '"@type":"AggregateOffer"')[:-1] + ',"offers":[%s]}' % self.GUT
+        for name, offers in (("Offer und Aggregat", "[%s,%s]" % (self.GUT, agg)),
+                             ("Offer und Text", '[%s,"#o2"]' % self.GUT),
+                             ("null", "null"), ("leere Liste", "[]"), ("leeres Objekt", "{}")):
+            with self.subTest(name=name):
+                self.assertEqual(self.alt(offers)[:2], ("verworfen", None))
+        # zweites Produkt gleicher EAN mit offers null neben einem gültigen Angebot
+        zwei = ('<script type="application/ld+json">[{"@type":"Product","gtin13":"%s","offers":%s},'
+                '{"@type":"Product","gtin13":"%s","offers":null}]</script>') % (NINJA, self.GUT, NINJA)
+        j, q = job("v", "www.alternate.de", AL + "1", 100.0, [NINJA]), QUELLEN["www.alternate.de"]
+        self.assertEqual(pe.bewerten(zwei, j, q)[:2], ("verworfen", None))
+        self.assertEqual(pe.bewerten(zwei.replace(',"offers":null', ''), j, q)[:2], ("erneuert", 110.0))  # ohne Schlüssel
+        self.assertEqual(self.alt("[%s,%s]" % (self.GUT, self.GUT))[:2], ("erneuert", 110.0))   # Liste nur aus Offer
+
+    def test_n1_04_verkaeufer_ohne_namen(self):
+        aus = self.GUT.replace("InStock", "OutOfStock")
+        for name, seller in (("Referenz", '[{"name":"ALTERNATE"},{"@id":"#haendler"}]'),
+                             ("nur Referenz", '{"@id":"#haendler"}'), ("leerer Name", '{"name":" "}'),
+                             ("Zahl", "7"), ("leere Liste", "[]"), ("leerer Text", '""')):
+            for art, o in (("ausverkauft", aus), ("lieferbar", self.GUT)):
+                with self.subTest(name=name, art=art):
+                    self.assertEqual(self.alt(o.replace('{"name":"ALTERNATE"}', seller))[:2], ("verworfen", None))
+        self.assertEqual(self.alt(aus.replace('{"name":"ALTERNATE"}', '[{"name":"ALTERNATE"},"Alternate"]'))[0],
+                         "entfaellt")   # Gegenprobe: nur erlaubte Namen
+        self.assertEqual(self.alt(aus.replace('{"name":"ALTERNATE"}', "null"))[0], "verworfen")   # null = kein Verkäufer
+
+    def test_n1_05_galaxus_gebraucht_nur_mit_verkaeufer(self):
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        ref = t.replace('"shopOfferType":"RETAIL"', '"shopOfferType":"REFURBISHED"')
+        self.assertEqual(pe.bewerten(ref, self.G, q)[0], "verworfen")
+        k = ref.index('"offers": {"@type": "Offer"') + len('"offers": {')
+        mit = ref[:k] + '"seller": {"name": "Galaxus"}, ' + ref[k:]
+        self.assertEqual(pe.bewerten(mit, self.G, q)[0], "entfaellt")   # Gegenprobe: Shop als Verkäufer belegt
+        markt = t.replace('"shopOfferType":"RETAIL"', '"shopOfferType":"MARKETPLACE"')
+        self.assertEqual(pe.bewerten(markt, self.G, q)[0], "entfaellt")   # D36 E5b unverändert
 
 
 class Lauf(unittest.TestCase):

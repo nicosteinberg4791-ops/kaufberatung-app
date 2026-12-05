@@ -66,6 +66,7 @@ TIMEOUT = 25
 ENTFALL_LIEFERBAR = {"OutOfStock", "SoldOut", "Discontinued", "PreOrder", "PreSale", "BackOrder", "InStoreOnly"}
 ENTFALL_ZUSTAND = {"UsedCondition", "RefurbishedCondition", "DamagedCondition"}
 ENTFALL_GALAXUS = {"MARKETPLACE": "marktplatz", "REFURBISHED": "gebraucht"}
+VERKAEUFER_UNKLAR = "(Verkäufer ohne lesbaren Namen)"   # N1-04
 MAX_BYTES = 6_000_000
 # Sperrseitenerkennung (D7-03, D7-11, D7-17): HTML wird mit html.parser zerlegt in sichtbaren Text, Attributwerte
 # aktiver Elemente und Inhalt aktiver Inline-Skripte. Inhalte in <template>, <noscript>, Kommentaren und Skriptstrings
@@ -182,24 +183,22 @@ def angebote_von(p):
       Liste von Offer ist.
     Jeder andere vorhandene Eintrag (Verweis als Text, Zahl, false, Liste, verschachteltes oder preisführendes
     Aggregat, fremder Typ) wird nie still verworfen, sondern als leeres Angebot {} weitergegeben; pruefe_angebot wertet
-    es als ungeklärt („kein Preis“). Fehlt offers (oder null), gibt es keine Angebote."""
-    if "offers" not in p or p.get("offers") is None:
+    es als ungeklärt („kein Preis“). Nur ein fehlender Schlüssel offers heißt „keine Angebote“.
+    N1-03: offers wird als Ganzes eingeordnet. Passt es auf keine der Formen (auch null, leere Liste, eine Liste mit
+    einem Aggregat oder einem fremden Eintrag), ist das Ergebnis genau ein ungeklärtes Angebot [{}]."""
+    if "offers" not in p:
         return []
     roh = p["offers"]
-    out = []
-    for o in (roh if isinstance(roh, list) else [roh]):
-        if _einzelangebot(o):
-            out.append(o)
-        elif _genau_typ(o, "AggregateOffer") and set(o) <= AGGREGAT_SCHLUESSEL:
-            innen = o.get("offers")
-            innen = [innen] if isinstance(innen, dict) else innen
-            if isinstance(innen, list) and innen:
-                out += [x if _einzelangebot(x) else {} for x in innen]
-            else:
-                out.append({})
-        else:
-            out.append({})
-    return out
+    if _einzelangebot(roh):
+        return [roh]
+    if isinstance(roh, list) and roh and all(_einzelangebot(x) for x in roh):
+        return list(roh)
+    if _genau_typ(roh, "AggregateOffer") and set(roh) <= AGGREGAT_SCHLUESSEL:
+        innen = roh.get("offers")
+        innen = [innen] if isinstance(innen, dict) else innen
+        if isinstance(innen, list) and innen and all(_einzelangebot(x) for x in innen):
+            return list(innen)
+    return [{}]
 
 
 def zahl(x):
@@ -251,14 +250,16 @@ def preis_von(o):
 
 
 def verkaeufer_alle(o):
-    """R2-01: alle im JSON-LD genannten Verkäufernamen (leere Namen ausgelassen)."""
-    s = o.get("seller")
+    """R2-01: alle im JSON-LD genannten Verkäufernamen. N1-04: Fehlt seller ganz (oder null), gibt es keine Namen.
+    Jede andere Angabe ohne lesbaren Namen (Referenz {"@id": …}, leerer Name, Zahl, leere Liste) wird zu
+    VERKAEUFER_UNKLAR; dieser Name ist nie erlaubt, das Angebot wird also als fremd verworfen (nie „entfällt“)."""
+    if o.get("seller") is None:
+        return []
+    s = o["seller"]
     out = []
-    for x in (s if isinstance(s, list) else [s]):
-        n = x.get("name") if isinstance(x, dict) else x if isinstance(x, str) else None
-        n = str(n or "").strip()
-        if n:
-            out.append(n)
+    for x in (s if isinstance(s, list) and s else [s]):
+        n = x.get("name") if isinstance(x, dict) else x
+        out.append(n.strip() if isinstance(n, str) and n.strip() else VERKAEUFER_UNKLAR)
     return out
 
 
@@ -365,16 +366,8 @@ def _vorlauf_frei(vorne):
         name = m.group(1).lower()
         if name == "plaintext":
             return False
-        if name == "template":   # Inhalt wird normal zerlegt, Vorlagen können verschachtelt sein
-            tiefe = 1
-            for t in re.finditer(r"<(/?)template(?=[\s/>])", vorne[m.end():], re.I):
-                tiefe += -1 if t.group(1) else 1
-                if tiefe == 0:
-                    pos = m.end() + t.end()
-                    break
-            else:
-                return False
-            continue
+        if name == "template":   # N1-02: Vorlagengrenzen sind im Rohtext nicht sicher zu bestimmen → kein Nachweis
+            return False
         schluss = re.compile(rf"</{name}(?=[\s/>])", re.I).search(vorne, m.end())
         if not schluss or (name == "script" and "<!--" in vorne[m.end():schluss.start()]):
             return False
@@ -580,7 +573,8 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
         if f is None:
             daten["verkaeufer"] = None
         elif f[0] != "RETAIL":
-            if f[0] in ENTFALL_GALAXUS:
+            # N1-05: „gebraucht“ nur mit belegtem Shop-Verkäufer (alle Namen erlaubt, da fremd leer); Marktplatz nach D36 E5b
+            if f[0] in ENTFALL_GALAXUS and (ENTFALL_GALAXUS[f[0]] != "gebraucht" or alle_verk):
                 daten["entfall"] = ENTFALL_GALAXUS[f[0]]
             return False, f"Angebot nicht vom Shop ({f[0]}, Seitenzustand)", daten
         elif not betrag_ok(preis) or abs(f[1] - preis) > 0.005:
@@ -824,6 +818,20 @@ class UnklarerRahmen(http.client.HTTPException):
 SPERR_STATUS = (401, 403, 429, 503)   # nie umgehen: Quelle bzw. Domain für den Lauf gesperrt
 
 
+class _ZeilenMerker:
+    """N1-01: reicht readline durch und merkt die zuletzt gelesene Zeile; alles andere geht an die Quelle."""
+
+    def __init__(self, fp):
+        self._fp, self.letzte = fp, None
+
+    def readline(self, *a):
+        self.letzte = self._fp.readline(*a)
+        return self.letzte
+
+    def __getattr__(self, name):
+        return getattr(self._fp, name)
+
+
 class _StrengeAntwort(http.client.HTTPResponse):
     """D7-02/D7-16: Antwortende muss eindeutig belegt sein. Erlaubt sind genau zwei Rahmen:
     - Content-Length (ohne Transfer-Encoding): gelesene Länge wird in abrufen() verglichen;
@@ -834,8 +842,12 @@ class _StrengeAntwort(http.client.HTTPResponse):
     `test_d7_02_gekuerzte_200_antwort` sichert das Verhalten ab, falls sich die Interna ändern."""
 
     def begin(self):
+        roh_fp = self.fp
+        self.fp = _ZeilenMerker(roh_fp)   # N1-01: letzte Kopfzeile merken (http.client meldet EOF vor Kopfende nicht)
         try:
             super().begin()
+            if self.fp.letzte not in (b"\r\n", b"\n"):
+                raise http.client.IncompleteRead(b"")   # Kopf ohne abschließende Leerzeile
         except Exception as e:
             # R3-01: Ist der Status schon gelesen und ein Sperr- oder Serverstatus, wird jeder weitere Lesefehler
             # (Headerparser, Zeitüberschreitung, Verbindungsabbau) zur Sperre mit diesem Status, ohne Wiederholung.
@@ -846,6 +858,8 @@ class _StrengeAntwort(http.client.HTTPResponse):
                     and not isinstance(getattr(e, "status", None), int):
                 e.status = st   # R2 (D36-02): gelesenen Status weitergeben
             raise
+        finally:
+            self.fp = roh_fp
         werte = self.headers.get_all("Transfer-Encoding") or []
         laenge = self.headers.get_all("Content-Length") or []
         if werte:

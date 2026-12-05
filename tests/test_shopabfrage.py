@@ -1144,6 +1144,16 @@ class D36Abruf(unittest.TestCase):
                     self.send_header("Content-Length", "0")
                     self.end_headers()
                     return
+                if self.path.startswith("/eof_"):   # N1-01: Status und eine Kopfzeile, dann Verbindungsende ohne Leerzeile
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    self.wfile.write(b"HTTP/1.1 %s X\r\nX-A: 1\r\n" % self.path[-3:].encode())
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return
                 if self.path.startswith("/stillstand_"):   # R3-01: Status gelesen, dann bleibt der Kopf stehen
                     if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
                         self.send_response(404)
@@ -1228,6 +1238,22 @@ class D36Abruf(unittest.TestCase):
                     s.abrufen(self.basis + "/stillstand_" + status)
                 self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
                 self.assertEqual(len(self.treffer), anzahl, self.treffer)   # Sperre: keine Wiederholung
+
+    def test_n1_01_kopf_ohne_abschluss(self):
+        import preis_erneuern as pe
+        for status, sperrt in (("502", True), ("500", True), ("429", True), ("503", True), ("404", False), ("200", False)):
+            with self.subTest(status=status):
+                self.treffer.clear()
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + "/eof_" + status)
+                self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+                self.assertEqual(len(self.treffer), 1, self.treffer)   # Rahmen unklar: keine Wiederholung
+        sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
+        import abruf
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            abruf.einmal_abrufen(self.basis + "/eof_502")
+        self.assertIn("HTTP 502", str(k.exception))
 
     def test_r3_01_datenpflege_stillstand(self):
         sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))

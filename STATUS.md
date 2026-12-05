@@ -36,7 +36,8 @@ Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Doku, Bau f36
 - **Codex r2 (f1ced37):** nicht bestanden (schwer 5, mittel 3; D36-01/07 geschlossen), alle bestätigt; Korrekturen r2: Status aus Headerfehler, nur schema.org-Werte für Entfall, unauflösbare Angebote = ungeklärt, Galaxus-Zustand nur echtes Skript, alle Verkäufer, App: Dateistand und genaue Schlüssel, `#` in `url_erlaubt`. 12 Mutanten rot, Original grün; bewertung-r2.md.
 - **Codex r3 (13d07f4, letzte Runde):** nicht bestanden (schwer 4, mittel 1; D36-03/05/06 geschlossen), alle bestätigt. Besitzer (04.12.): „Neuansatz als Paket“ → Positivliste der Angebotsformen, Verkäufer vor Entfall, Seitenzustand per Rohtext, Sperre bei jedem Lesefehler nach Sperrstatus (D36-Nachtrag). 16 Mutanten rot, Original grün; Python 397 OK; Node 70/71 (P2a-2 (37) vergleicht mit `origin/gh-pages`, das schon die Küchenmaschinen enthält: erledigt sich mit dem Rebase). bewertung-r3.md.
 - **Rebase (Besitzer 05.12.2026):** Branch vor der Prüfung auf `main` 770e31a rebased (r3-Stand 13d07f4 → 2f86d18; D36/D37 vor D38), weil der Commit-Hook sonst am Node-Test P2a-2 (37) gegen das neue `origin/gh-pages` scheiterte.
-- **Nächster Schritt:** Codex-Prüfung Neuansatz (`auftrag-n1.md`, Basis 2f86d18) bewerten. Kein Push ohne Besitzer.
+- **Codex n1 (1ae76c7, Runde 4):** nicht bestanden (schwer 5; R3-04 geschlossen), eingeordnet in `bewertung-n1.md`. Besitzer (05.12.2026): „Streng korrigieren, Runde 5“ → offers als Ganzes, Verkäufer ohne Namen = fremd, `template` vor dem Seitenzustand = kein Nachweis, Galaxus REFURBISHED ohne Verkäufer kein Entfall, Kopf ohne Abschluss = unklarer Rahmen; 6 neue Mutanten rot.
+- **Nächster Schritt:** Codex-Runde 5 (`auftrag-n2.md`, Basis 1ae76c7) bewerten. Kein Push ohne Besitzer.
 
 ## In Arbeit (03.12.2026, Küchenmaschinen ins Schema, committet, Codex offen)
 
