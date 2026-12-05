@@ -1,0 +1,30 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Commit 2007c047e95f9792617ed600bcf0a1610906b3de erfüllt das Datenschutzkriterium für die Veröffentlichung nicht.",
+  "befunde": [
+    {
+      "id": "V-01",
+      "schwere": "schwer",
+      "titel": "Versioniertes Prüfprotokoll enthält einen lokalen Pfad",
+      "datei": "docs/pruefungen/2026-12-05-p2b/codex-erst-20261205-084840.stderr.txt",
+      "zeile": 3,
+      "beleg": "Die hinzugefügte Zeile beginnt mit „In“ und enthält den absoluten Windows-Pfad zum Prüfskript einschließlich des Benutzernamens. Das verletzt das Fertigkriterium „Versionierte Dateien im Diff: keine Zugangsdaten, keine persönlichen Daten (Personennamen, private Mailadressen, lokale Pfade, Konto-URLs).“",
+      "auswirkung": "Bei Veröffentlichung des Quellstands werden Benutzername und lokale Verzeichnisstruktur im öffentlichen Git-Verlauf einsehbar.",
+      "vorschlag": "Den Pfad im Prüfprotokoll durch einen Platzhalter ersetzen und vor der Veröffentlichung prüfen, dass der Stand samt zu veröffentlichender Historie den Originalpfad nicht enthält.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "V-02",
+      "schwere": "mittel",
+      "titel": "Tastatur-Sprunglink verlässt die Methodikseite",
+      "datei": "app/finder/finder.js",
+      "zeile": 210,
+      "beleg": "Der Link „Zum Inhalt springen“ in app/finder/index.html, Zeile 18, setzt den Hash auf #inhalt. Im DOM-Testaufbau wechselt dadurch die Überschrift von „So bewerten wir“ zu „Was suchst du?“. Beim Einstieg über #k=fernseher&s=methodik&b=900&a=zweck.spiele verliert auch der Leistenlink Kategorie, Budget und Antwort. Erwartet ist ein Sprung zum Hauptinhalt der geöffneten Methodikseite.",
+      "auswirkung": "Wer die Kopfzeile per Tastatur überspringt, landet bei der Kategorienwahl und braucht Browser-Zurück, um die Methodik mit dem vorherigen Zustand wiederherzustellen.",
+      "vorschlag": "Beim Aktivieren des Sprunglinks den Hauptinhalt fokussieren und dorthin scrollen, während der Routing-Hash erhalten bleibt. Den Ablauf mit einer Methodikadresse samt Budget und Antwort testen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Finder-DOM 79/79 bestanden. Der kombinierte Node-Lauf ergab 142/147 bestandene Tests. Fünf Tests brachen mit EPERM beim Anlegen von Temp-Verzeichnissen ab. Gesamtsuite und Python-Bau blieben offen, da beide Dateien schreiben und der Python-Launcher keine Installation findet. Die Prüfung am Commit bestätigte 14 versionierte Skriptverweise in Ladereihenfolge und kein ratgeber.html im Diff. Installation, Cachewechsel und Offline-Abruf wurden im Speicher simuliert. Ein eigener Browsertest bei 375 px und mit reduzierter Bewegung steht aus."
+}
