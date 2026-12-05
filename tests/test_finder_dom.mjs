@@ -52,7 +52,7 @@ function neuesDokument() {
   dok.createTextNode = t => new Text(String(t));
   dok.body = new Element("body", dok);
   dok.getElementById = id => alle(dok.body).find(e => e.id === id) || null;
-  for (const id of ["inhalt", "datenstand", "ablage", "m-kappung"]) { const e = dok.createElement(id === "inhalt" ? "main" : "div"); e.setAttribute("id", id); dok.body.appendChild(e); }
+  for (const id of ["inhalt", "datenstand", "ablage", "m-kappung", "leiste-methodik"]) { const e = dok.createElement(id === "inhalt" ? "main" : "div"); e.setAttribute("id", id); dok.body.appendChild(e); }
   return dok;
 }
 function alle(k, l = []) { for (const c of k.childNodes) if (c.nodeType === 1) { l.push(c); alle(c, l); } return l; }
@@ -692,7 +692,7 @@ test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei wenig
   const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].split(",").map(x => x.trim()), dekl: m[2] }));
   const regel = (sel, muster) => regeln.find(r => r.sel.includes(sel) && muster.test(r.dekl));
-  for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".methode"]) {
+  for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".gewichte-mehr"]) {
     assert.ok(regel(bereich + " summary::after", /content: ""/), "Marke fehlt: " + bereich);
     // D29-03 (Codex r1): offen um 180° gedreht, zu ohne Drehung – nicht nur „irgendein transform“
     assert.ok(regel(bereich + "[open] > summary::after", /transform: rotate\(180deg\)/), "offen nicht um 180° gedreht: " + bereich);
@@ -705,7 +705,7 @@ test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei wenig
   // alle Aufklappbereiche der Oberfläche sind abgedeckt
   const js = oberflaecheQuelle() + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
   const klassen = new Set([...js.matchAll(/h\("details", \{ class: "([\w-]+)"/g), ...js.matchAll(/<details class="([\w-]+)"/g)].map(m => m[1]));
-  assert.deepEqual([...klassen].sort(), ["hz-mehr", "methode", "note-herkunft", "regler-mehr"]);
+  assert.deepEqual([...klassen].sort(), ["gewichte-mehr", "hz-mehr", "note-herkunft", "regler-mehr"]);
 });
 
 /* D29-04 (Codex r1): Im Windows-Kontrastmodus ersetzt der Browser Hintergrundfarben; der maskierte Winkel (background: currentColor)
@@ -715,7 +715,7 @@ test("D29-04: Auf/Zu-Marke im Kontrastmodus in Systemfarbe, an allen vier Bereic
   const block = (css.match(/@media \(forced-colors: active\) \{([\s\S]*?)\n\}/) || [])[1];
   assert.ok(block, "Regel für den Kontrastmodus fehlt");
   const regeln = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].split(",").map(x => x.trim()), dekl: m[2] }));
-  for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".methode"]) {
+  for (const bereich of [".regler-mehr", ".hz-mehr", ".note-herkunft", ".gewichte-mehr"]) {
     const r = regeln.find(r => r.sel.includes(bereich + " summary::after"));
     assert.ok(r, "Bereich fehlt im Kontrastmodus: " + bereich);
     assert.match(r.dekl, /forced-color-adjust: none/, "Browser überschreibt sonst den Hintergrund: " + bereich);
@@ -1662,6 +1662,138 @@ test("P0: Router-Ziel s=methodik ohne und mit Kategorie", async () => {
   // unbekanntes Ziel bleibt wie bisher: Budget
   const falsch = await starte("#k=fernseher&s=unsinn");
   assert.ok(text(falsch.dok.body).includes("Wie viel möchtest du höchstens ausgeben?"));
+});
+
+/* ---------- P2b (D30): Notenblatt in drei Ebenen und Methodikseite ---------- */
+// Beispieldaten mit Gewichtsfassung, Quelle und Belegen (Vorlage bleibt unverändert, Entwurf §5)
+function mitBelegen() {
+  const d = JSON.parse(BEISPIEL);
+  const k = d.kategorien.find(x => x.id === "fernseher");
+  k.gewichte_version = { nummer: 1, stand: "2026-11-26" };
+  k.quellen = { hersteller: { titel: "Datenblatt <b>Hersteller</b>", url: "https://example.org/datenblatt", gelesen: "2026-11-20" } };
+  for (const m of k.modelle) m.belege = Object.fromEntries(Object.keys(m.werte).map(f => [f, "hersteller"]));
+  return d;
+}
+const empfehlung = dok => klassen(dok, "empfehlung")[0];
+
+test("P2b: Notenblatt Ebene 2 – Anteile aus notenblatt() (Summe 100), Teilpunkte, fehlende Werte", async () => {
+  const d = mitBelegen();
+  for (const m of d.kategorien.find(k => k.id === "fernseher").modelle) { delete m.werte.tuner_triple; delete m.teilpunkte.tuner_triple; }
+  const { dok } = await starte("#k=fernseher&s=ergebnis&a=zweck.spiele", JSON.stringify(d));
+  const zeilen = alle(empfehlung(dok)).filter(e => e.className.split(/\s+/).includes("hz"));
+  assert.ok(zeilen.length >= 6, "Merkmale offen und eingeklappt");
+  // Anteile wie bewertung.js notenblatt (gerundet angezeigt), Summe der ungerundeten Anteile 100
+  const B = bewertung();
+  const daten = B.datenPruefen(JSON.parse(JSON.stringify(d)));
+  const kat = daten.kategorien.find(k => k.id === "fernseher");
+  const r = B.auswerten(kat, daten.regeln, { antworten: { zweck: "spiele" } });
+  const nb = B.notenblatt(kat, daten.regeln, r.empfehlung, { zweck: "spiele" }, {});
+  assert.equal(Math.round(nb.merkmale.reduce((s, z) => s + z.anteil, 0)), 100);
+  assert.deepEqual(zeilen.map(z => text(alle(z).find(e => e.className === "hz-name"))), nb.merkmale.map(z => z.name));
+  assert.deepEqual(zeilen.map(z => text(alle(z).find(e => e.className === "hz-anteil"))),
+    nb.merkmale.map(z => z.anteil < 0.5 ? "zählt unter 1 %" : "zählt " + Math.round(z.anteil) + " %"));
+  const fehlt = zeilen.filter(z => z.className === "hz fehlt");
+  assert.ok(fehlt.length >= 1);
+  for (const z of fehlt) assert.equal(alle(z).some(e => e.className === "hz-quelle"), false, "fehlender Wert ohne Quelle");
+});
+
+test("P2b: Notenblatt Ebene 3 – Quelle als Text-Link mit Lesedatum, Fassung, Methodiklink mit Zustand", async () => {
+  const { dok } = await starte("#k=fernseher&s=ergebnis&b=900&a=zweck.spiele", JSON.stringify(mitBelegen()));
+  const quellen = alle(empfehlung(dok)).filter(e => e.className === "hz-quelle");
+  assert.ok(quellen.length >= 5);
+  const a = alle(quellen[0]).find(e => e.tagName === "A");
+  assert.equal(text(a), "Datenblatt <b>Hersteller</b>", "Titel nur als Text");
+  assert.equal(a.getAttribute("href"), "https://example.org/datenblatt");
+  assert.equal(a.getAttribute("rel"), "noopener noreferrer");
+  assert.match(text(quellen[0]), /gelesen am 20\.11\.2026$/);
+  const fuss = alle(empfehlung(dok)).find(e => e.className === "hz-methodik");
+  assert.match(text(fuss), /^Gewichte: Fassung 1 vom 26\.11\.2026\. So bewerten wir$/);
+  const link = alle(fuss).find(e => e.tagName === "A");
+  assert.equal(link.getAttribute("href"), "#k=fernseher&s=methodik&b=900&a=zweck.spiele");
+  assert.equal(link.getAttribute("target"), null, "bleibt in der Seite");
+});
+
+test("P2b: Quelle, die die Datenprüfung verwirft, erscheint nicht (fremde Daten)", async () => {
+  const d = mitBelegen();
+  d.kategorien.find(k => k.id === "fernseher").quellen.hersteller.url = "http://example.org/unsicher";
+  const { dok } = await starte("#k=fernseher&s=ergebnis", JSON.stringify(d));
+  assert.equal(alle(empfehlung(dok)).some(e => e.className === "hz-quelle"), false);
+  assert.ok(alle(empfehlung(dok)).some(e => e.className.split(/\s+/).includes("hz")), "Merkmale bleiben");
+});
+
+test("P2b: „Bei anderer Antwort“ wie alternativen() ohne Rangaussage", async () => {
+  const { dok } = await starte("#k=fernseher&s=ergebnis&a=zweck.spiele");
+  const B = bewertung();
+  const daten = B.datenPruefen(JSON.parse(BEISPIEL));
+  const kat = daten.kategorien.find(k => k.id === "fernseher");
+  const antworten = { zweck: "spiele" };
+  for (const f of kat.fragen) if (!antworten[f.id] && f.antworten.some(x => x.id === "egal")) antworten[f.id] = "egal";
+  const r = B.auswerten(kat, daten.regeln, { antworten });
+  const alt = B.alternativen(kat, daten.regeln, r.empfehlung.modell, antworten, {});
+  assert.ok(alt.length >= 1, "Beispiel braucht mindestens eine Alternative");
+  const block = alle(empfehlung(dok)).find(e => e.className === "anders");
+  assert.ok(block);
+  const zeilen = alle(block).filter(e => e.tagName === "LI");
+  assert.equal(zeilen.length, alt.length);
+  zeilen.forEach((z, i) => {
+    assert.ok(text(z).startsWith(alt[i].frage_text + " „" + alt[i].antwort_text + "“: "), text(z));
+    const neu = alt[i].anzeige === null ? "keine Note" : alt[i].anzeige + " Punkte";
+    assert.ok(text(z).includes(neu + " ") || text(z).includes(neu + "."), text(z));
+    assert.ok(text(z).includes(" statt " + Math.round(r.empfehlung.note) + " Punkte."), text(z));
+  });
+  assert.equal(/Platz|Rang \d/.test(text(block)), false, "keine Rangaussage");
+});
+
+test("P2b: Methodikseite aus den Daten, Menü-Link, kein Fuß-Hinweis mehr", async () => {
+  const html = fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
+  assert.match(html, /<a class="leiste-link" id="leiste-methodik" href="#s=methodik">So bewerten wir<\/a>/);
+  assert.equal(/Wie wir bewerten|class="methode"/.test(html), false, "Fuß-Hinweis entfällt (E-P2-3)");
+  const d = mitBelegen();
+  d.regeln.datenblatt_abschlag.anker = 40;   // Zahlen kommen aus den Daten, nicht aus dem Text
+  const { dok } = await starte("#k=fernseher&s=methodik", JSON.stringify(d));
+  const t = text(dok.body);
+  assert.ok(t.includes("Note = 40 + (Rohwert − 40) × 0,85 − 3 − Abdeckungsabzug"), t.slice(0, 900));
+  assert.ok(t.includes("Unter 70 % Abdeckung gibt es keine Note"));
+  assert.ok(t.includes("etwa ± 8 Punkte"));
+  assert.ok(t.includes("Der Preis zählt nie in die Note."));
+  assert.ok(t.includes("steht das günstigere vorn"));
+  assert.ok(t.includes("Testergebnis (60 %) mit dem Rohwert aus dem Datenblatt (40 %)"));
+  const bloecke = klassen(dok, "gewichte-mehr");
+  assert.equal(bloecke.length, JSON.parse(BEISPIEL).kategorien.length);
+  assert.ok(text(bloecke[0]).startsWith("FernseherFassung 1 vom 26.11.2026"), "aktuelle Kategorie zuerst");
+  assert.equal(bloecke[0].getAttribute("open"), "", "aktuelle Kategorie offen");
+  assert.equal(bloecke[1].getAttribute("open"), null);
+  assert.ok(text(bloecke[1]).includes("ohne Fassungsangabe"));
+  for (const b of bloecke) assert.ok(text(b).includes("Testquelle: keine Primärquelle hinterlegt."), "F-3 a");
+  // Grundgewichte wie methodik() (Summe 100)
+  const B = bewertung();
+  const m = B.methodik(B.datenPruefen(JSON.parse(JSON.stringify(d))));
+  const g = m.kategorien.find(k => k.id === "fernseher").grundgewichte;
+  assert.equal(Math.round(g.reduce((s, x) => s + x.anteil, 0)), 100);
+  assert.deepEqual(alle(bloecke[0]).filter(e => e.className === "gewichte-name").map(text), g.map(x => x.name));
+});
+
+test("P2b: Testquelle, wenn hinterlegt, nur als Link mit Stand", async () => {
+  const d = mitBelegen();
+  d.kategorien.find(k => k.id === "fernseher").testquelle = { name: "Prüfstelle X", url: "https://example.org/test", methodik_url: "https://example.org/methodik", stand: "2026-10-01" };
+  const { dok } = await starte("#s=methodik", JSON.stringify(d));
+  const b = klassen(dok, "gewichte-mehr").find(e => text(e).startsWith("Fernseher"));
+  assert.ok(text(b).includes("Testquelle: Prüfstelle X (Stand 01.10.2026), Methodik der Quelle"), text(b));
+  const links = alle(b).filter(e => e.tagName === "A");
+  assert.deepEqual(links.map(a => a.getAttribute("href")), ["https://example.org/test", "https://example.org/methodik"]);
+  for (const a of links) assert.equal(a.getAttribute("rel"), "noopener noreferrer");
+});
+
+test("P2b: Leistenlink „So bewerten wir“ trägt den Zustand mit, auch beim Nachfüllen des Ergebnisses", async () => {
+  const { dok, zurueck } = await starte("#k=fernseher&s=ergebnis&b=900&a=zweck.spiele");
+  const l = () => dok.getElementById("leiste-methodik").getAttribute("href");
+  assert.equal(l(), "#k=fernseher&s=methodik&b=900&a=zweck.spiele");
+  await zurueck("#k=fernseher&s=ergebnis&b=500&a=zweck.spiele");   // gleicher Schirm, nur der Körper wird neu gefüllt
+  assert.equal(l(), "#k=fernseher&s=methodik&b=500&a=zweck.spiele");
+  await zurueck("#k=fernseher&s=methodik&b=500&a=zweck.spiele");
+  assert.ok(text(dok.body).includes("Zurück zum Ergebnis"));
+  await zurueck("");
+  assert.equal(l(), "#s=methodik", "ohne Kategorie bleibt der Link schlicht");
 });
 
 // Codex P0-03 (r1): Der Router reagiert auf hashchange, nicht nur auf popstate

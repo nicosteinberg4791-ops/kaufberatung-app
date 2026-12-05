@@ -1,39 +1,65 @@
-/* Notenblatt der Empfehlung (D25). P0: Aufrufplatz notenblatt(), darin die Punkteherkunft aus finder.js unverändert;
-   P2b füllt die drei Ebenen (Entwurf §9.8). */
+/* Notenblatt der Empfehlung in drei Ebenen (P2b, D25/D30; Entwurf §4, §9.5, §9.8).
+   Ebene 1: Zahl auf der Karte (karten.js, notenBlock). Ebene 2: je Merkmal Teilpunkte als Balken mit „zählt x %“
+   (anteil aus KBBewertung.notenblatt, Summe 100), fehlende als „nicht angegeben“, und „Bei anderer Antwort“ (nur
+   dieses Modell neu gerechnet, keine Rangaussage). Ebene 3: Wert mit Quelle (Titel als Link) und Lesedatum,
+   Gewichtsfassung und Link zur Methodikseite. Alles aus der bewerteten Zeile, keine zweite Rechnung. */
 (function (F) {
   "use strict";
-  const { PRIO_OFFEN, anteilText, h, prozent, wertText } = F;
+  const S = F.s;
+  const { B, PRIO_OFFEN, anteilText, antwortenWirksam, datum, h, link, prioFaktoren, prozent, wertText } = F;
+  const alsAdresse = F.ruf("alsAdresse");
 
-  /* G1: „Woher die Punkte kommen“: je wirksamem Merkmal (Beiträge und fehlende, nach Gewicht) Name, Anteil, Wert und
-     Teilpunkte als Balken in Tinte; fehlende Werte gestrichelt. Die 5 schwersten offen, der Rest eingeklappt. */
-  function punkteHerkunft(e, felder) {
-    const zeilen = (e.beitraege || []).map(b => ({ feld: b.feld, gewicht: b.gewicht, tp: b.teilpunkte }))
-      .concat((e.fehlend || []).map(f => ({ feld: f.feld, gewicht: f.gewicht, tp: null })))
-      .sort((a, b) => b.gewicht - a.gewicht);
-    if (!zeilen.length) return null;
-    const zeile = z => {
-      const f = felder[z.feld] || { name: z.feld, typ: "stufe" };
-      const fehlt = z.tp === null;
-      const tp = fehlt ? 0 : prozent(z.tp);
-      return h("li", { class: "hz" + (fehlt ? " fehlt" : "") }, [
-        h("p", { class: "hz-kopf" }, [h("span", { class: "hz-name", text: f.name }), h("span", { class: "hz-anteil", text: anteilText(z.gewicht) })]),
-        // G1-02: fehlende Werte zählen nicht als 0 Teilpunkte (bewertung.js nimmt sie aus dem Mittel)
-        h("div", { class: "hz-bahn", role: "img", "aria-label": fehlt ? "nicht angegeben" : Math.round(tp) + " von 100 Teilpunkten" },
-          fehlt ? [] : [h("span", { class: "hz-balken", style: "width:" + tp + "%" })]),
-        h("p", { class: "hz-fuss" }, [h("span", { class: "hz-wert", text: fehlt ? "nicht angegeben" : wertText(f, (e.modell.werte || {})[z.feld]) }),
-          h("span", { class: "hz-punkte", "aria-hidden": "true", text: fehlt ? "–" : String(Math.round(tp)) })]),
-      ]);
-    };
-    const offen = zeilen.slice(0, PRIO_OFFEN), rest = zeilen.slice(PRIO_OFFEN);
-    return h("section", { class: "herkunft", "aria-labelledby": "herkunft-titel" }, [
-      h("h3", { id: "herkunft-titel" }, ["Woher die Punkte kommen"]),
-      h("ul", { class: "hz-liste" }, offen.map(zeile)),
-      rest.length ? h("details", { class: "hz-mehr" }, [h("summary", { "data-fokus": "mehr-herkunft" }, ["Alle Merkmale (" + zeilen.length + ")"]), h("ul", { class: "hz-liste" }, rest.map(zeile))]) : null,
+  /* Ebene 2 und 3 je Merkmal; G1-02: fehlende Werte zählen nicht als 0 Teilpunkte */
+  function merkmalZeile(z, felder) {
+    const f = felder[z.feld] || { name: z.name, typ: "stufe", einheit: z.einheit };
+    const fehlt = !z.belegt;
+    const tp = fehlt ? 0 : prozent(z.teilpunkte);
+    const quelle = !fehlt && z.beleg ? link(z.beleg.url, z.beleg.titel, "textlink") : null;
+    if (quelle) quelle.setAttribute("aria-label", "Quelle für " + f.name + ": " + z.beleg.titel + " (öffnet neues Fenster)");
+    return h("li", { class: "hz" + (fehlt ? " fehlt" : "") }, [
+      h("p", { class: "hz-kopf" }, [h("span", { class: "hz-name", text: f.name }), h("span", { class: "hz-anteil", text: anteilText(z.anteil) })]),
+      h("div", { class: "hz-bahn", role: "img", "aria-label": fehlt ? "nicht angegeben" : Math.round(tp) + " von 100 Teilpunkten" },
+        fehlt ? [] : [h("span", { class: "hz-balken", style: "width:" + tp + "%" })]),
+      h("p", { class: "hz-fuss" }, [h("span", { class: "hz-wert", text: fehlt ? "nicht angegeben" : wertText(f, z.wert) }),
+        h("span", { class: "hz-punkte", "aria-hidden": "true", text: fehlt ? "–" : String(Math.round(tp)) })]),
+      quelle ? h("p", { class: "hz-quelle" }, ["Quelle: ", quelle, z.beleg.gelesen ? ", gelesen am " + datum(z.beleg.gelesen) : null]) : null,
     ]);
   }
 
-  /* Aufrufplatz für die Empfehlungskarte (Entwurf §9.8): P2b ruft hier KBBewertung.notenblatt(…) auf */
-  function notenblatt(e, kat, felder) { return punkteHerkunft(e, felder); }
+  /* „Bei anderer Antwort“: Note dieses Modells, wenn genau eine Antwort anders wäre (bewertung.js alternativen) */
+  function andereZeile(a, jetzt) {
+    const neu = a.anzeige === null ? (a.art === "keine_merkmale" ? "keine Note (kein Merkmal zählt)" : "keine Note (zu wenig Daten)")
+      : a.anzeige + " Punkte";
+    const alt = jetzt === null ? "keine Note" : jetzt + " Punkte";
+    const zusatz = a.passt === "nein" ? " Das Modell passt dann aber nicht mehr zu dieser Angabe."
+      : a.passt === "unbelegt" ? " Ob es diese Angabe erfüllt, steht nicht im Datenblatt." : "";
+    return h("li", null, [h("span", { class: "anders-frage", text: a.frage_text }), " „" + a.antwort_text + "“: ",
+      h("strong", { text: neu }), " statt " + alt + "." + zusatz]);
+  }
+
+  function notenblatt(e, kat, felder) {
+    const nb = B.notenblatt(kat, S.daten.regeln, e, antwortenWirksam(kat), prioFaktoren());
+    if (!nb.merkmale.length) return null;
+    const offen = nb.merkmale.slice(0, PRIO_OFFEN), rest = nb.merkmale.slice(PRIO_OFFEN);
+    const fassung = nb.fassung ? "Gewichte: Fassung " + nb.fassung.nummer + " vom " + datum(nb.fassung.stand) : "Gewichte ohne Fassungsangabe";
+    // Link mit Adresse (Router-Ziel s=methodik, Zustand bleibt): öffnen in neuem Tab und Zurück funktionieren
+    const methodik = h("a", { href: alsAdresse(Object.assign({}, S.zustand, { s: "methodik" })), class: "textlink", "data-fokus": "zur-methodik" },
+      ["So bewerten wir"]);
+    return h("section", { class: "herkunft", "aria-labelledby": "herkunft-titel" }, [
+      h("h3", { id: "herkunft-titel" }, ["Woher die Punkte kommen"]),
+      h("p", { class: "hilfe hz-erklaerung" }, ["Balken: Teilpunkte von 0 bis 100 je Merkmal. „zählt x %“: so stark zählt das Merkmal für deine Angaben"
+        + (nb.persoenlich ? " und deine Prioritäten." : ".")]),
+      h("ul", { class: "hz-liste" }, offen.map(z => merkmalZeile(z, felder))),
+      rest.length ? h("details", { class: "hz-mehr" }, [h("summary", { "data-fokus": "mehr-herkunft" }, ["Alle Merkmale (" + nb.merkmale.length + ")"]),
+        h("ul", { class: "hz-liste" }, rest.map(z => merkmalZeile(z, felder)))]) : null,
+      nb.alternativen.length ? h("div", { class: "anders" }, [
+        h("h4", { class: "anders-titel" }, ["Bei anderer Antwort"]),
+        h("ul", { class: "anders-liste" }, nb.alternativen.map(a => andereZeile(a, nb.anzeige))),
+        h("p", { class: "hilfe" }, ["Nur dieses Modell neu gerechnet. Ob es dann noch vorn läge, hängt von den anderen Modellen ab."]),
+      ]) : null,
+      h("p", { class: "hz-methodik" }, [fassung + ". ", methodik]),
+    ]);
+  }
 
   Object.assign(F, { notenblatt });
 })(window.KBFinder);

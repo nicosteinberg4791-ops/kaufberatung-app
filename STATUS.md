@@ -47,6 +47,12 @@ Stand: 05.12.2026 · **Live:** gh-pages c643d49, App 3e0b887e246a aus f749e0a (F
 
 Stand: 04.12.2026 · **Live:** gh-pages 4fcc12e, App 45d57fab49f2 aus 2bb6f47 (Finder D38 Bewegung + Farbbild über 48712bd) · origin/main = 2bb6f47 (+ dieser STATUS-Commit) · Prüfstufe D38: selbst geprüft, unabhängig geprüft (Codex medium r1/r2, Codex high Veröffentlichung r1 bestanden mit Hinweisen), Live-Stellen vom Besitzer freigegeben (04.12.2026, „Ja, nach Codex live“).
 
+## In Arbeit (05.12.2026, P0 und P2b nach D30, Branch `claude/suspicious-franklin-ffae78`, nicht gepusht)
+
+- **P0** 6a802f4 (auf 51adcaf): `finder.js` geteilt in `grundlage.js`, `ansichten/*.js` (10 Module) und Router; Router-Ziel `s=methodik`; D38-09 nach `ansichten/vergleich.js` übertragen. Hook: Fehler 0. Codex medium r1: nicht bestanden (P0-01 schwer betrifft nur den Testaufruf im Auftrag; P0-02 bewusste Entscheidung; P0-03 im P2b-Commit behoben), [bewertung-r1.md](docs/pruefungen/2026-12-05-p0/bewertung-r1.md).
+- **P2b** (Commit darüber): Notenblatt in drei Ebenen (Anteile, Quelle mit Lesedatum, „Bei anderer Antwort“, Fassung, Methodiklink), Methodikseite aus den Daten, Leistenlink „So bewerten wir“ mit Zustand, Fuß-Hinweis entfällt. Selbst geprüft: Finder-Tests 74/74, 8 Mutanten rot, Browser 375 px ohne Überlauf, Ergebnis → Methodik → Zurück mit Zustand, Konsole ohne Fehler. Codex medium P2b: gestartet. F-4 (D27): `finder-daten.json` roh 682.352 Bytes, live gzip 83.240 Bytes → bleibt eine Datei.
+- **Nicht** nach main mergen vor Freigabe; D38-08 baut die D38-Sitzung danach in `ansichten/bewegung.js` (P2b ändert die Datei nicht).
+
 ## Erledigt (04.12.2026, Veröffentlichung Finder D38)
 
 - **Commits:** 9cd1f89, 4010839, 6bbee19 (D38 und Preiswecker-Test, auf 48712bd rebased), 2bb6f47 (D38-09). Prüfunterlagen: `docs/pruefungen/2026-12-03-finder-bewegung/` und [2026-12-04-finder-release/bewertung-r1.md](docs/pruefungen/2026-12-04-finder-release/bewertung-r1.md).

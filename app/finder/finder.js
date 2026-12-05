@@ -89,6 +89,9 @@
   function zeichne() {
     if (!S.daten) return;
     const kat = katVon(S.zustand.k);
+    // P2b: Leistenlink „So bewerten wir“ trägt den Zustand mit (wie der Link im Notenblatt), damit Zurück ins Ergebnis führt
+    const methodikLink = document.getElementById("leiste-methodik");
+    if (methodikLink) methodikLink.setAttribute("href", alsAdresse(Object.assign({}, S.zustand, { s: METHODIK })));
     let schluessel = "kategorien";
     if (S.zustand.s === METHODIK) schluessel = METHODIK + ":" + (kat ? kat.id : "");
     else if (kat && !kat.modelle.length) schluessel = "leer:" + kat.id;
