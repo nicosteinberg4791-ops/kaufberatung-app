@@ -288,8 +288,9 @@ class NachpruefungR2(unittest.TestCase):
         # zusätzliches fremd deklariertes Skript neben dem echten → kein Nachweis
         self.assertEqual(pe.bewerten(t[:i] + '<script data-x="__NEXT_DATA__">1</script>' + t[i:], self.G, q)[0],
                          "verworfen")
-        # Gegenprobe: echtes Skript, daneben ein auskommentiertes → Nachweis bleibt
-        self.assertEqual(pe.bewerten(t[:i] + "<!--" + skript + "-->" + t[i:], self.G, q)[:2], ("erneuert", 202.54))
+        # R3-02 (Neuansatz): jede weitere Fundstelle im Rohtext, auch auskommentiert, verwirft den Nachweis
+        self.assertEqual(pe.bewerten(t[:i] + "<!--" + skript + "-->" + t[i:], self.G, q)[0], "verworfen")
+        self.assertEqual(pe.bewerten(t, self.G, q)[:2], ("erneuert", 202.54))   # Gegenprobe: echte Seite
 
     def test_r2_01_alle_verkaeufer(self):
         t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
@@ -321,6 +322,121 @@ class NachpruefungR2(unittest.TestCase):
         self.assertTrue(h["gruende"])
         gut = t[:k] + '{"@type": "AggregateOffer", "offers": [%s]}' % offer + t[e:]
         self.assertTrue(abruf.eigenes_angebot(gut, self.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"])
+
+
+class NachpruefungR3(unittest.TestCase):
+    """Codex r3 (03.12.2026), Neuansatz: Positivliste der Angebotsformen (R3-03/04), Verkäufer vor Entfall (R3-05),
+    Seitenzustand per Rohtext (R3-02). R3-01 (Abruf) in test_shopabfrage.D36Abruf."""
+    G = NachpruefungR2.G
+    SEITE = '<script type="application/ld+json">{"@type":"Product","gtin13":"%s","offers":%s}</script>'
+    GUT = ('{"@type":"Offer","price":"110","priceCurrency":"EUR","availability":"https://schema.org/InStock",'
+           '"seller":{"name":"ALTERNATE"}}')
+
+    def alt(self, offers):
+        j, q = job("v", "www.alternate.de", AL + "1", 100.0, [NINJA]), QUELLEN["www.alternate.de"]
+        return pe.bewerten(self.SEITE % (NINJA, offers), j, q)
+
+    def test_r3_03_positivliste_angebotsformen(self):
+        preisfuehrend = self.GUT.replace('"@type":"Offer"', '"@type":"AggregateOffer"')[:-1]
+        for name, offers in (
+                ("verschachtelt", '{"@type":"AggregateOffer","offers":[%s,"#offer2"]}]}'
+                 % (preisfuehrend + ',"offers":[' + self.GUT)),
+                ("inneres Aggregat", '{"@type":"AggregateOffer","offers":[%s,"offers":["#offer2"]}]}' % preisfuehrend),
+                ("offers false", preisfuehrend + ',"offers":false}'),
+                ("offers 0", preisfuehrend + ',"offers":0}'),
+                ("offers leer", preisfuehrend + ',"offers":[]}'),
+                ("Aggregat mit Preis", '{"@type":"AggregateOffer","price":"110","offers":[%s]}' % self.GUT),
+                ("Offer mit offers", self.GUT[:-1] + ',"offers":"#x"}'),
+                ("fremder Namensraum", self.GUT.replace('"Offer"', '"https://example.org/Offer"')),
+                ("Typliste", self.GUT.replace('"Offer"', '["Offer","Product"]')),
+                ("ohne Typ", self.GUT.replace('"@type":"Offer",', ''))):
+            with self.subTest(name=name):
+                self.assertEqual(self.alt(offers)[:2], ("verworfen", None))
+        # Gegenproben: zugelassene Formen
+        for offers in (self.GUT, "[%s]" % self.GUT, self.GUT.replace('"Offer"', '"http://schema.org/Offer"'),
+                       '{"@type":"AggregateOffer","lowPrice":"110","highPrice":"110","offerCount":1,'
+                       '"priceCurrency":"EUR","offers":[%s]}' % self.GUT,
+                       '{"@type":"https://schema.org/AggregateOffer","offers":%s}' % self.GUT):
+            with self.subTest(gegenprobe=offers[:60]):
+                self.assertEqual(self.alt(offers)[:2], ("erneuert", 110.0))
+
+    def test_r3_03_datenpflege_verschachtelt(self):
+        import abruf
+        t = vorlage("galaxus_ninja.html")
+        k = t.index('"offers": {"@type": "Offer"') + len('"offers": ')
+        e = t.index("}}}</script>", k) + 2
+        offer = t[k:e]
+        innen = offer.replace('"@type": "Offer"', '"@type": "AggregateOffer"', 1)[:-1] + ', "offers": ["#o2"]}'
+        neu = t[:k] + '{"@type": "AggregateOffer", "offers": [%s]}' % innen + t[e:]
+        self.assertFalse(abruf.eigenes_angebot(neu, NachpruefungR2.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"])
+
+    def test_r3_04_verkaeufer_am_aggregat(self):
+        for verk in ("Fremd", "ALTERNATE"):   # jeder Verkäufer am Aggregat macht es ungeklärt
+            with self.subTest(verk=verk):
+                offers = '{"@type":"AggregateOffer","seller":{"name":"%s"},"offers":[%s]}' % (verk, self.GUT)
+                self.assertEqual(self.alt(offers)[:2], ("verworfen", None))
+
+    def test_r3_05_verkaeufer_vor_entfall(self):
+        aus = self.GUT.replace("InStock", "OutOfStock")
+        gebraucht = self.GUT[:-1] + ',"itemCondition":"https://schema.org/UsedCondition"}'
+        for name, offers in (
+                ("zwei Verkäufer", aus.replace('{"name":"ALTERNATE"}', '[{"name":"ALTERNATE"},{"name":"Fremd"}]')),
+                ("fremd zuerst", aus.replace('{"name":"ALTERNATE"}', '[{"name":"Fremd"},{"name":"ALTERNATE"}]')),
+                ("ohne Verkäufer", aus.replace(',"seller":{"name":"ALTERNATE"}', '')),
+                ("gebraucht fremd", gebraucht.replace('"ALTERNATE"', '"Fremd"')),
+                ("gebraucht ohne", gebraucht.replace(',"seller":{"name":"ALTERNATE"}', ''))):
+            with self.subTest(name=name):
+                self.assertEqual(self.alt(offers)[0], "verworfen")
+        self.assertEqual(self.alt(aus)[0], "entfaellt")          # Gegenprobe: eigener Verkäufer, ausverkauft
+        self.assertEqual(self.alt(gebraucht)[0], "entfaellt")    # Gegenprobe: eigener Verkäufer, gebraucht
+        # Nachweis-Shop: ohne Seitenzustand kein Entfall aus JSON-LD
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        aus_g = t.replace('"availability": "InStock"', '"availability": "OutOfStock"')
+        self.assertEqual(pe.bewerten(aus_g, self.G, q)[0], "entfaellt")
+        ohne = aus_g.replace('id="__NEXT_DATA__"', 'id="__X__"')
+        self.assertEqual(pe.bewerten(ohne, self.G, q)[0], "verworfen")
+
+    def test_r3_02_seitenzustand_rohtext(self):
+        t, q = vorlage("galaxus_ninja.html"), QUELLEN["www.galaxus.de"]
+        tag = '<script id="__NEXT_DATA__" type="application/json" nonce="t" crossorigin="anonymous">'
+        i = t.index(tag)
+        j = t.index("</script>", i) + len("</script>")
+        skript = t[i:j]
+        self.assertEqual(pe.bewerten(t, self.G, q)[:2], ("erneuert", 202.54))
+        for name, seite in (
+                ("textarea/", t[:i] + "<textarea/>" + skript + "</textarea>" + t[j:]),
+                ("noscript/", t[:i] + "<noscript/>" + skript + "</noscript>" + t[j:]),
+                ("iframe/", t[:i] + "<iframe/>" + skript + "</iframe>" + t[j:]),
+                ("title offen", t[:i] + "<TITLE>" + skript + "</title>" + t[j:]),
+                ("xmp", t[:i] + "<xmp>" + skript + "</xmp>" + t[j:]),
+                ("plaintext", t[:i] + "<plaintext>" + t[i:]),
+                ("Kommentar offen", t[:i] + "<!-- " + t[i:]),
+                ("template verschachtelt", t[:i] + "<template><template></template>" + skript + "</template>" + t[j:]),
+                ("Skript-Escape", t[:i] + "<script><!--<script></script>" + t[i:]),
+                ("fremdes Skript selbstschließend", t[:i] + '<script data-x="__NEXT_DATA__" />' + t[i:]),
+                ("zweite Fundstelle im Text", t[:i] + "<p>__NEXT_DATA__</p>" + t[i:]),
+                ("Fundstelle danach", t[:j] + "<p>__NEXT_DATA__</p>" + t[j:]),
+                ("template/ verschachtelt",
+                 t[:i] + "<template/><template></template>" + skript + "</template>" + t[j:])):
+            with self.subTest(name=name):
+                self.assertEqual(pe.bewerten(seite, self.G, q)[0], "verworfen")
+        # Gegenprobe: geschlossene Elemente davor stören nicht
+        davor = "<textarea>a</textarea><!-- k --><template><p>x</p></template><noscript>n</noscript><script>1</script>"
+        self.assertEqual(pe.bewerten(t[:i] + davor + t[i:], self.G, q)[:2], ("erneuert", 202.54))
+
+    def test_r3_02_mms_rohtext(self):
+        j, q = job("v", "www.saturn.de", SA + "1.html", 200.0, [NINJA]), QUELLEN["www.saturn.de"]
+        t = vorlage("saturn_ninja.html")
+        i = t.index("<script>window.__PRELOADED_STATE__")
+        k = t.index("</script>", i) + len("</script>")
+        skript = t[i:k]
+        self.assertEqual(pe.bewerten(t, j, q)[:2], ("erneuert", 219.99))
+        for name, seite in (("textarea/", t[:i] + "<textarea/>" + skript + "</textarea>" + t[k:]),
+                            ("noscript/", t[:i] + "<noscript/>" + skript + "</noscript>" + t[k:]),
+                            ("Kommentar mit Merkmal", t[:i] + "<!-- __PRELOADED_STATE__ -->" + t[i:]),
+                            ("Fundstelle danach", t[:k] + "<p>__PRELOADED_STATE__</p>" + t[k:])):
+            with self.subTest(name=name):
+                self.assertEqual(pe.bewerten(seite, j, q)[0], "verworfen")
 
 
 class Lauf(unittest.TestCase):

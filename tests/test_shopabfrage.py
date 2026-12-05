@@ -1016,9 +1016,10 @@ class Runde8(unittest.TestCase):
         }
         for name, z in varianten.items():
             self.kein_nachweis(jsonld + zustand + z, name)
-        # Daten-Skripte und Kommentare zählen nicht als anderes Skript
-        self.nachweis(jsonld + zustand + '<script type="application/json">"__PRELOADED_STATE__"</script>'
-                      "<!-- <script>window.__PRELOADED_STATE__ = {}</script> -->", "passiv")
+        # R3-02 (Neuansatz): auch Daten-Skripte und Kommentare mit dem Merkmal verwerfen (Rohtext genau eine Fundstelle)
+        self.kein_nachweis(jsonld + zustand + '<script type="application/json">"__PRELOADED_STATE__"</script>', "daten")
+        self.kein_nachweis(jsonld + zustand + "<!-- <script>window.__PRELOADED_STATE__ = {}</script> -->", "kommentar")
+        self.nachweis(jsonld + zustand + '<script type="application/json">"anderes"</script><!-- x -->', "passiv")
 
     def test_d7_r8_04_einzelnes_cr_und_zeilentrenner(self):
         p = seite(produkt())
@@ -1133,6 +1134,7 @@ class D36Abruf(unittest.TestCase):
         import threading
         self.treffer = []
         treffer = self.treffer
+        self.stopp = stopp = threading.Event()
 
         class H(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
@@ -1141,6 +1143,17 @@ class D36Abruf(unittest.TestCase):
                     self.send_response(500)
                     self.send_header("Content-Length", "0")
                     self.end_headers()
+                    return
+                if self.path.startswith("/stillstand_"):   # R3-01: Status gelesen, dann bleibt der Kopf stehen
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    self.wfile.write(b"HTTP/1.1 %s X\r\nX-A: 1\r\n" % self.path[-3:].encode())
+                    self.wfile.flush()
+                    stopp.wait(2)
+                    self.close_connection = True
                     return
                 if self.path in ("/429_kopf", "/404_kopf"):   # R2: Headerparser scheitert nach gelesenem Status
                     self.send_response(int(self.path[1:4]))
@@ -1158,14 +1171,18 @@ class D36Abruf(unittest.TestCase):
 
             def log_message(self, *a):
                 pass
-        self.srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)   # R3-01: Wiederholung parallel bedienen
+        self.srv.daemon_threads = True
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.basis = "http://127.0.0.1:%d" % self.srv.server_address[1]
-        self.alt = (os.environ.get("no_proxy"), s.PAUSE)
+        self.alt = (os.environ.get("no_proxy"), s.PAUSE, s.TIMEOUT)
         os.environ["no_proxy"] = "127.0.0.1"
         s.PAUSE = 0.01
+        s.TIMEOUT = 0.5
 
     def tearDown(self):
+        self.stopp.set()
+        s.TIMEOUT = self.alt[2]
         self.srv.shutdown()
         self.srv.server_close()
         if self.alt[0] is None:
@@ -1201,6 +1218,24 @@ class D36Abruf(unittest.TestCase):
                 with self.assertRaises(s.NichtAbrufbar) as k:
                     s.abrufen(self.basis + pfad)
                 self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+
+    def test_r3_01_stillstand_nach_sperrstatus(self):
+        import preis_erneuern as pe
+        for status, sperrt, anzahl in (("429", True, 1), ("503", True, 1), ("403", True, 1), ("404", False, 2)):
+            with self.subTest(status=status):
+                self.treffer.clear()
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + "/stillstand_" + status)
+                self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+                self.assertEqual(len(self.treffer), anzahl, self.treffer)   # Sperre: keine Wiederholung
+
+    def test_r3_01_datenpflege_stillstand(self):
+        sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
+        import abruf
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            abruf.einmal_abrufen(self.basis + "/stillstand_429")
+        self.assertIn("HTTP 429", str(k.exception))
 
     def test_d36_06_leeres_query(self):
         rp = s.urllib.robotparser.RobotFileParser()

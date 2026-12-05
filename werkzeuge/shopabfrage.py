@@ -159,23 +159,46 @@ def eans(p):
     return out
 
 
+def _genau_typ(o, typ):
+    """@type ist genau ein Text „typ“ oder „http(s)://schema.org/typ“ (kein fremder Namensraum, keine Typliste)."""
+    t = o.get("@type") if isinstance(o, dict) else None
+    return isinstance(t, str) and _schema_wert(t) == typ
+
+
+# R3 (Neuansatz): Ein AggregateOffer ist nur eine Zusammenfassung seiner Unterangebote. Erlaubt sind allein diese
+# Schlüssel; eigener Preis, Verkäufer, Zustand oder Lieferbarkeit am Aggregat machen es ungeklärt (R3-03/R3-04).
+AGGREGAT_SCHLUESSEL = {"@type", "@id", "@context", "offers", "lowPrice", "highPrice", "offerCount", "priceCurrency",
+                       "url", "name"}
+
+
+def _einzelangebot(o):
+    return _genau_typ(o, "Offer") and "offers" not in o
+
+
 def angebote_von(p):
-    """offers normalisieren: Offer, Liste, AggregateOffer mit offers. R2 (D36-04/D34-02): ein vorhandener, aber nicht
-    auflösbarer Eintrag (Verweis als Text, Zahl, Liste) wird nie still verworfen, sondern als leeres Angebot {}
-    weitergegeben; pruefe_angebot wertet es als ungeklärt („kein Preis“)."""
+    """offers nach Positivliste (R3, Neuansatz statt Normalisieren beliebiger Formen):
+    - ein Offer (Objekt mit @type genau Offer, ohne eigene offers) oder eine Liste davon;
+    - ein AggregateOffer nur mit den Schlüsseln AGGREGAT_SCHLUESSEL, dessen offers ein Offer oder eine nicht leere
+      Liste von Offer ist.
+    Jeder andere vorhandene Eintrag (Verweis als Text, Zahl, false, Liste, verschachteltes oder preisführendes
+    Aggregat, fremder Typ) wird nie still verworfen, sondern als leeres Angebot {} weitergegeben; pruefe_angebot wertet
+    es als ungeklärt („kein Preis“). Fehlt offers (oder null), gibt es keine Angebote."""
     if "offers" not in p or p.get("offers") is None:
         return []
     roh = p["offers"]
-    liste = roh if isinstance(roh, list) else [roh]
     out = []
-    for o in liste:
-        if not isinstance(o, dict):
-            out.append({})
-        elif "AggregateOffer" in _typen(o) and o.get("offers"):
-            innen = o["offers"]
-            out += [x if isinstance(x, dict) else {} for x in (innen if isinstance(innen, list) else [innen])]
-        else:
+    for o in (roh if isinstance(roh, list) else [roh]):
+        if _einzelangebot(o):
             out.append(o)
+        elif _genau_typ(o, "AggregateOffer") and set(o) <= AGGREGAT_SCHLUESSEL:
+            innen = o.get("offers")
+            innen = [innen] if isinstance(innen, dict) else innen
+            if isinstance(innen, list) and innen:
+                out += [x if _einzelangebot(x) else {} for x in innen]
+            else:
+                out.append({})
+        else:
+            out.append({})
     return out
 
 
@@ -315,6 +338,68 @@ def js_maskiert(skript):
     return _JS_PASSIV.sub(lambda m: " " * len(m.group(0)), skript)
 
 
+# R3-02: Rohtextprüfung unabhängig von html.parser (der bei selbstschließenden Nicht-Void-Elementen wie <textarea/>
+# oder <noscript/> anders liest als der Browser). Elemente, deren Inhalt der Browser als Text liest oder verbirgt:
+_ROH_OEFFNER = re.compile(r"<!--|<(textarea|title|style|xmp|iframe|noembed|noframes|noscript|template|script|plaintext)"
+                          r"(?=[\s/>])", re.I)
+_ROH_SKRIPT = re.compile(r"<script(?=[\s/>])[^<>]*>", re.I)
+_ROH_SKRIPT_ENDE = re.compile(r"</script(?=[\s/>])", re.I)
+
+
+def _vorlauf_frei(vorne):
+    """R3-02: Ist im Rohtext vor dem Zustandsskript jedes Element, dessen Inhalt der Browser als Text liest oder
+    verbirgt (Kommentar, textarea, title, style, xmp, iframe, noembed, noframes, noscript, template, script), wieder
+    geschlossen? plaintext, ein offenes Element oder ein Skript mit „<!--“ (Escape-Zustände des Browsers nicht
+    nachgebaut) → False (kein Nachweis, sichere Richtung)."""
+    pos = 0
+    while True:
+        m = _ROH_OEFFNER.search(vorne, pos)
+        if not m:
+            return True
+        if m.group(0) == "<!--":
+            ende = vorne.find("-->", m.end())
+            if ende < 0:
+                return False
+            pos = ende + 3
+            continue
+        name = m.group(1).lower()
+        if name == "plaintext":
+            return False
+        if name == "template":   # Inhalt wird normal zerlegt, Vorlagen können verschachtelt sein
+            tiefe = 1
+            for t in re.finditer(r"<(/?)template(?=[\s/>])", vorne[m.end():], re.I):
+                tiefe += -1 if t.group(1) else 1
+                if tiefe == 0:
+                    pos = m.end() + t.end()
+                    break
+            else:
+                return False
+            continue
+        schluss = re.compile(rf"</{name}(?=[\s/>])", re.I).search(vorne, m.end())
+        if not schluss or (name == "script" and "<!--" in vorne[m.end():schluss.start()]):
+            return False
+        pos = schluss.end()
+
+
+def zustand_roh(text, merkmal):
+    """R3-02: Inhalt des Zustandsskripts laut Rohtext oder None. Bedingungen: „merkmal“ steht im ganzen Rohtext genau
+    einmal, und zwar im Starttag oder Inhalt eines Skripts (zwischen Starttag und merkmal kein „<“), das Skript ist mit
+    </script> geschlossen, und der Vorlauf ist frei (_vorlauf_frei). Der Aufrufer verlangt, dass html.parser genau
+    diesen Inhalt als Zustand gelesen hat."""
+    t = re.sub(r"\r\n?", "\n", text)   # wie seitenzerlegung
+    if t.count(merkmal) != 1:
+        return None
+    i = t.index(merkmal)
+    a = t.rfind("<", 0, i)
+    m = _ROH_SKRIPT.match(t, a) if a >= 0 else None
+    if not m:
+        return None
+    schluss = _ROH_SKRIPT_ENDE.search(t, m.end())
+    if not schluss or schluss.start() < i or not _vorlauf_frei(t[:a]):
+        return None
+    return t[m.end():schluss.start()]
+
+
 def mms_zustand(text):
     """D7-15/D7-18/D7-R6-01/D7-R7-02: eingebetteten Seitenzustand der MMS-Plattform vollständig lesen. Enge
     Positivliste nach der echten Seite: genau ein ausführbares Inline-Skript (nicht in HTML-Kommentaren, <template>,
@@ -340,6 +425,8 @@ def mms_zustand(text):
     if len(funde) != 1 or andere:
         return None
     skript, anfang = funde[0]
+    if zustand_roh(text, "__PRELOADED_STATE__") != skript:   # R3-02: Rohtext und Parser müssen übereinstimmen
+        return None
     teile, pos, tiefe = [], anfang, 0
     for m in _JS_TOKEN.finditer(skript, anfang):
         tok = m.group(0)
@@ -420,6 +507,8 @@ def next_zustand(text):
     seite = seitenzerlegung(text)
     if seite.mehrdeutig or seite.next_fremd or len(seite.next_daten) != 1:
         return None
+    if zustand_roh(text, "__NEXT_DATA__") != seite.next_daten[0]:   # R3-02: Rohtext und Parser müssen übereinstimmen
+        return None
     try:
         zustand = json.loads(seite.next_daten[0], object_pairs_hook=_ohne_doppelte)
     except ValueError:  # auch DoppelterSchluessel
@@ -458,7 +547,8 @@ def galaxus_angebot(text, sku):
 def pruefe_angebot(o, modell, quelle, text="", sku=None):
     """(gueltig, grund, daten) für ein einzelnes Offer. daten["entfall"] nur bei eindeutig nicht beim Shop als
     Neuware kaufbar (D36-03): „marktplatz“ (Seitenzustand), „gebraucht“ (ENTFALL_ZUSTAND), „ausverkauft“
-    (ENTFALL_LIEFERBAR)."""
+    (ENTFALL_LIEFERBAR). R3-05: Der Verkäufer wird vor jedem Entfallmerkmal geprüft; „gebraucht“ und „ausverkauft“
+    gelten nur für ein Angebot, dessen Verkäufer belegt der Shop selbst ist."""
     preis, cur = preis_von(o)
     zustand = _schema_wert(o.get("itemCondition"))
     lieferbar = _schema_wert(o.get("availability"))
@@ -467,13 +557,12 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
     daten = {"preis": preis, "waehrung": cur, "zustand": zustand or None, "lieferbar": lieferbar or None,
              "verkaeufer": verk or None}
     erlaubt = {_name_norm(n) for n in quelle.get("verkaeufer", [])}
-    if quelle.get("verkaeufer_nachweis") and preis is not None:
-        # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie, ein fremder Name verwirft
-        fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: jeder genannte Verkäufer zählt
-        if fremd:
-            return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
-        verk = ""
-    if not verk and quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
+    fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: jeder genannte Verkäufer zählt
+    if fremd:   # R3-05: vor jedem Entfallmerkmal, bei allen Shops: ein fremder Verkäufer verwirft (nie „entfällt“)
+        return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
+    if quelle.get("verkaeufer_nachweis"):
+        verk = ""   # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie
+    if quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
         f = mms_preisfeld(text, quelle["mms_praefix"], sku)
         if f is None:
             daten["verkaeufer"] = None
@@ -486,7 +575,7 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
             verk = quelle["name"]
             daten["verkaeufer"] = verk + " (Seitenzustand: kein Marktplatz)"
             daten["versand_seite"] = f[2]
-    if not verk and quelle.get("verkaeufer_nachweis") == "galaxus_angebotstyp" and preis is not None:
+    if quelle.get("verkaeufer_nachweis") == "galaxus_angebotstyp" and preis is not None:
         f = galaxus_angebot(text, sku)
         if f is None:
             daten["verkaeufer"] = None
@@ -503,21 +592,17 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
         return False, "kein Preis", daten
     if cur != "EUR":
         return False, f"Währung {cur or 'fehlt'}", daten
+    # Ab hier ist verk entweder ein erlaubter Name (fremd ist leer) oder der Seitenzustand-Nachweis, sonst leer
     if zustand and zustand != "NewCondition":
-        if zustand in ENTFALL_ZUSTAND:
+        if zustand in ENTFALL_ZUSTAND and verk:   # R3-05: Entfall nur mit belegtem Shop-Verkäufer
             daten["entfall"] = "gebraucht"
         return False, f"Zustand {zustand}", daten
     if lieferbar != "InStock":
-        if lieferbar in ENTFALL_LIEFERBAR:
+        if lieferbar in ENTFALL_LIEFERBAR and verk:   # R3-05
             daten["entfall"] = "ausverkauft"
         return False, f"nicht lieferbar ({lieferbar or 'keine Angabe'})", daten
     if not verk:
         return False, "Verkäufer fehlt oder nicht belegt", daten
-    if "versand_seite" not in daten and _name_norm(verk) not in erlaubt:  # Seitenzustand-Nachweis ersetzt den Namen
-        return False, f"Verkäufer {verk} (Marktplatz?)", daten
-    fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: auch weitere genannte Verkäufer
-    if fremd and not quelle.get("verkaeufer_nachweis"):
-        return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
     lo, hi = modell["korridor"]
     if not lo <= preis <= hi:
         return False, f"Preis {preis} außerhalb Korridor {lo}–{hi}", daten
@@ -751,9 +836,15 @@ class _StrengeAntwort(http.client.HTTPResponse):
     def begin(self):
         try:
             super().begin()
-        except http.client.HTTPException as e:   # R2 (D36-02): bereits gelesenen Status (z. B. 429) nicht verlieren
-            if isinstance(self.status, int) and not isinstance(getattr(e, "status", None), int):
-                e.status = self.status
+        except Exception as e:
+            # R3-01: Ist der Status schon gelesen und ein Sperr- oder Serverstatus, wird jeder weitere Lesefehler
+            # (Headerparser, Zeitüberschreitung, Verbindungsabbau) zur Sperre mit diesem Status, ohne Wiederholung.
+            st = self.status if isinstance(self.status, int) else None
+            if st is not None and (st in SPERR_STATUS or st >= 500):
+                raise UnklarerRahmen(f"Kopf nach HTTP {st} nicht lesbar ({type(e).__name__})", st) from e
+            if isinstance(e, http.client.HTTPException) and st is not None \
+                    and not isinstance(getattr(e, "status", None), int):
+                e.status = st   # R2 (D36-02): gelesenen Status weitergeben
             raise
         werte = self.headers.get_all("Transfer-Encoding") or []
         laenge = self.headers.get_all("Content-Length") or []

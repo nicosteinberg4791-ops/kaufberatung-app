@@ -277,6 +277,11 @@ def einmal_abrufen(url):
         if 300 <= e.code < 400:
             raise sa.Weitergeleitet(f"Weiterleitung (HTTP {e.code}) auf {str(e.headers.get('Location') or '?')[:120]}")
         raise sa.NichtAbrufbar(f"HTTP {e.code}")
+    except sa.http.client.HTTPException as e:   # R3-01: unklarer Rahmen; gelesener Sperrstatus bleibt eine Sperre
+        st = getattr(e, "status", None)
+        if isinstance(st, int) and (st in sa.SPERR_STATUS or st >= 500):
+            raise sa.NichtAbrufbar(f"HTTP {st} (Rahmen unklar)")
+        raise sa.NichtAbrufbar(f"Antwort unvollständig oder Rahmen unklar ({type(e).__name__})")
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise sa.NichtAbrufbar(f"Netzfehler: {getattr(e, 'reason', e)}")
     if sa.ist_challenge(text, typ):

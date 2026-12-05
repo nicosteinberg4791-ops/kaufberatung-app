@@ -1,0 +1,67 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Drei der acht früheren Befunde sind einschließlich ihrer Fehlerklasse geschlossen. Vier schwere Befunde blockieren die Abnahme.",
+  "befunde": [
+    {
+      "id": "R3-01",
+      "schwere": "schwer",
+      "titel": "Ein Header-Timeout kann einen gelesenen Sperrstatus durch einen Seitenfehler ersetzen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 754,
+      "beleg": "Das Fertigkriterium lautet „401/403/429/503/Challenge sperren die Domain für den Lauf“. In der Gegenprobe über den regulären Abrufpfad las der Client zuerst HTTP 429. Beim anschließenden Lesen der Header trat ein TimeoutError auf. Zeile 754 sichert den Status nur bei HTTPException. Zeile 859 löste einen zweiten Request aus, dessen HTTP 404 als Endergebnis zurückkam. `nur_seite('HTTP 404')` ergab True.",
+      "auswirkung": "Nach einer bereits erkannten Sperre sendet der Erneuerer einen weiteren Request und kann anschließend auch weitere Seiten derselben Domain abrufen.",
+      "vorschlag": "Einen bereits gelesenen Sperrstatus auch bei Timeout und anderen Lesefehlern während der Headerverarbeitung bis zur Sperrentscheidung erhalten. Die Gegenprobe muss auch prüfen, dass kein zweiter Request erfolgt.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R3-02",
+      "schwere": "schwer",
+      "titel": "Der Galaxus-Nachweis kann aus dem Text eines HTML-Elements stammen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 645,
+      "beleg": "Die Korrekturtabelle fordert „nur echtes Skriptelement mit `id` genau `__NEXT_DATA__` und `type` `application/json`“. In der Galaxus-Testvorlage ergab das einzige `__NEXT_DATA__` zwischen `<textarea/>` und `</textarea>` weiterhin `erneuert` mit 202,54 €. In HTML öffnet `<textarea/>` ein Textfeld. Der Skripttext darin bildet kein Skriptelement. `handle_startendtag` erfasst hier nur Attribute und Leerraum. Dieselbe Gegenprobe mit `<noscript/>` ergab ebenfalls `erneuert`. Ein zusätzliches `<script data-x=\"__NEXT_DATA__\" /></script>` wurde trotz der ausdrücklich geforderten Ablehnung anders deklarierter Skripte ignoriert.",
+      "auswirkung": "Der Erneuerer kann einen Galaxus-Preis ohne den vorgeschriebenen Seitenzustand als Eigenangebot übernehmen.",
+      "vorschlag": "Die Erfassung an HTML-konforme Element- und Textgrenzen binden oder bei mehrdeutiger Schreibweise den Nachweis verwerfen. Die drei Gegenproben ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R3-03",
+      "schwere": "schwer",
+      "titel": "Angebotsreferenzen in verschachtelten Aggregaten bleiben ungeprüft",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 174,
+      "beleg": "Das Fertigkriterium lautet „alles Unklare → verworfen, alter Preis bleibt“. In der Galaxus-Testvorlage blieb das gültige Angebot erhalten. Daneben stand ein `AggregateOffer` mit einem weiteren preisführenden `AggregateOffer`, dessen `offers` den Verweis `#offer2` enthielt. Zeile 176 reicht das innere Objekt unverändert weiter. Seine Referenz wird nie geprüft. Der Erneuerer meldete `erneuert` mit 202,54 €, die Datenpflege meldete `als_preis_nutzbar: true` mit `gruende: []`. Dasselbe Ergebnis entstand bei einem preisführenden `AggregateOffer` mit `offers: false` oder `offers: 0`, weil Zeile 174 das Feld auf seinen Wahrheitswert prüft.",
+      "auswirkung": "Die Fehlerklasse von D36-04 und D34-02 bleibt in beiden Verbrauchern offen. Ein ungeklärter Eintrag kann bei der Preisübernahme und beim Datenpflege-Hinweis unberücksichtigt bleiben.",
+      "vorschlag": "Vorhandene `offers`-Felder anhand ihrer Form auswerten. Verschachtelte Aggregate vollständig prüfen oder als ungeklärt weiterreichen. In beiden Verbrauchern die Ablehnung neben einem gültigen Angebot testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R3-04",
+      "schwere": "schwer",
+      "titel": "Die Verkäuferprüfung verliert Verkäufer am AggregateOffer",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 176,
+      "beleg": "Die Korrekturtabelle zu R2-01 verlangt „jeder genannte Verkäufer muss erlaubt sein (Nachweis-Shops und übrige)“. In der Galaxus-Testvorlage enthielt ein `AggregateOffer` die Verkäuferliste `[{\"name\":\"Galaxus\"},{\"name\":\"Fremd\"}]` und das gültige ursprüngliche Angebot als Kind. Zeile 176 gibt nur die Kinder weiter. Der Erneuerer meldete `erneuert` mit 202,54 €, die Datenpflege `als_preis_nutzbar: true`. Die geforderte Prüfung hätte den ausdrücklich genannten fremden Verkäufer als Widerspruch gewertet.",
+      "auswirkung": "Ein nachgewiesener Seitenpreis genügt zur Übernahme, obwohl die zugehörigen Angebotsdaten einen widersprechenden Verkäufer nennen.",
+      "vorschlag": "Verkäufer auf der AggregateOffer-Ebene vor dem Auflösen prüfen oder für die Prüfung der zugehörigen Angebote mitführen. Den fremden zweiten Verkäufer auf dieser Ebene als Negativprobe ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R3-05",
+      "schwere": "mittel",
+      "titel": "Bei Alternate endet die Entfallprüfung vor der Verkäuferprüfung",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 510,
+      "beleg": "Eine Alternate-Gegenprobe mit `availability: OutOfStock` und den Verkäufern `ALTERNATE` und `Fremd` ergab `entfaellt`. Zeile 513 kehrt zurück, bevor Zeile 518 alle Verkäufer prüft. In der entsprechenden Probe mit `InStock` erfasst die Korrektur den zweiten Verkäufer.",
+      "auswirkung": "Ein widersprüchliches Angebot kann über den Lieferbarkeitszweig zur Ausblendung des bisherigen Preises führen.",
+      "vorschlag": "Für Shops ohne Seitenzustand-Nachweis widersprechende Verkäufer vor dem Setzen eines Entfallmerkmals prüfen. Die bestehende Alternate-Probe um `OutOfStock` ergänzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "D36-03",
+    "D36-05",
+    "D36-06"
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit 13d07f448c473a2b01df40d3839ec0bef9362ec4. Für alle acht beauftragten Befunde lag eine Fehlerklasse vor. Die Prüfung blieb auf diese Klassen und die Korrekturstellen beschränkt. Acht gezielte Python-Tests und vier Node-Tests zur Preisüberlagerung bestanden. Im vollständigen Python-Lauf mit überbrückter Temp-Initialisierung beim Import bestanden 129 von 130 Tests. Der verbleibende Test benötigte ein beschreibbares Temp-Verzeichnis. Im vollständigen Node-Lauf bestanden 66 von 71 Tests. Die fünf übrigen scheiterten beim Anlegen von Temp-Verzeichnissen mit EPERM. Die Datenbankprüfung ergab 0 Fehler und 83 Warnungen. Die Mutantenläufe wurden als Selbstprüfung des Leads berücksichtigt."
+}
