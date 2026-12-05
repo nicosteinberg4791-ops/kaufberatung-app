@@ -1,0 +1,7 @@
+{
+  "urteil": "bestanden",
+  "zusammenfassung": "P2b-03 und P2b-03a sind am Prüfstand 8424e0b geschlossen. Der DOM-Testlauf war mit 79/79 Tests grün. Eine zusätzliche Probe bestätigte die exakte Dezimal- und Prozentdarstellung für 1.281 Werte von 0 bis 1, einschließlich der kleinsten positiven JavaScript-Zahl. Alle Regelwerte und Testanteile der Methodikseite verwenden die korrigierte Formatierung. Der gemeinsame Grundgewichtshinweis aller Kategorien nennt nur die Einzelrundung. Im Korrekturumfang wurden keine neuen Fehler festgestellt.",
+  "befunde": [],
+  "geschlossen": ["P2b-03", "P2b-03a"],
+  "pruefgrenzen": "Geprüft wurden die beiden Korrekturen und ihre Tests. Die betroffenen Dateien stimmen in 403ec51 und 8424e0b überein. P2b-02 und P2b-03b (EPS-Toleranz) waren laut Auftrag ausgeschlossen. Für beide geprüften Befunde waren Fehlerklassen angegeben. Die angegebenen Mutantenläufe wurden nicht wiederholt."
+}
