@@ -151,6 +151,26 @@
    "url": "https://www.saturn.de/de/product/_bosch-mafd661b4-serie-6-double-stack-air-fryer-heissluftfritteuse-3054236.html",
    "titel": "Saturn Datenblatt Bosch Serie 6 Double Stack MAFD661B4",
    "gelesen": "2026-11-29"
+  },
+  "sat-ninja-as101eugy": {
+   "url": "https://www.saturn.de/de/product/_ninja-as101eugy-crispi-pro-7-in-1-glas-air-fryer-heissluftfritteuse-3037203.html",
+   "titel": "Saturn Datenblatt Ninja CRISPi PRO XL AS101EUGY",
+   "gelesen": "2026-12-06"
+  },
+  "sat-philips-na352-00": {
+   "url": "https://www.saturn.de/de/product/_philips-na35200-3000-series-9l-kapazitat-3l6l-heissluftfritteuse-2750-watt-dunkelgraukupfer-2920280.html",
+   "titel": "Saturn Datenblatt Philips Airfryer 3000 Series Dual Basket NA352/00",
+   "gelesen": "2026-12-06"
+  },
+  "sat-tefal-ey8618": {
+   "url": "https://www.saturn.de/de/product/_tefal-ey8618-easy-fry-mega-compact-heissluftfritteuse-3036731.html",
+   "titel": "Saturn Datenblatt Tefal Easy Fry Mega Compact EY8618",
+   "gelesen": "2026-12-06"
+  },
+  "sat-bosch-mafd440b1": {
+   "url": "https://www.saturn.de/de/product/_bosch-mafd440b1-serie-4-double-drawer-air-fryer-gesamtkapazitat-9-l-heissluftfritteuse-3054563.html",
+   "titel": "Saturn Datenblatt Bosch Serie 4 Double Drawer MAFD440B1",
+   "gelesen": "2026-12-06"
   }
  },
  "modelle": [
@@ -1262,6 +1282,151 @@
       "haendler": "Saturn",
       "url": "https://www.saturn.de/de/product/_bosch-mafd661b4-serie-6-double-stack-air-fryer-heissluftfritteuse-3054236.html",
       "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "ninja-crispi-pro-xl-as101eu",
+   "hersteller": "Ninja",
+   "name": "CRISPi PRO XL AS101EU",
+   "jahr": 2026,
+   "werte": {
+    "volumen_l": 5.7,
+    "spuelmaschinenfest": true,
+    "leistung_w": 2050,
+    "sichtfenster": true,
+    "temp_max_c": 240
+   },
+   "belege": {
+    "volumen_l": "sat-ninja-as101eugy",
+    "spuelmaschinenfest": "sat-ninja-as101eugy",
+    "leistung_w": "sat-ninja-as101eugy",
+    "sichtfenster": "sat-ninja-as101eugy",
+    "temp_max_c": "sat-ninja-as101eugy"
+   },
+   "varianten": [
+    {
+     "id": "ninja-as101eugy",
+     "name": "Blaugrau",
+     "mpn": "AS101EUGY",
+     "ean": [
+      "622356384926"
+     ],
+     "preis": {
+      "eur": 179.99,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_ninja-as101eugy-crispi-pro-7-in-1-glas-air-fryer-heissluftfritteuse-3037203.html",
+      "stand": "2026-12-06"
+     }
+    }
+   ]
+  },
+  {
+   "id": "philips-airfryer-3000-serie-dual-basket-na352",
+   "hersteller": "Philips",
+   "name": "Airfryer 3000 Serie Dual Basket NA352",
+   "werte": {
+    "volumen_l": 9,
+    "spuelmaschinenfest": true,
+    "koerbe": 2,
+    "leistung_w": 2750,
+    "sichtfenster": false,
+    "temp_max_c": 200
+   },
+   "belege": {
+    "volumen_l": "sat-philips-na352-00",
+    "spuelmaschinenfest": "sat-philips-na352-00",
+    "koerbe": "sat-philips-na352-00",
+    "leistung_w": "sat-philips-na352-00",
+    "sichtfenster": "sat-philips-na352-00",
+    "temp_max_c": "sat-philips-na352-00"
+   },
+   "varianten": [
+    {
+     "id": "philips-na352-00",
+     "name": "Standard",
+     "mpn": "NA352/00",
+     "ean": [
+      "8720389032998"
+     ],
+     "preis": {
+      "eur": 99.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_philips-na35200-3000-series-9l-kapazitat-3l6l-heissluftfritteuse-2750-watt-dunkelgraukupfer-2920280.html",
+      "stand": "2026-12-06"
+     }
+    }
+   ]
+  },
+  {
+   "id": "tefal-easy-fry-mega-compact-ey8618",
+   "hersteller": "Tefal",
+   "name": "Easy Fry Mega Compact EY8618",
+   "werte": {
+    "volumen_l": 7.5,
+    "spuelmaschinenfest": true,
+    "koerbe": 1,
+    "leistung_w": 2020,
+    "temp_max_c": 200
+   },
+   "belege": {
+    "volumen_l": "sat-tefal-ey8618",
+    "spuelmaschinenfest": "sat-tefal-ey8618",
+    "koerbe": "sat-tefal-ey8618",
+    "leistung_w": "sat-tefal-ey8618",
+    "temp_max_c": "sat-tefal-ey8618"
+   },
+   "varianten": [
+    {
+     "id": "tefal-ey8618",
+     "name": "Standard",
+     "mpn": "EY8618",
+     "ean": [
+      "3045380406018"
+     ],
+     "preis": {
+      "eur": 89.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_tefal-ey8618-easy-fry-mega-compact-heissluftfritteuse-3036731.html",
+      "stand": "2026-12-06"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bosch-serie-4-double-drawer-mafd440b1",
+   "hersteller": "Bosch",
+   "name": "Serie 4 Double Drawer MAFD440B1",
+   "werte": {
+    "volumen_l": 9,
+    "spuelmaschinenfest": true,
+    "koerbe": 2,
+    "leistung_w": 2500,
+    "sichtfenster": false,
+    "temp_max_c": 230
+   },
+   "belege": {
+    "volumen_l": "sat-bosch-mafd440b1",
+    "spuelmaschinenfest": "sat-bosch-mafd440b1",
+    "koerbe": "sat-bosch-mafd440b1",
+    "leistung_w": "sat-bosch-mafd440b1",
+    "sichtfenster": "sat-bosch-mafd440b1",
+    "temp_max_c": "sat-bosch-mafd440b1"
+   },
+   "varianten": [
+    {
+     "id": "bosch-mafd440b1",
+     "name": "Standard",
+     "mpn": "MAFD440B1",
+     "ean": [
+      "4242005586561"
+     ],
+     "preis": {
+      "eur": 129.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_bosch-mafd440b1-serie-4-double-drawer-air-fryer-gesamtkapazitat-9-l-heissluftfritteuse-3054563.html",
+      "stand": "2026-12-06"
      }
     }
    ]

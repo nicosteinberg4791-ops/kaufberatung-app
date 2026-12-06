@@ -131,6 +131,11 @@
    "url": "https://www.saturn.de/de/product/_mova-v70-ultra-complete-mit-wischfunktion-saugroboter-3047972.html",
    "titel": "Saturn Datenblatt Mova V70 Ultra Complete",
    "gelesen": "2026-11-29"
+  },
+  "sat-roborock-qrevo-s-prox": {
+   "url": "https://www.saturn.de/de/product/_roborock-qrevo-s-prox-black-saugwischroboter-3048731.html",
+   "titel": "Saturn Datenblatt Roborock Qrevo S ProX (schwarz)",
+   "gelesen": "2026-12-06"
   }
  },
  "modelle": [
@@ -1057,6 +1062,46 @@
       "haendler": "Saturn",
       "url": "https://www.saturn.de/de/product/_mova-v70-ultra-complete-mit-wischfunktion-saugroboter-3047972.html",
       "stand": "2026-11-29"
+     }
+    }
+   ]
+  },
+  {
+   "id": "roborock-qrevo-s-prox",
+   "hersteller": "Roborock",
+   "name": "Qrevo S ProX",
+   "jahr": 2026,
+   "werte": {
+    "navigation": "lidar",
+    "saugleistung_pa": 18500,
+    "wischsystem": "rotierend_oder_walze",
+    "absaugstation": true,
+    "laufzeit_min": 180,
+    "mopp_anheben_mm": 10,
+    "geraeusch_db": 59
+   },
+   "belege": {
+    "navigation": "sat-roborock-qrevo-s-prox",
+    "saugleistung_pa": "sat-roborock-qrevo-s-prox",
+    "wischsystem": "sat-roborock-qrevo-s-prox",
+    "absaugstation": "sat-roborock-qrevo-s-prox",
+    "laufzeit_min": "sat-roborock-qrevo-s-prox",
+    "mopp_anheben_mm": "sat-roborock-qrevo-s-prox",
+    "geraeusch_db": "sat-roborock-qrevo-s-prox"
+   },
+   "varianten": [
+    {
+     "id": "roborock-qrevo-s-prox-schwarz",
+     "name": "Schwarz",
+     "mpn": "QRVSPROBLK",
+     "ean": [
+      "6936905906434"
+     ],
+     "preis": {
+      "eur": 329.0,
+      "haendler": "Saturn",
+      "url": "https://www.saturn.de/de/product/_roborock-qrevo-s-prox-black-saugwischroboter-3048731.html",
+      "stand": "2026-12-06"
      }
     }
    ]
