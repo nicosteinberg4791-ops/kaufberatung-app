@@ -1,5 +1,14 @@
 # Stand – Kaufberatung-App
 
+Stand: 07.12.2026 · **Live:** gh-pages, App 8a8d759f8ce2 aus 8b07f2a (Korrektur Zurück-Knopf im Finder-Kopf) · origin/main = 8b07f2a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high r1 bestanden mit Hinweisen, F-01/F-02 behoben), Push und Live-Stellen vom Besitzer freigegeben (07.12.2026, „Ja, so machen“).
+
+## Erledigt (07.12.2026, Zurück-Knopf)
+
+- **Fehler:** Seit P0 rief `kopf()` in `app/finder/grundlage.js` `setze` auf, ohne es zu binden. „Kategorien“ (Schritt 1) und „Zurück“ (Schritt 2) warfen beim Klick ReferenceError und taten nichts (live nachgestellt). Korrektur d4e8653: Bindung über `F.ruf`.
+- **Tests 8b07f2a:** DOM-Test klickt Kopfknöpfe und Rücksprünge im Ergebnis; `tests/test_finder_module.py` prüft jeden aufgerufenen Namen der 12 Finder-Module auf Bindung und jeden `F.ruf`-Namen auf einen Anbieter. Mutanten (Bindung fehlt, Tippfehler, Destrukturierung, karten.js ohne notenblatt) rot, mit Korrektur grün. Hook: 0 Fehler, 0 Warnungen. Bewertung: [bewertung-r1.md](docs/pruefungen/2026-12-07-zurueck-knopf/bewertung-r1.md).
+- **Live geprüft** (Service Worker abgemeldet, Caches geleert, 375 px): Kategorien, Zurück, Antworten ändern, Andere Kategorie führen richtig, auch per echtem Mausklick; Konsole ohne Fehler. Nicht geprüft: Android-Gerät. Veröffentlicht aus sauberem Worktree, weil der Hauptordner fremde, unkommittete Arbeit (Preis-Erneuerer) enthält.
+- **Hinweis:** Installierte App lädt die neue Fassung über „Neue Fassung bereit → Neu laden“.
+
 Stand: 05.12.2026 · **Live:** gh-pages c643d49, App 3e0b887e246a aus f749e0a (Finder P0 Teilung + D38-08) · origin/main = f749e0a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high D38-08 r1 bestanden ohne Befunde; P0 r1 eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (05.12.2026, „Nach Codex pushen und live stellen“).
 
 ## Erledigt (05.12.2026, P0 und D38-08)
