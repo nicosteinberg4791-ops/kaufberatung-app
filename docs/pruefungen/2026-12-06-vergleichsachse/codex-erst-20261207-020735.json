@@ -1,0 +1,30 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Commit 3e4e2a3 geprüft. Alle 69 DOM-Tests sind grün. Der Achsentest schlägt bei beiden getrennten Rücksetzungen auf 620f953 fehl. Bei 320 px und 200 % Grundschrift überlappen die Achsenmarken weiterhin.",
+  "befunde": [
+    {
+      "id": "VGL-01",
+      "schwere": "schwer",
+      "titel": "Die Achsenmarken überlappen bei 200 % Grundschrift",
+      "datei": "app/finder/finder.css",
+      "zeile": 533,
+      "beleg": "Auslöser: Zwei Modelle vergleichen, bei 320 px Ansichtsbreite die Grundschrift auf 32 px stellen. Ist: Vom 264 px breiten Vergleichsblock gehen 208 px für die Wertspalte und 10 px für den Abstand ab. Der Achse bleiben 46 px. Damit sich „50“ und „100“ bei ihrer Platzierung nach Z. 322–326 nicht berühren, müssten bei gleich breiten Ziffern vier Ziffern in die rechte Achsenhälfte von 23 px passen. In der vorgesehenen Ersatzschrift Segoe UI ist schon „50“ bei 23,04 px Schriftgröße rund 25 px breit. Soll: Die drei Marken bleiben bei schmaler Breite und großer Grundschrift getrennt lesbar.",
+      "auswirkung": "Bei vergrößerter Grundschrift lässt sich die gemeinsame Skala im mobilen Vergleich nicht zuverlässig lesen.",
+      "vorschlag": "Die Wertspalte im schmalen Raster relativ zur verfügbaren Breite begrenzen und bei weiterem Platzmangel in eine eigene Zeile setzen. Die Abstände der Marken bei 320 px und 32 px Grundschrift im Browser prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VGL-02",
+      "schwere": "mittel",
+      "titel": "Der Achsentest schützt das Dreispaltenlayout bei 375 px nicht",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 1673,
+      "beleg": "Die Prüfung akzeptiert jede Schwelle ab 18,5 rem. Eine Änderung von 19,5 auf 20 rem blieb im Test grün. Bei 375 px und 16 px Grundschrift ist der Vergleichsblock 319 px breit. Mit der geänderten Schwelle von 320 px würde dort bereits das gestapelte Raster greifen.",
+      "auswirkung": "Eine kleine Änderung des Grenzwerts kann das ausdrücklich zu erhaltende mobile Layout ändern, während der Regressionstest weiterhin besteht.",
+      "vorschlag": "Die Schwelle von 19,5 rem im Quelltexttest absichern und das Dreispaltenlayout bei 375 px und 16 px in einem Browsertest überprüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Raster, Bewegungslogik, Kontrastregeln und Fokusreihenfolge wurden statisch geprüft. Bei weniger als zwei Modellen wird keine Achse erzeugt. Ab zwei Modellen belegen leere und gefüllte Bahnen dieselbe Rasterspalte wie die Achse. Die Achsenzeile ist per aria-hidden ausgeblendet und enthält keine fokussierbaren Elemente. Die Überlappung wurde aus CSS-Maßen und lokalen Schriftmetriken abgeleitet. Ein eigener Browser-, Screenreader- oder Android-Lauf war nicht Teil dieser Prüfung."
+}

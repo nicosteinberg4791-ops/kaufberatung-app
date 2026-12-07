@@ -530,7 +530,8 @@ button { cursor: pointer; }
    Dann steht der Name über der Bahn, Bahn und Wert teilen sich die ganze Breite; die Achsenzeile nutzt dasselbe Raster. */
 .vgl-block { container-type: inline-size; }
 @container (max-width: 19.5rem) {
-  .vgl-bahn { grid-template-columns: minmax(0, 1fr) minmax(0, 6.5rem); }
+  /* Codex VGL-01: Wertspalte höchstens 40 %, sonst blieben bei 320 px und 200 % Schrift der Achse 46 px */
+  .vgl-bahn { grid-template-columns: minmax(0, 1fr) minmax(0, min(6.5rem, 40%)); }
   .vgl-bahn-name, .vgl-achse-zeile > span:first-child { grid-column: 1 / -1; }
 }
 

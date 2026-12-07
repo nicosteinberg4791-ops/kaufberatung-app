@@ -1692,8 +1692,11 @@ test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich sta
   const schmal = /@container \(max-width: ([\d.]+)rem\) \{([\s\S]*?)\n\}/.exec(css);
   assert.ok(schmal, "Containerabfrage für den schmalen Vergleich");
   // 3 Spalten brauchen 6,5rem + 6,5rem + zwei Lücken; die Bahn soll dabei nie unter 5,5rem fallen
-  assert.ok(Number(schmal[1]) >= 6.5 + 6.5 + 5.5, "Schwelle deckt Bahn unter 5,5rem ab");
-  assert.match(schmal[2], /\.vgl-bahn \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 6\.5rem\); \}/);
+  // Codex VGL-02: genau 19,5rem. Bei 375 px und 16 px ist der Block 319 px breit und bleibt dreispaltig (19,5rem = 312 px)
+  assert.equal(Number(schmal[1]), 19.5, "Schwelle");
+  assert.ok(19.5 * 16 < 319 && 19.5 >= 6.5 + 6.5 + 5.5, "Schwelle zwischen 375 px/16 px und Bahn unter 5,5rem");
+  // Codex VGL-01: Wertspalte relativ begrenzt, damit die Bahn bei 320 px und 200 % Schrift mindestens 60 % behält
+  assert.match(schmal[2], /\.vgl-bahn \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, min\(6\.5rem, 40%\)\); \}/);
   assert.match(schmal[2], /\.vgl-bahn-name, \.vgl-achse-zeile > span:first-child \{ grid-column: 1 \/ -1; \}/);
   assert.ok(css.indexOf("@container") > css.indexOf("@media (min-width: 48rem)"), "steht nach der Breitregel");
 });
