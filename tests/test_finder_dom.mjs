@@ -202,6 +202,28 @@ test("Zurück-Knopf des Browsers stellt den Schritt wieder her", async () => {
   assert.ok(text(app.dok.body).includes("Was suchst du?"));
 });
 
+test("Kopfknöpfe „Kategorien“ und „Zurück“ sowie Rücksprünge im Ergebnis (Befund 06.12.2026, Codex F-01)", async () => {
+  const { dok, ort } = await starte("#k=fernseher&s=budget");
+  const kategorien = knopf(dok, "Kategorien");
+  assert.equal(kategorien.className, "zurueck");
+  kategorien.ausloesen("click");   // warf vorher ReferenceError: setze is not defined
+  assert.equal(ort.hash, "");
+  assert.ok(text(dok.body).includes("Was suchst du?"));
+  const fragen = await starte("#k=fernseher&s=fragen");
+  const zurueck = alle(fragen.dok.body).find(e => e.tagName === "BUTTON" && e.className === "zurueck");
+  assert.equal(text(zurueck).trim(), "Zurück");
+  zurueck.ausloesen("click");
+  assert.equal(fragen.ort.hash, "#k=fernseher&s=budget");
+  assert.ok(text(fragen.dok.body).includes("Wie viel möchtest du höchstens ausgeben?"));
+  const ergebnis = await starte("#k=fernseher&s=ergebnis");
+  alle(ergebnis.dok.body).find(e => e.tagName === "BUTTON" && e.className === "zurueck").ausloesen("click");
+  assert.equal(ergebnis.ort.hash, "#k=fernseher&s=fragen");
+  const andere = await starte("#k=fernseher&s=ergebnis");
+  knopf(andere.dok, "Andere Kategorie").ausloesen("click");
+  assert.equal(andere.ort.hash, "");
+  assert.ok(text(andere.dok.body).includes("Was suchst du?"));
+});
+
 test("Budget aus der Adresse im Ergebnis: Feld und Schnellwahl ziehen nach (Browserbefund 21.11.)", async () => {
   const app = await starte("#k=fernseher&s=ergebnis&b=500");
   const feld = app.dok.getElementById("budget-fernseher-oben");
