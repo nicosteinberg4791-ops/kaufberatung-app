@@ -1695,8 +1695,17 @@ test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich sta
   // Codex VGL-02: genau 19,5rem. Bei 375 px und 16 px ist der Block 319 px breit und bleibt dreispaltig (19,5rem = 312 px)
   assert.equal(Number(schmal[1]), 19.5, "Schwelle");
   assert.ok(19.5 * 16 < 319 && 19.5 >= 6.5 + 6.5 + 5.5, "Schwelle zwischen 375 px/16 px und Bahn unter 5,5rem");
-  // Codex VGL-01: Wertspalte relativ begrenzt, damit die Bahn bei 320 px und 200 % Schrift mindestens 60 % behält
-  assert.match(schmal[2], /\.vgl-bahn \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, min\(6\.5rem, 40%\)\); \}/);
-  assert.match(schmal[2], /\.vgl-bahn-name, \.vgl-achse-zeile > span:first-child \{ grid-column: 1 \/ -1; \}/);
-  assert.ok(css.indexOf("@container") > css.indexOf("@media (min-width: 48rem)"), "steht nach der Breitregel");
+  // Codex VGL-01 r2: schmal Name und Wert in Zeile 1, Bahn (2. Kind) und Achse über die ganze Blockbreite
+  assert.match(schmal[2], /\.vgl-bahn \{ grid-template-columns: minmax\(0, 1fr\) fit-content\(50%\); \}/);
+  assert.match(schmal[2], /\.vgl-bahn-name \{ grid-row: 1; grid-column: 1; \}/);
+  assert.match(schmal[2], /\.vgl-bahn-wert \{ grid-row: 1; grid-column: 2; \}/);
+  assert.match(schmal[2], /\.vgl-bahn > :nth-child\(2\) \{ grid-column: 1 \/ -1; \}/);
+  assert.match(schmal[2], /\.vgl-achse-zeile > span \{ display: none; \}/);
+  // Bahn ist in beiden Bahnarten (Gesamt mit Note, Merkmal) das 2. Kind
+  const bahn = alle(gesamt).find(e => /(^|\s)vgl-bahn(\s|$)/.test(e.className) && !/vgl-achse-zeile/.test(e.className));
+  assert.ok(/vgl-bahn-name/.test(bahn.childNodes[0].className) && /vgl-bahn-wert/.test(bahn.childNodes[2].className));
+  // Codex VGL-03: Breitregel nur ab 34rem Blockbreite, der Bahn bleiben 34 − 11 − 9 − Lücken ≥ 12rem
+  assert.match(css, /@media \(min-width: 48rem\) \{\s*@container \(min-width: 34rem\) \{\s*\.vgl-bahn \{ grid-template-columns: minmax\(0, 11rem\) minmax\(0, 1fr\) minmax\(0, 9rem\); \}/);
+  assert.equal(/@media \(min-width: 48rem\) \{\s*\.vgl-bahn \{/.test(css), false, "keine Breitregel nur nach Fensterbreite");
+  assert.ok(css.indexOf("@container (max-width") > css.indexOf("@media (min-width: 48rem)"), "steht nach der Breitregel");
 });

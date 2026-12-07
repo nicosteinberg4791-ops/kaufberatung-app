@@ -522,17 +522,24 @@ button { cursor: pointer; }
 .vgl-spur.leer::before { background: none; border-top: 1px dashed var(--line); height: 0; }
 .vgl-punkt { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
 .vgl-achse { margin: 0; }
-/* breit: Modellnamen in einer Zeile statt umgebrochen in 6,5rem (Kritik 01.12.2026, 1280 px) */
+/* Raster der Bahnen nach der Breite des Vergleichsblocks in rem: Spalten und Schwellen wachsen mit der Grundschrift,
+   so bleibt der Bahn bei jeder Schriftgröße derselbe Anteil (Codex VGL-01/VGL-03). */
+.vgl-block { container-type: inline-size; }
+/* breit: Modellnamen in einer Zeile statt umgebrochen in 6,5rem (Kritik 01.12.2026, 1280 px);
+   nur wenn der Block 34rem bietet, der Bahn bleiben dann mindestens 12rem (VGL-03) */
 @media (min-width: 48rem) {
-  .vgl-bahn { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 9rem); }
+  @container (min-width: 34rem) {
+    .vgl-bahn { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 9rem); }
+  }
 }
 /* Schmal (320 px, oder 375 px mit 20 px Grundschrift): drei Spalten ließen der Bahn unter 5,5rem, die Achse „0 50 100“ lief zusammen.
-   Dann steht der Name über der Bahn, Bahn und Wert teilen sich die ganze Breite; die Achsenzeile nutzt dasselbe Raster. */
-.vgl-block { container-type: inline-size; }
+   Dann stehen Name und Wert in einer Zeile, darunter die Bahn über die ganze Blockbreite; die Achse ebenso. */
 @container (max-width: 19.5rem) {
-  /* Codex VGL-01: Wertspalte höchstens 40 %, sonst blieben bei 320 px und 200 % Schrift der Achse 46 px */
-  .vgl-bahn { grid-template-columns: minmax(0, 1fr) minmax(0, min(6.5rem, 40%)); }
-  .vgl-bahn-name, .vgl-achse-zeile > span:first-child { grid-column: 1 / -1; }
+  .vgl-bahn { grid-template-columns: minmax(0, 1fr) fit-content(50%); }
+  .vgl-bahn-name { grid-row: 1; grid-column: 1; }
+  .vgl-bahn-wert { grid-row: 1; grid-column: 2; }
+  .vgl-bahn > :nth-child(2) { grid-column: 1 / -1; }
+  .vgl-achse-zeile > span { display: none; }
 }
 
 /* ---------- Prioritäten-Regler (Ratgeber .slider) ---------- */
