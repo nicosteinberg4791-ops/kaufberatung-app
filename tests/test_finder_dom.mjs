@@ -1674,3 +1674,26 @@ test("Codex P0-03: Hashwechsel von der geöffneten Startseite zu #s=methodik zei
   await hashWechsel("#k=fernseher&s=budget");
   assert.notEqual(text(alle(dok.body).find(e => e.tagName === "H1")), "So bewerten wir");
 });
+
+// Vergleichsachse bei großer Schrift (STATUS 05.12.2026): schmal steht der Name über der Bahn, die Achse sitzt im selben Raster
+test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich stapelt Name über Bahn und Wert", async () => {
+  const { dok } = await starte("#k=fernseher&s=ergebnis&v=tv-b2-55~tv-c3-55");
+  const gesamt = alle(dok.body).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  const achse = alle(gesamt).find(e => /(^|\s)vgl-achse(\s|$)/.test(e.className));
+  const zeile = achse.parentNode;
+  assert.ok(/(^|\s)vgl-bahn(\s|$)/.test(zeile.className) && /(^|\s)vgl-achse-zeile(\s|$)/.test(zeile.className), "Achse liegt in einer Bahnzeile");
+  assert.deepEqual(zeile.childNodes.map(e => e.tagName), ["SPAN", "DIV", "SPAN"]);
+  assert.equal(zeile.childNodes[1], achse, "Achse an der Stelle der Bahn");
+  assert.equal(zeile.getAttribute("aria-hidden"), "true");
+  assert.deepEqual(achse.childNodes.map(e => e.textContent), ["0", "50", "100"]);
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal(/\.vgl-achse \{[^}]*calc\(/.test(css), false, "keine fest gerechneten Ränder mehr");
+  assert.match(css, /\.vgl-block \{ container-type: inline-size; \}/);
+  const schmal = /@container \(max-width: ([\d.]+)rem\) \{([\s\S]*?)\n\}/.exec(css);
+  assert.ok(schmal, "Containerabfrage für den schmalen Vergleich");
+  // 3 Spalten brauchen 6,5rem + 6,5rem + zwei Lücken; die Bahn soll dabei nie unter 5,5rem fallen
+  assert.ok(Number(schmal[1]) >= 6.5 + 6.5 + 5.5, "Schwelle deckt Bahn unter 5,5rem ab");
+  assert.match(schmal[2], /\.vgl-bahn \{ grid-template-columns: minmax\(0, 1fr\) minmax\(0, 6\.5rem\); \}/);
+  assert.match(schmal[2], /\.vgl-bahn-name, \.vgl-achse-zeile > span:first-child \{ grid-column: 1 \/ -1; \}/);
+  assert.ok(css.indexOf("@container") > css.indexOf("@media (min-width: 48rem)"), "steht nach der Breitregel");
+});

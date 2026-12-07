@@ -521,11 +521,17 @@ button { cursor: pointer; }
 .vgl-spur::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; border-radius: 1px; background: var(--track); }
 .vgl-spur.leer::before { background: none; border-top: 1px dashed var(--line); height: 0; }
 .vgl-punkt { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--bg); }
-.vgl-achse { margin: 0 calc(6.5rem + 10px); }
+.vgl-achse { margin: 0; }
 /* breit: Modellnamen in einer Zeile statt umgebrochen in 6,5rem (Kritik 01.12.2026, 1280 px) */
 @media (min-width: 48rem) {
   .vgl-bahn { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 9rem); }
-  .vgl-achse { margin: 0 calc(9rem + 10px) 0 calc(11rem + 10px); }
+}
+/* Schmal (320 px, oder 375 px mit 20 px Grundschrift): drei Spalten ließen der Bahn unter 5,5rem, die Achse „0 50 100“ lief zusammen.
+   Dann steht der Name über der Bahn, Bahn und Wert teilen sich die ganze Breite; die Achsenzeile nutzt dasselbe Raster. */
+.vgl-block { container-type: inline-size; }
+@container (max-width: 19.5rem) {
+  .vgl-bahn { grid-template-columns: minmax(0, 1fr) minmax(0, 6.5rem); }
+  .vgl-bahn-name, .vgl-achse-zeile > span:first-child { grid-column: 1 / -1; }
 }
 
 /* ---------- Prioritäten-Regler (Ratgeber .slider) ---------- */
