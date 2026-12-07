@@ -1,0 +1,43 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "VGL-03 ist für den früheren 800-px-Fall geschlossen. VGL-01 bleibt offen, weil die Achsenmarken bei unzureichender voller Blockbreite weiterhin überlappen. Im schmalen Raster stimmen die Positionen aller vorhandenen Kinder. Die 69 DOM-Tests waren grün.",
+  "befunde": [
+    {
+      "id": "VGL-01",
+      "schwere": "schwer",
+      "titel": "Die Marken überlappen weiterhin, wenn die volle Blockbreite zu klein ist",
+      "datei": "app/finder/finder.css",
+      "zeile": 537,
+      "beleg": "Die frühere Abnahme verlangt ausdrücklich „Für Breiten, bei denen auch die volle Bahn zu schmal ist, die Marken anders anordnen.“ Bei 40 px Grundschrift und einem auf 100 px begrenzten Vergleichsblock geben Z. 537–542 der Bahn und der Achse jeweils 100 px. Die Positionierung aus Z. 322–326 lässt vom Mittelpunkt der „50“ bis zum rechten Rand 50 px. Die rechte Hälfte von „50“ und die ganze „100“ benötigen zusammen nach der Segoe-UI-Messung aus r2 rund 62 px. Rechnerisch überlappen die Textboxen damit um rund 12 px.",
+      "auswirkung": "Die Korrektur behebt den früheren Fall bei 200 px Blockbreite. Unterhalb von ungefähr 124 px bleibt die Achse bei 40 px Grundschrift in der geprüften Ersatzschrift teilweise unlesbar.",
+      "vorschlag": "Bei unzureichender voller Bahnbreite die Marken auf mehrere Zeilen verteilen. Bei 250 % Grundschrift auch einen Block unterhalb der errechneten Überlappungsgrenze prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VGL-05",
+      "schwere": "mittel",
+      "titel": "Feste Spaltenabstände unterschreiten bei kleiner Grundschrift die Bahnbreite von etwa 5rem",
+      "datei": "app/finder/finder.css",
+      "zeile": 510,
+      "beleg": "Beide dreispaltigen Raster behalten zwei Abstände von je 10 px. Bei 8 px Grundschrift und 157 px Blockbreite greift das mittlere Raster und lässt der Bahn 157 − 104 − 20 = 33 px beziehungsweise 4,125rem. Für das breite Raster ergibt sich an seiner Schwelle aus Z. 531–532 rechnerisch 14rem minus 20 px, bei 2 px Grundschrift also 4rem.",
+      "auswirkung": "Die abgefragte Untergrenze von etwa 5rem gilt für keines der drei Raster bei beliebiger Grundschrift und Blockbreite. Beim mittleren und breiten Raster sind die festen Abstände die Ursache, beim schmalen Raster ist es die Blockbreite selbst.",
+      "vorschlag": "Die Spaltenabstände relativ zur Grundschrift begrenzen, etwa mit `min(10px, .75rem)`. Damit bleiben die Abstände bei 16 px unverändert und die rechnerische Untergrenze für beide dreispaltigen Raster liegt über 5rem.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VGL-06",
+      "schwere": "mittel",
+      "titel": "Der neue DOM-Test sichert die Kindreihenfolge nur an einer Gesamtbahn ab",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 1682,
+      "beleg": "Z. 1683 sucht mit `alle(gesamt).find(...)` nur die erste Gesamtbahn. Z. 1684 prüft die Klassen des ersten und dritten Kindes. Der Test prüft weder die Klasse des zweiten Kindes noch die Kindreihenfolge einer Merkmalsbahn oder einer leeren Bahn.",
+      "auswirkung": "Eine spätere Änderung der Kindreihenfolge in der Merkmalsbahn kann den Test passieren, obwohl der positionsabhängige CSS-Selektor dann das falsche Kind über beide Spalten zieht.",
+      "vorschlag": "Die direkten Kinder einer bewerteten und einer leeren Gesamt- und Merkmalsbahn prüfen. Bei einer Gesamtbahn mit Spanne zusätzlich `.vgl-rng` als viertes Kind absichern.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "VGL-03"
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit 409cfd630529c9eb2c793e5afef014fa5daa28c7. Bei 800 px Blockbreite und 40 px Grundschrift greift das mittlere Raster und lässt der Bahn rechnerisch 260 px. In beiden Bahnarten stehen Name und Wert in Zeile 1 und die Bahn einschließlich `.vgl-spur.leer` in Zeile 2 über beide Spalten. Die optionale `.vgl-rng` steht in der Gesamtbahn in Zeile 3. Merkmalsbahnen erzeugen keine `.vgl-rng`. Die Vergleichsachse belegt ihre eigene Zeile über beide Spalten. Rangliste und Empfehlung haben keine feste Nachbarspalte neben der Bahn. Die Platzierung und Grenzfälle wurden aus CSS und DOM-Struktur abgeleitet. Ein eigener Browserlauf erfolgte nicht. VGL-04 blieb gemäß Einordnung von der Nachprüfung ausgenommen, ebenso der bekannte Seitenüberlauf und lange Merkmalsnamen."
+}

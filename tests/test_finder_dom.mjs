@@ -1701,9 +1701,24 @@ test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich sta
   assert.match(schmal[2], /\.vgl-bahn-wert \{ grid-row: 1; grid-column: 2; \}/);
   assert.match(schmal[2], /\.vgl-bahn > :nth-child\(2\) \{ grid-column: 1 \/ -1; \}/);
   assert.match(schmal[2], /\.vgl-achse-zeile > span \{ display: none; \}/);
-  // Bahn ist in beiden Bahnarten (Gesamt mit Note, Merkmal) das 2. Kind
-  const bahn = alle(gesamt).find(e => /(^|\s)vgl-bahn(\s|$)/.test(e.className) && !/vgl-achse-zeile/.test(e.className));
-  assert.ok(/vgl-bahn-name/.test(bahn.childNodes[0].className) && /vgl-bahn-wert/.test(bahn.childNodes[2].className));
+  // Codex VGL-06: In jeder Bahn (Gesamt und Merkmal) sind die Kinder Name, Bahn/leere Spur, Wert, optional Spanne
+  const bahnen = alle(dok.body).filter(e => /(^|\s)vgl-bahn(\s|$)/.test(e.className) && !/vgl-achse-zeile/.test(e.className));
+  assert.ok(bahnen.length > 2);
+  let leer = 0, merkmal = 0;
+  for (const b of bahnen) {
+    const k = b.childNodes.map(e => e.className || "");
+    assert.match(k[0], /(^|\s)vgl-bahn-name(\s|$)/);
+    assert.match(k[1], /(^|\s)(skala|vgl-spur)(\s|$)/, "2. Kind ist die Bahn");
+    assert.match(k[2], /(^|\s)vgl-bahn-wert(\s|$)/);
+    assert.ok(k.length === 3 || (k.length === 4 && /(^|\s)vgl-rng(\s|$)/.test(k[3])), "höchstens Spanne als 4. Kind");
+    if (/(^|\s)leer(\s|$)/.test(k[1])) leer++;
+    if (/(^|\s)vgl-spur(\s|$)/.test(k[1])) merkmal++;
+  }
+  assert.ok(merkmal > 0 && leer > 0, "Merkmalsbahnen und leere Bahnen geprüft");
+  // Codex VGL-05: Spaltenabstand wächst nicht über .75rem, damit die Bahn auch bei kleiner Schrift ihren Anteil behält
+  assert.match(css, /\.vgl-bahn \{ display: grid; grid-template-columns: minmax\(0, 6\.5rem\) minmax\(0, 1fr\) minmax\(0, 6\.5rem\); gap: min\(10px, \.75rem\);/);
+  // Codex VGL-01 r3: unter 6rem nur die Endmarken
+  assert.match(css, /@container \(max-width: 6rem\) \{\s*\.vgl-achse > span:nth-child\(2\) \{ visibility: hidden; \}/);
   // Codex VGL-03: Breitregel nur ab 34rem Blockbreite, der Bahn bleiben 34 − 11 − 9 − Lücken ≥ 12rem
   assert.match(css, /@media \(min-width: 48rem\) \{\s*@container \(min-width: 34rem\) \{\s*\.vgl-bahn \{ grid-template-columns: minmax\(0, 11rem\) minmax\(0, 1fr\) minmax\(0, 9rem\); \}/);
   assert.equal(/@media \(min-width: 48rem\) \{\s*\.vgl-bahn \{/.test(css), false, "keine Breitregel nur nach Fensterbreite");
