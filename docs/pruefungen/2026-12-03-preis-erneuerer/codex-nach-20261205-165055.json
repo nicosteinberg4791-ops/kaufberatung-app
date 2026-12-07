@@ -1,0 +1,52 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Die vier neuen Regressionstests bestehen. In jeder der vier geprüften Fehlerklassen bleibt jedoch ein reproduzierbarer Blocker. Die sieben unveränderten Shop-Vorlagen liefern im Vergleich zu ba51e5d dieselben Ergebnisse. Die Datenbankprüfung meldet 0 Fehler und 83 Warnungen.",
+  "befunde": [
+    {
+      "id": "N1-01",
+      "schwere": "schwer",
+      "titel": "Ein unvollständiger HTTP-502-Body löst weiterhin einen zweiten Abruf aus",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 974,
+      "beleg": "D36 fordert „ein Lesefehler nach Sperr- oder Serverstatus ist eine Sperre ohne Wiederholung“. In der lokalen Gegenprobe kündigte HTTP 502 mit `Content-Length: 9` neun Bytes an, lieferte ein Byte und schloss die Verbindung. `abrufen` wiederholte den Request, meldete die nachfolgende HTTP 404 und `nur_seite` ergab True. Dasselbe geschah bei einer Chunked-Antwort ohne Abschlusschunk und bei der ungültigen Kopfzeile `Content-Length : nope`. Erwartet waren ein Request und eine Domainsperre mit HTTP 502. `einmal_abrufen` blieb bei einem Request und meldete HTTP 502. Der Wiederholungszweig ab Zeile 969 setzt bereits nach dem Kopf an.",
+      "auswirkung": "Ein Rahmenfehler nach HTTP 502 kann durch die Folgeantwort als bloßer Seitenfehler erscheinen und die vorgesehene Domainsperre aushebeln.",
+      "vorschlag": "Eine 5xx-Wiederholung erst nach erfolgreicher Prüfung des vollständigen Rahmens erlauben. Fehlerhafte Kopfzeilen sowie abgeschnittene Antworten mit Content-Length oder Chunked-Kodierung mit dem bereits gelesenen Status als Sperre behandeln und als Regressionstests aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-02",
+      "schwere": "schwer",
+      "titel": "Ein Rohtext-Öffner im Attribut verdeckt eine offene Vorlage",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 379,
+      "beleg": "Die Besitzerentscheidung verlangt „template vor dem Zustandsskript ergibt immer „kein Nachweis““. Direkt vor dem Zustandsskript eingefügtes `<p title=\"<style>\"><!--><template/>--></style>` führte in der Galaxus-Vorlage zu `erneuert` mit 202,54 € und in der Saturn-Vorlage zu `erneuert` mit 219,99 €. Der Browser liest `<style>` als Attributtext, beendet `<!-->` sofort und öffnet mit `<template/>` eine Vorlage, in der das Zustandsskript inaktiv bleibt. `_vorlauf_frei` behandelt den Attributtext als Style-Starttag und springt bis `</style>`. Erwartet war in beiden Fällen `verworfen`.",
+      "auswirkung": "Ein inaktiver Seitenzustand kann weiterhin als Verkäufer- und Preisnachweis dienen.",
+      "vorschlag": "Vor dem Überspringen eines Rohtextbereichs prüfen, ob der Öffner ein tatsächlicher Starttag ist. Bei mehrdeutigem Vorlauf den Nachweis verwerfen und den Fall in beide Vorlagentests aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-03a",
+      "schwere": "schwer",
+      "titel": "Die Datenpflege übersieht ein ungeklärtes Angebot gleicher EAN ohne SKU",
+      "datei": "werkzeuge/datenpflege/abruf.py",
+      "zeile": 464,
+      "beleg": "Der Auftrag legt fest „Jede unklare Form ergibt keinen Preis (verworfen), nie einen falschen Preis oder ein falsches „entfällt“.“ In der Galaxus-Vorlage stand neben dem gültigen Produkt ein zweites JSON-LD-Produkt mit derselben EAN, `offers: null` und ohne SKU. Erneuerer und Shopabfrage verwarfen den Preis. `eigenes_angebot` meldete weiterhin 202,54 € mit `als_preis_nutzbar: true`, weil `_angebot_nutzbar` das zweite Produkt per SKU-Filter ausschließt. Erwartet war `als_preis_nutzbar: false`.",
+      "auswirkung": "Die Datenpflege kann einen Preis zur Übernahme anbieten, den die beiden anderen Aufrufer wegen eines ungeklärten Angebots derselben EAN ablehnen.",
+      "vorschlag": "Die EAN des per SKU zugeordneten Artikels ermitteln und ungeklärte Angebote mit übereinstimmender EAN auch bei fehlender SKU berücksichtigen. Die Gegenprobe für alle drei Aufrufer ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-03b",
+      "schwere": "schwer",
+      "titel": "Explizit ungültige Schema-Werte erlauben weiterhin Preis oder Entfall",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 236,
+      "beleg": "Der Auftrag legt fest „Jede unklare Form ergibt keinen Preis (verworfen), nie einen falschen Preis oder ein falsches „entfällt“.“ In der Galaxus-Vorlage führte `itemCondition: false` statt `NewCondition` weiterhin zu `erneuert` mit 202,54 €. Dasselbe galt für `null`, `0`, `[]` und den leeren Text. `_schema_wert` macht diese expliziten Werte zu leerem Text, den Zeile 598 wie einen fehlenden Zustand behandelt. Mit `itemCondition: \"UsedCondition\"` und `availability: \" InStock \"` ergab dieselbe Vorlage außerdem `entfaellt`, weil der Zustandszweig vor der Prüfung der Lieferbarkeit zurückkehrt. Erwartet war für die ungeklärten Werte jeweils `verworfen`.",
+      "auswirkung": "Ein ungültiger Zustandswert kann eine Preisübernahme erlauben. Eine ungeklärte Lieferbarkeit kann durch einen vorzeitigen Entfallzweig verdeckt werden.",
+      "vorschlag": "Einen fehlenden Zustand von explizit ungültigen Werten unterscheiden. Vor Preisfreigabe und schema-basiertem Entfall die vorhandenen Zustands- und Lieferbarkeitswerte exakt prüfen. Negativproben für falsche JSON-Typen und die Kombination aus gültigem Entfallzustand und ungültiger Lieferbarkeit ergänzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Geprüft wurde Commit a97dff600215db64e3745e885cbb933762649599 gegen ba51e5d. Die konkreten Fälle der vier früheren Befunde sind durch die neuen Tests korrigiert. Die Liste `geschlossen` setzt voraus, dass auch die zugehörige Fehlerklasse geschlossen ist. Für alle vier Befunde lag eine Klassenangabe vor. Weitere mittlere oder geringe Altbefunde standen in dieser Runde außerhalb des Auftrags. Der reguläre Unittest-Aufruf scheiterte beim Import am fehlenden beschreibbaren Temp-Verzeichnis. Mit ausschließlich im Speicher ersetzter Temp-Initialisierung liefen 147 Tests, davon 146 erfolgreich. Der verbleibende Test benötigt selbst ein Temp-Verzeichnis. Die Mutantenläufe wurden aus der Selbstprüfung übernommen."
+}

@@ -1154,6 +1154,19 @@ class D36Abruf(unittest.TestCase):
                     self.wfile.flush()
                     self.close_connection = True
                     return
+                if self.path in ("/kurz_502", "/chunk_502", "/kopfzeile_502"):   # Codex n3: Rahmenfehler nach 502
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    roh = {"/kurz_502": b"HTTP/1.1 502 X\r\nContent-Length: 9\r\n\r\nA",
+                           "/chunk_502": b"HTTP/1.1 502 X\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nAB",
+                           "/kopfzeile_502": b"HTTP/1.1 502 X\r\nContent-Length : nope\r\n\r\n"}[self.path]
+                    self.wfile.write(roh)
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return
                 if self.path.startswith("/laenge_"):   # N1-01 (n2): ungültige oder widersprüchliche Längenangabe
                     if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
                         self.send_response(404)
@@ -1215,10 +1228,21 @@ class D36Abruf(unittest.TestCase):
         s.PAUSE = self.alt[1]
 
     def test_d36_01_vor_versuch_je_request(self):
+        import preis_erneuern as pe
         zaehler = []
-        with self.assertRaises(s.NichtAbrufbar):
+        with self.assertRaises(s.NichtAbrufbar) as k:
             s.abrufen(self.basis + "/fuenfhundert", vor_versuch=lambda: zaehler.append(1))
-        self.assertEqual((len(zaehler), len(self.treffer)), (2, 2))       # 500 → eine Wiederholung, beide gezählt
+        self.assertEqual((len(zaehler), len(self.treffer)), (1, 1))       # Codex n3: 5xx nie wiederholt …
+        self.assertFalse(pe.nur_seite(str(k.exception)), str(k.exception))  # … und sperrt die Domain
+        # Wiederholung gibt es nur noch bei Netzfehlern ohne gelesenen Status (geschlossener Port): beide gezählt
+        import socket
+        with socket.socket() as frei:
+            frei.bind(("127.0.0.1", 0))
+            zu = "http://127.0.0.1:%d/" % frei.getsockname()[1]
+        zaehler.clear()
+        with self.assertRaises(s.NichtAbrufbar):
+            s.abrufen(zu, vor_versuch=lambda: zaehler.append(1))
+        self.assertEqual(len(zaehler), 2)
 
         class Halt(s.NichtAbrufbar):
             pass
@@ -1228,10 +1252,8 @@ class D36Abruf(unittest.TestCase):
             if not rest:
                 raise Halt("Budget")
             rest.pop()
-        self.treffer.clear()
         with self.assertRaises(Halt):
-            s.abrufen(self.basis + "/fuenfhundert", vor_versuch=nur_einer)
-        self.assertEqual(len(self.treffer), 1)                             # Wiederholung ohne Budget: kein Request
+            s.abrufen(zu, vor_versuch=nur_einer)                           # Wiederholung ohne Budget: kein Request
 
     def test_d36_02_sperrstatus_mit_unklarem_rahmen(self):
         import preis_erneuern as pe
@@ -1286,11 +1308,23 @@ class D36Abruf(unittest.TestCase):
         with self.assertRaises(s.NichtAbrufbar) as k:
             abruf.einmal_abrufen(self.basis + "/laenge_nope_502")
         self.assertIn("HTTP 502", str(k.exception))
-        # Gegenprobe: 500 mit gültiger Länge wird wie bisher einmal wiederholt
+        # Codex n3: auch 500 mit gültiger Länge wird nicht mehr wiederholt und sperrt
         self.treffer.clear()
-        with self.assertRaises(s.NichtAbrufbar):
+        with self.assertRaises(s.NichtAbrufbar) as k:
             s.abrufen(self.basis + "/fuenfhundert")
-        self.assertEqual(len(self.treffer), 2)
+        self.assertEqual(len(self.treffer), 1)
+        self.assertFalse(pe.nur_seite(str(k.exception)))
+
+    def test_n3_01_fuenfhundert_nie_wiederholt(self):
+        import preis_erneuern as pe
+        for pfad in ("/kurz_502", "/chunk_502", "/kopfzeile_502", "/fuenfhundert", "/laenge_nope_502"):
+            with self.subTest(pfad=pfad):
+                self.treffer.clear()
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + pfad)
+                self.assertFalse(pe.nur_seite(str(k.exception)), str(k.exception))   # Domain gesperrt
+                self.assertRegex(str(k.exception), r"^HTTP 50[02]")
+                self.assertEqual(len(self.treffer), 1, self.treffer)                 # keine Wiederholung
 
     def test_r3_01_datenpflege_stillstand(self):
         sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))

@@ -460,8 +460,12 @@ def _angebot_nutzbar(text, quelle, sku):
     InStock, EUR, Verkäufernachweis über den Seitenzustand), ohne Korridor (die Datenpflege setzt den Preis erst).
     Rückgabe (nutzbar, gruende): nutzbar nur, wenn es zum Artikel (sku) Angebote gibt, alle gültig sind und genau ein
     Preis bleibt."""
+    alle = [p for b in sa.jsonld_bloecke(text) for p in sa.produkte(b)]
+    # Codex n3 (N1-03a): auch Produkte ohne bzw. mit anderer SKU, deren EAN zum SKU-Artikel passt (wie Erneuerer und
+    # Shopabfrage, die nach EAN zuordnen); ein ungeklärtes Angebot dort macht den Preis nicht nutzbar
+    ziel = set().union(*(sa.eans(p) for p in alle if str(p.get("sku")) == sku))
     erg = [sa.pruefe_angebot(o, {"korridor": [0, math.inf]}, quelle, text, sku)
-           for b in sa.jsonld_bloecke(text) for p in sa.produkte(b) if str(p.get("sku")) == sku
+           for p in alle if str(p.get("sku")) == sku or sa.eans(p) & ziel
            for o in sa.angebote_von(p)]
     preise = {round(d["preis"], 2) for ok, _, d in erg if ok}
     nutzbar = bool(erg) and all(ok for ok, _, _ in erg) and len(preise) == 1

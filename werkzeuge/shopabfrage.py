@@ -31,7 +31,7 @@ sonst unbekannt („zzgl. Versand“). Die Herkunft steht in versand_herkunft.
 
 Abruf: nur Quellen mit "automatisch": true; je Quelle robots.txt live gelesen (nicht lesbar = nicht abfragen),
 URL ohne Query und auf der Domain der Quelle, je Abruf 3 s Pause je Quelle, Timeout 25 s, höchstens eine
-Wiederholung nur bei Zeitüberschreitung/5xx-außer-503. 403, 429, 503, Captcha oder Challenge-Seite: Quelle für
+Wiederholung nur bei Netzfehler/Zeitüberschreitung ohne Status, nie bei 5xx (Codex n3). 403, 429, 503, Captcha oder Challenge-Seite: Quelle für
 diesen Lauf „nicht abrufbar“, nie umgangen. Nicht freigegebene Quellen erscheinen nur als Link.
 heise: bei Freigabe wird die heise-Produktseite mit werkzeuge/preiswecker.auswerten gelesen (nur importiert,
 nicht geändert); der Link führt auf die heise-Seite, nie auf /redir/.
@@ -561,6 +561,12 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
     fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: jeder genannte Verkäufer zählt
     if fremd:   # R3-05: vor jedem Entfallmerkmal, bei allen Shops: ein fremder Verkäufer verwirft (nie „entfällt“)
         return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
+    # Codex n3 (N1-03b): ein vorhandener Zustand bzw. eine vorhandene Lieferbarkeit muss genau ein Schema-Text sein
+    # („Wert“ oder „http(s)://schema.org/Wert“); false, null, 0, [], "" oder Leerraum sind ungeklärt – vor jedem
+    # Entfallmerkmal und vor jeder Preisfreigabe. Ein fehlender Zustand bleibt wie bisher Neuware.
+    for k in ("itemCondition", "availability"):
+        if k in o and not (isinstance(o[k], str) and _SCHEMA_WERT.fullmatch(o[k])):
+            return False, f"{k} ungeklärt ({str(o[k])[:40]!r})", daten
     if quelle.get("verkaeufer_nachweis"):
         verk = ""   # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie
     if quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
@@ -971,9 +977,8 @@ def abrufen(url, vor_versuch=None):
                 raise Weitergeleitet(f"Weiterleitung (HTTP {e.code}) auf {str(e.headers.get('Location') or '?')[:120]}")
             if e.code in SPERR_STATUS:
                 raise NichtAbrufbar(f"HTTP {e.code}")
-            if e.code >= 500 and versuch == 1:
-                time.sleep(PAUSE)
-                continue
+            # Codex n3 (Besitzer 06.12.2026, „Paket neu schneiden“): 5xx nie wiederholen – der Inhalt einer
+            # Fehlerantwort wird nicht gelesen, ihr Rahmen ist also nie belegt; jeder 5xx sperrt (nur_seite False)
             raise NichtAbrufbar(f"HTTP {e.code}")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             if versuch == 1:

@@ -2,8 +2,9 @@
 """Preis-Erneuerer Stufe 1 (D36, Plan docs/preise-automatisch-plan.md §2): hält die Finder-Preise aktuell, ohne KI.
 
 Liest je Variante aus daten/produkte/*.json genau die bestehende preis.url neu, wenn deren Domain ein freigegebener Shop
-ist (datenbank.preis_shops(): Saturn, Alternate, Proshop, MediaMarkt, Galaxus), und übernimmt den Preis nur nach den
-Regeln von shopabfrage.py. Sucht keine neuen Angebote, wechselt nie Händler oder Adresse (das bleibt Datenpflege, D11).
+ist (datenbank.preis_shops()), und übernimmt den Preis nur nach den Regeln von shopabfrage.py. Ausgesetzt (Codex n3,
+Besitzer 06.12.2026): Shops mit Verkäufernachweis nur über den Seitenzustand (Galaxus, Saturn, MediaMarkt) → „ausgesetzt“,
+kein Abruf, alter Preis bleibt. Sucht keine neuen Angebote, wechselt nie Händler oder Adresse (das bleibt Datenpflege, D11).
 Herstellershops erst in Stufe 2 (E4).
 
 Aufruf:  python -X utf8 -I werkzeuge/preis_erneuern.py --aus <finder-preise.json> [--bericht <bericht.json>]
@@ -15,7 +16,7 @@ Danach Schranke:  python -I werkzeuge/datenbank.py pruefen-preise <finder-preise
 Regeln je Variante:
   - EAN Pflicht (Variante „ean“); ohne EAN kein Abruf („ean_fehlt“). Kein Abgleich über Namen oder MPN.
   - Angebot zählt nur mit passender EAN im JSON-LD und nach shopabfrage.pruefe_angebot (Neuware, InStock, EUR, Verkäufer
-    = Shop bzw. Seitenzustand-Nachweis Saturn/MediaMarkt/Galaxus) und im Korridor 0,5–1,5 × Datenpflege-Preis.
+    = Shop) und im Korridor 0,5–1,5 × Datenpflege-Preis.
     Mehrere gültige Angebote mit verschiedenen Preisen auf einer Seite oder ein gültiges neben einem ungeklärten
     Angebot derselben EAN: mehrdeutig, verworfen.
   - Ausverkauft, Vorbestellung/Nachlieferung oder nur Marktplatz/gebraucht (eindeutig belegt über das Merkmal
@@ -28,7 +29,8 @@ URL nur https, Host gleich Domain, ohne Query/Fragment/Steuerzeichen, erlaubt na
 RFC 9309 mit Platzhaltern wie abruf.py) und nach den Pfadsperren aus quellen.json und abruf.py.
 401/403/429/503 (auch mit unklarem Antwortrahmen), Captcha/Challenge, Netz- und Serverfehler: Domain für den Rest des Laufs gesperrt, keine Umgehung
 (kein anderer User-Agent, keine andere IP); ihre Varianten behalten den bisherigen Preis. Eine Wiederholung nur bei
-Zeitüberschreitung oder 5xx außer 503 (in shopabfrage.abrufen, Pause dort hier auf 10 s gesetzt).
+Netzfehler oder Zeitüberschreitung ohne gelesenen Status; 5xx wird nie wiederholt (Codex n3; shopabfrage.abrufen, Pause
+dort hier auf 10 s gesetzt).
 Ausgabe: {"stand", "preise": {varianten-id: {eur, haendler, url, stand} | {entfaellt, stand}}}; Bericht nur mit
 Varianten-IDs, Domains, Zählern und Gründen. Nur Standardbibliothek.
 """
@@ -82,6 +84,12 @@ def kandidaten(daten, shops, quellen):
                 host = db.kanon_host(p.get("url", "")) or "?"
                 if host not in shops or host not in quellen:
                     uebrige[v["id"]] = ("nicht_stufe1", host, "kein freigegebener Shop (Herstellershop: Stufe 2)")
+                    continue
+                if quellen[host].get("verkaeufer_nachweis"):
+                    # Codex n3 (Besitzer 06.12.2026, „Paket neu schneiden“): Shops, deren Verkäufer nur über den
+                    # Seitenzustand belegt ist (Galaxus, Saturn, MediaMarkt), werden nicht abgefragt, bis der Zustand
+                    # wie im Browser zerlegt wird; der Rohtext-Nachweis gilt hier nicht als sicher. Alter Preis bleibt.
+                    uebrige[v["id"]] = ("ausgesetzt", host, "Verkäufernachweis nur über Seitenzustand: ausgesetzt")
                     continue
                 grund = db.preisquelle_fehler(p, m.get("hersteller"), shops)
                 if grund:

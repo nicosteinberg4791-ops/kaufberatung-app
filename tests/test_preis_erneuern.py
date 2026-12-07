@@ -556,6 +556,57 @@ class NachpruefungR3(unittest.TestCase):
         self.assertFalse(abruf.eigenes_angebot(neu, NachpruefungR2.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"])
 
 
+    # ---- Codex n3 (06.12.2026, Runde 6, Besitzer „Paket neu schneiden“); 5xx in test_shopabfrage.D36Abruf ----
+    def test_n3_seitenzustand_shops_ausgesetzt(self):
+        shops = {"www.alternate.de": "Alternate", "www.saturn.de": "Saturn", "www.mediamarkt.de": "MediaMarkt",
+                 "www.galaxus.de": "Galaxus"}
+        def v(vid, url, h):
+            return {"id": vid, "name": vid, "ean": [NINJA], "preis": {"eur": 200, "haendler": h, "url": url,
+                                                                      "stand": "2026-11-21"}}
+        daten = [{"kategorie": "x", "modelle": [{"id": "m", "hersteller": "Ninja", "name": "m", "varianten": [
+            v("al", AL + "9", "Alternate"), v("sa", SA + "9.html", "Saturn"),
+            v("mm", "https://www.mediamarkt.de/de/product/_x-9.html", "MediaMarkt"),
+            v("gx", "https://www.galaxus.de/de/s2/product/x-9", "Galaxus")]}]}]
+        jobs, uebrige = pe.kandidaten(daten, shops, QUELLEN)
+        self.assertEqual([j["id"] for j in jobs], ["al"])
+        for vid in ("sa", "mm", "gx"):
+            with self.subTest(vid=vid):
+                self.assertEqual(uebrige[vid][0], "ausgesetzt")
+
+    def test_n3_03a_datenpflege_ean_ohne_sku(self):
+        import abruf
+        t = vorlage("galaxus_ninja.html")
+        k = t.index("</script>") + len("</script>")
+        zweit = '<script type="application/ld+json">{"@type":"Product","gtin":"%s","offers":null}</script>'
+        nutz = lambda seite: abruf.eigenes_angebot(seite, NachpruefungR2.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"]
+        self.assertTrue(nutz(t))
+        for name, ean in (("gleiche EAN ohne SKU", "622356270366"), ("gleiche EAN mit Nullen", "0622356270366")):
+            with self.subTest(name=name):
+                self.assertFalse(nutz(t[:k] + zweit % ean + t[k:]))
+        self.assertTrue(nutz(t[:k] + zweit % "4006381333931" + t[k:]))   # Gegenprobe: fremde EAN bleibt außen vor
+
+    def test_n3_03b_schema_werte_vorhanden_exakt(self):
+        for name, ersatz in (("false", "false"), ("null", "null"), ("0", "0"), ("[]", "[]"), ('""', '""'),
+                             ("Leerraum", '" NewCondition"'), ("Liste", '["NewCondition"]')):
+            with self.subTest(zustand=name):
+                o = self.GUT[:-1] + ',"itemCondition":%s}' % ersatz
+                self.assertEqual(self.alt(o)[:2], ("verworfen", None))
+        for name, ersatz in (("null", "null"), ("false", "false"), ('""', '""'), ("Objekt", '{"@id":"InStock"}')):
+            with self.subTest(lieferbar=name):
+                o = self.GUT.replace('"https://schema.org/InStock"', ersatz)
+                self.assertEqual(self.alt(o)[:2], ("verworfen", None))
+        # gültiger Entfallzustand neben ungeklärter Lieferbarkeit: verworfen, nicht „entfällt“
+        gebraucht = self.GUT[:-1] + ',"itemCondition":"https://schema.org/UsedCondition"}'
+        self.assertEqual(self.alt(gebraucht)[0], "entfaellt")                                    # Gegenprobe
+        self.assertEqual(self.alt(gebraucht.replace('"https://schema.org/InStock"', '" InStock "'))[0], "verworfen")
+        self.assertEqual(self.alt(gebraucht.replace('"https://schema.org/InStock"', "null"))[0], "verworfen")
+        # Gegenproben: fehlender Zustand = Neuware; Kurz- und Langform
+        self.assertEqual(self.alt(self.GUT)[:2], ("erneuert", 110.0))
+        for z in ("NewCondition", "http://schema.org/NewCondition"):
+            with self.subTest(gegenprobe=z):
+                self.assertEqual(self.alt(self.GUT[:-1] + ',"itemCondition":"%s"}' % z)[:2], ("erneuert", 110.0))
+
+
 class Lauf(unittest.TestCase):
     def test_takt_reihum_robots_zuerst(self):
         jobs = [job(f"a{i}", "www.alternate.de", AL + str(i), 1500.0, ["8806096835395"]) for i in range(3)]
@@ -694,8 +745,9 @@ class KandidatenUndAusgabe(unittest.TestCase):
 
     def test_kandidaten(self):
         jobs, uebrige = pe.kandidaten(daten_beispiel(), self.SHOPS, QUELLEN)
-        self.assertEqual([j["id"] for j in jobs], ["v-al", "v-sa"])
+        self.assertEqual([j["id"] for j in jobs], ["v-al"])   # Codex n3: Saturn (Seitenzustand-Nachweis) ausgesetzt
         self.assertEqual(jobs[0]["haendler"], "Alternate")
+        self.assertEqual(uebrige["v-sa"][0], "ausgesetzt")
         self.assertEqual(uebrige["v-ohne-ean"][0], "ean_fehlt")
         self.assertEqual(uebrige["v-hersteller"][0], "nicht_stufe1")
         self.assertEqual(uebrige["v-falsch"][0], "verworfen")
@@ -704,17 +756,22 @@ class KandidatenUndAusgabe(unittest.TestCase):
     def test_ausgabe_besteht_schranke(self):
         daten = daten_beispiel()
         jobs, _ = pe.kandidaten(daten, self.SHOPS, QUELLEN)
-        seiten = {AL + "1": vorlage("alternate_lg65.html"),
-                  SA + "1.html": vorlage("saturn_ninja.html").replace("schema.org/InStock", "schema.org/OutOfStock")}
+        seiten = {AL + "1": vorlage("alternate_lg65.html")}
         jobs[0]["basis"] = 1500.0
         daten[0]["modelle"][0]["varianten"][0]["preis"]["eur"] = 1500
         erg, *_ = laufen(jobs, seiten)
         aus = pe.ausgabe(erg, jobs, "2026-12-03")
         self.assertEqual(aus, {"stand": "2026-12-03", "preise": {
-            "v-al": {"eur": 1599.0, "haendler": "Alternate", "url": AL + "1", "stand": "2026-12-03"},
-            "v-sa": {"entfaellt": True, "stand": "2026-12-03"}}})
+            "v-al": {"eur": 1599.0, "haendler": "Alternate", "url": AL + "1", "stand": "2026-12-03"}}})
         text = json.dumps(aus, ensure_ascii=False)
         self.assertEqual(db.preise_datei_fehler(text, daten, self.SHOPS), [])
+        # „entfällt“ besteht die Schranke ebenso (früher über Saturn, das seit Codex n3 ausgesetzt ist)
+        aus_weg = vorlage("alternate_lg65.html").replace('"availability": "InStock"', '"availability": "OutOfStock"')
+        self.assertNotEqual(aus_weg, vorlage("alternate_lg65.html"))
+        erg2, *_ = laufen(jobs, {AL + "1": aus_weg})
+        aus2 = pe.ausgabe(erg2, jobs, "2026-12-03")
+        self.assertEqual(aus2["preise"], {"v-al": {"entfaellt": True, "stand": "2026-12-03"}})
+        self.assertEqual(db.preise_datei_fehler(json.dumps(aus2, ensure_ascii=False), daten, self.SHOPS), [])
         # Gegenprobe: dieselbe Datei gegen einen tieferen Datenpflege-Preis → Korridor-Fehler
         daten[0]["modelle"][0]["varianten"][0]["preis"]["eur"] = 1000
         self.assertTrue(any("Korridor" in f for f in db.preise_datei_fehler(text, daten, self.SHOPS)))
