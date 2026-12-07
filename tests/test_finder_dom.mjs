@@ -1715,6 +1715,14 @@ test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich sta
     if (/(^|\s)vgl-spur(\s|$)/.test(k[1])) merkmal++;
   }
   assert.ok(merkmal > 0 && leer > 0, "Merkmalsbahnen und leere Bahnen geprüft");
+  // Codex VGL-06 r4: Gesamtbahn ohne Note eigens (eigener Zweig in vergleich.js)
+  const d = JSON.parse(BEISPIEL);
+  d.kategorien.find(k => k.id === "fernseher").modelle.find(m => m.id === "tv-c6-32").teilpunkte = {};
+  const { dok: dok2 } = await starte("#k=fernseher&s=ergebnis&v=tv-b2-55~tv-c6-32", JSON.stringify(d));
+  const gesamt2 = alle(dok2.body).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  const g = alle(gesamt2).filter(e => /(^|\s)vgl-bahn(\s|$)/.test(e.className) && !/vgl-achse-zeile/.test(e.className))
+    .map(b => b.childNodes.map(e => (e.className || "").split(/\s+/)[0]));
+  assert.deepEqual(g, [["vgl-bahn-name", "skala", "vgl-bahn-wert", "skala-rng"], ["vgl-bahn-name", "vgl-spur", "vgl-bahn-wert"]], JSON.stringify(g));
   // Codex VGL-05: Spaltenabstand wächst nicht über .75rem, damit die Bahn auch bei kleiner Schrift ihren Anteil behält
   assert.match(css, /\.vgl-bahn \{ display: grid; grid-template-columns: minmax\(0, 6\.5rem\) minmax\(0, 1fr\) minmax\(0, 6\.5rem\); gap: min\(10px, \.75rem\);/);
   // Codex VGL-01 r3: unter 6rem nur die Endmarken
