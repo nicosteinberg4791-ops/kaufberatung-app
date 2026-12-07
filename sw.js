@@ -4,11 +4,11 @@
    zuerst vom Netz (frisch, sonst letzter gültiger Stand aus dem Cache),
    Google-Schrift aus dem Laufzeit-Cache (veraltet-und-erneuern). Neue Fassung wartet, bis die Seite "jetzt" sagt. */
 "use strict";
-const VERSION = "3e0b887e246a";
+const VERSION = "8a8d759f8ce2";
 const APP = "kb-app-" + VERSION;
 const LAUFZEIT = "kb-laufzeit";
 const DATEN = "kb-daten";            // preise.json, finder-*.json, Wunschpreise (Spiegel aus der Seite), gemeldete Treffer
-const DATEIEN = ["./", "index.html", "ratgeber.html", "app.js?v=3e0b887e246a", "app.css?v=3e0b887e246a", "finder.css?v=3e0b887e246a", "bewertung.js?v=3e0b887e246a", "finder-app.js?v=3e0b887e246a", "grundlage.js?v=3e0b887e246a", "ansichten/bewegung.js?v=3e0b887e246a", "ansichten/start.js?v=3e0b887e246a", "ansichten/budget.js?v=3e0b887e246a", "ansichten/fragen.js?v=3e0b887e246a", "ansichten/karten.js?v=3e0b887e246a", "ansichten/notenblatt.js?v=3e0b887e246a", "ansichten/rangliste.js?v=3e0b887e246a", "ansichten/vergleich.js?v=3e0b887e246a", "ansichten/ergebnis.js?v=3e0b887e246a", "ansichten/methodik.js?v=3e0b887e246a", "finder.js?v=3e0b887e246a", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+const DATEIEN = ["./", "index.html", "ratgeber.html", "app.js?v=8a8d759f8ce2", "app.css?v=8a8d759f8ce2", "finder.css?v=8a8d759f8ce2", "bewertung.js?v=8a8d759f8ce2", "finder-app.js?v=8a8d759f8ce2", "grundlage.js?v=8a8d759f8ce2", "ansichten/bewegung.js?v=8a8d759f8ce2", "ansichten/start.js?v=8a8d759f8ce2", "ansichten/budget.js?v=8a8d759f8ce2", "ansichten/fragen.js?v=8a8d759f8ce2", "ansichten/karten.js?v=8a8d759f8ce2", "ansichten/notenblatt.js?v=8a8d759f8ce2", "ansichten/rangliste.js?v=8a8d759f8ce2", "ansichten/vergleich.js?v=8a8d759f8ce2", "ansichten/ergebnis.js?v=8a8d759f8ce2", "ansichten/methodik.js?v=8a8d759f8ce2", "finder.js?v=8a8d759f8ce2", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 const SCHRIFT = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 // Dieselbe Strukturprüfung wie die Seite (F-08): eine beschädigte finder-daten.json ersetzt die Cachekopie nicht
 importScripts("bewertung.js?v=" + VERSION);

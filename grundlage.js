@@ -9,6 +9,8 @@
   const S = F.s;
   // spät gebundener Aufruf einer Funktion eines anderen Moduls (Module laden nacheinander, rufen sich gegenseitig)
   F.ruf = name => (...a) => F[name](...a);
+  // Zurück-Knopf im Kopf (kopf) springt über den Router in finder.js (nach der P0-Teilung fehlte die Bindung)
+  const setze = F.ruf("setze");
 
   const B = window.KBBewertung;
   const SVGNS = "http://www.w3.org/2000/svg";
