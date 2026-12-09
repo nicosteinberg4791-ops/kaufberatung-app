@@ -85,7 +85,8 @@
           sp ? h("p", { class: "skala-rng vgl-rng", "aria-hidden": "true", text: "Spanne " + sp[0] + "–" + sp[1] }) : null,
         ]);
       })),
-      achse("rang-achse vgl-achse"),
+      // Achse als eigene Zeile im Raster der Bahnen: steht immer genau unter der Mittelspalte, auch wenn diese schrumpft
+      h("div", { class: "vgl-bahn vgl-achse-zeile", "aria-hidden": "true" }, [h("span"), achse("rang-achse vgl-achse"), h("span")]),
     ]);
     const bloecke = reihen.map(f => {
       const zaehlt = gew[f.id] > 0;
