@@ -1,5 +1,14 @@
 # Stand – Kaufberatung-App
 
+Stand: 09.12.2026 · **Live:** gh-pages, App 95e8426687bd aus 00dbd4d (Vergleichsachse bei großer Schrift) · origin/main = 00dbd4d (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex medium r1–r4; r4 formal nicht bestanden, offen nur VGL-01 bei 200 px Grundschrift, als außerhalb des Umfangs eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (09.12.2026, „Ja, live stellen“).
+
+## Erledigt (09.12.2026, Vergleichsachse)
+
+- **Korrektur:** Achse „0 50 100“ ist eine eigene Zeile im Raster der Bahnen. Unter 19,5rem Blockbreite stehen Name und Wert in einer Zeile, Bahn und Achse darunter über die ganze Breite. Die Breitregel greift nur ab 34rem Blockbreite. Spaltenabstand höchstens .75rem, unter 6rem nur die Endmarken. Commits a86685f bis 00dbd4d (umgesetzt auf d1603f6).
+- **Gemessen** (alle 16 Kategorien): Bahn bei 375 px/16 px 91 px wie vorher, bei 375/20 px 319 px (vorher 39 px), bei 320/40 px 410 px; Achse bündig, Marken getrennt. Desktop unverändert. Live nachgemessen (375/16, 375/20, 1024/16). Nicht geprüft: Android-Gerät.
+- **Codex:** VGL-02, -03, -05, -06 geschlossen bzw. behoben; VGL-04 bewusst (keine Layout-Tests im Projekt). Bewertungen: [r1](docs/pruefungen/2026-12-06-vergleichsachse/bewertung-r1.md) bis [r4](docs/pruefungen/2026-12-06-vergleichsachse/bewertung-r4.md).
+- **Offen (Folgepunkt):** Ab 200 % Schrift läuft die Seite waagrecht über (Kopf „Ausführlicher Ratgeber“, lange Merkmalsnamen ohne Trennstelle wie „Kondensationseffizienzklasse“).
+
 Stand: 07.12.2026 · **Live:** gh-pages, App 8a8d759f8ce2 aus 8b07f2a (Korrektur Zurück-Knopf im Finder-Kopf) · origin/main = 8b07f2a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high r1 bestanden mit Hinweisen, F-01/F-02 behoben), Push und Live-Stellen vom Besitzer freigegeben (07.12.2026, „Ja, so machen“).
 
 ## Erledigt (07.12.2026, Zurück-Knopf)
