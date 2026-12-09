@@ -530,7 +530,9 @@ def galaxus_angebot(text, sku):
     REFURBISHED) und dessen Preis (price.amountInclusive, currency EUR). Rückgabe (angebotstyp, betrag) oder None,
     falls nicht eindeutig belegt: Alle Objekte des Artikels mit offer oder price müssen beides vollständig tragen und
     übereinstimmen."""
-    if not isinstance(sku, str) or not re.fullmatch(r"[0-9]{1,12}", sku):
+    # Codex n5: nur kanonische SKU (keine führende Null, kein Leerzeichen, kein Vorzeichen) und databaseId nur als
+    # echte Ganzzahl; so stimmen Text der SKU und Zahl im Seitenzustand eins zu eins überein.
+    if not isinstance(sku, str) or not re.fullmatch(r"[1-9][0-9]{0,11}", sku):
         return None
     zustand = next_zustand(text)
     if zustand is None:
@@ -541,6 +543,8 @@ def galaxus_angebot(text, sku):
         did = o.get("databaseId")
         if isinstance(did, bool) or did != ziel or not ("offer" in o or "price" in o):
             continue
+        if type(did) is not int:
+            return None  # gleicher Zahlenwert, aber keine Ganzzahl (z. B. 37855289.0): mehrdeutig, kein Nachweis
         offer, preis = o.get("offer"), o.get("price")
         if not (isinstance(offer, dict) and isinstance(offer.get("shopOfferType"), str)
                 and isinstance(preis, dict) and preis.get("currency") == "EUR"):

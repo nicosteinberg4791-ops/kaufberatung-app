@@ -1,0 +1,21 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "N1-03a bleibt offen. Galaxus wertet zwei verschiedene SKU-Zeichenfolgen mit gleichem Zahlenwert als dieselbe SKU und meldet den Preis trotz fehlenden eigenen Verkäufernachweises als nutzbar. N1-03b ist geschlossen. Die Positivlisten enthalten alle Mitglieder der beiden Schema.org-Aufzählungen. [OfferItemCondition](https://schema.org/OfferItemCondition), [ItemAvailability](https://schema.org/ItemAvailability)",
+  "befunde": [
+    {
+      "id": "N1-03a",
+      "schwere": "schwer",
+      "titel": "Galaxus übernimmt den Verkäufernachweis bei abweichender SKU mit führender Null",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 538,
+      "beleg": "In `tests/vorlagen/galaxus_ninja.html` wurde der Product-Block mit gleicher EAN und gleichem Angebot dupliziert. Nur die SKU der Kopie wurde von `37855289` auf `037855289` geändert. `abruf.eigenes_angebot` meldet weiterhin `als_preis_nutzbar: true` für 202,54 €. `abruf.py:469` übergibt die abweichende SKU korrekt, aber `galaxus_angebot` wandelt sie in Zeile 538 in `37855289` um und verwendet in Zeile 542 den Verkäufernachweis des ersten Produkts. Nach der Besitzerentscheidung „jedes Angebot mit der SKU seines eigenen Produkts […] prüfen“ ist hier `als_preis_nutzbar: false` zu erwarten.",
+      "auswirkung": "Ein preisführendes Angebot gleicher EAN kann die Nutzbarkeitsprüfung bestehen, obwohl der Verkäufer nur für die andere SKU belegt ist.",
+      "vorschlag": "Vor der Zuordnung zur numerischen Galaxus-`databaseId` eine kanonische SKU-Darstellung verlangen und die Gegenprobe um eine abweichende SKU mit führender Null ergänzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "N1-03b"
+  ],
+  "pruefgrenzen": "153 Unittests liefen mit im Speicher ersetzter Temp-Initialisierung erfolgreich. Beide neuen Tests schlugen mit der jeweiligen Implementierung aus c4ca1c2 fehl. `datenbank.py pruefen` meldete Fehler 0. Die Schranke `pruefen-preise` wurde über ihre Prüffunktion mit erzeugten Preis- und Entfall-Einträgen im Speicher geprüft. Alle sieben HTML-Vorlagen ergaben gegenüber c4ca1c2 identische Auswertungen. Für beide Befunde lag eine Klassenangabe vor. Die zurückgestellte Rohtextprüfung nach D34 und die bereits geschlossenen N1-01 und N1-02 waren außerhalb der Nachprüfung."
+}

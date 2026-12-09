@@ -653,6 +653,33 @@ class NachpruefungR3(unittest.TestCase):
                          ("verworfen", None))
         self.assertEqual(self.alt(self.GUT[:-1] + ',"itemCondition":"NewCondition"}')[:2], ("erneuert", 110.0))
 
+    # ---- Codex n5 (09.12.2026, Runde 8) ----
+    def test_n5_03a_galaxus_sku_kanonisch(self):
+        """Nur die kanonische SKU trifft die databaseId: führende Null, Leerraum, Vorzeichen oder eine Kommazahl im
+        Seitenzustand ergeben keinen Verkäufernachweis; eine Kopie mit solcher SKU erbt ihn nicht."""
+        import abruf
+        t = vorlage("galaxus_ninja.html")
+        self.assertIsNotNone(sa.galaxus_angebot(t, "37855289"))                       # Gegenprobe direkt
+        for sku in ("037855289", "0037855289", " 37855289", "37855289 ", "37855289\n", "+37855289", "-37855289",
+                    "37855289.0", "0"):
+            with self.subTest(direkt=sku):
+                self.assertIsNone(sa.galaxus_angebot(t, sku))
+        # Seitenzustand mit gleichem Zahlenwert als Kommazahl: mehrdeutig, kein Nachweis
+        alt = '{"databaseId":37855289,"price":{"amountInclusive"'
+        self.assertEqual(t.count(alt), 1)
+        self.assertIsNone(sa.galaxus_angebot(t.replace(alt, alt.replace("37855289", "37855289.0")), "37855289"))
+        # Datenpflege: Kopie des Produkts mit nicht kanonischer SKU macht das Angebot unbrauchbar
+        a = t.index('{"@context": "https://schema.org", "@type": "Product"')
+        e = t.index("</script>", a)
+        block, k = t[a:e], e + len("</script>")
+        nutz = lambda seite: abruf.eigenes_angebot(seite, NachpruefungR2.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"]
+        self.assertTrue(nutz(t))
+        for sku in ("037855289", " 37855289", "+37855289"):
+            with self.subTest(kopie=sku):
+                neu = block.replace('"sku": "37855289"', '"sku": %s' % json.dumps(sku))
+                self.assertNotEqual(neu, block)
+                self.assertFalse(nutz(t[:k] + '<script type="application/ld+json">%s</script>' % neu + t[k:]))
+
 
 class Lauf(unittest.TestCase):
     def test_takt_reihum_robots_zuerst(self):
