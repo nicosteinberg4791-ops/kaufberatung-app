@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-09T20:03:57+01:00",
+ "zeit": "2026-12-09T22:25:22+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -1362,13 +1362,7 @@
     "haendler": "technikkenner-wolfen-bobbau",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 3-8 Werktage",
-    "zeit": "2026-12-08T19:49:57+01:00"
-   },
-   "roh": {
-    "artikel": 1399.0,
-    "haendler": "Alternate",
-    "sterne": "4,7 (3.691)",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -1480,6 +1474,11 @@
      "d": "2026-12-08",
      "g": 1438.94,
      "h": "technikkenner-wolfen-bobbau"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 1438.94,
+     "h": "technikkenner-wolfen-bobbau"
     }
    ]
   },
@@ -1487,13 +1486,13 @@
    "name": "Samsung GQ77S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq7790h-a3805616.html",
    "aktuell": {
-    "gesamt": 1950.93,
-    "artikel": 1950.93,
+    "gesamt": 1999.0,
+    "artikel": 1999.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
     "sterne": "2,4 (3.092)",
-    "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "lieferung": "Derzeit nicht auf Lager",
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -1600,6 +1599,11 @@
      "d": "2026-12-08",
      "g": 1950.93,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 1999.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -1613,13 +1617,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "roh": {
     "artikel": 829.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -1726,6 +1730,11 @@
      "d": "2026-12-08",
      "g": 949.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 949.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1733,13 +1742,19 @@
    "name": "TCL 65C8L",
    "heiseUrl": "https://preisvergleich.heise.de/tcl-65c8l-a3810509.html",
    "aktuell": {
-    "gesamt": 1199.0,
-    "artikel": 1199.0,
+    "gesamt": 1389.0,
+    "artikel": 1389.0,
     "versand": 0.0,
-    "haendler": "Amazon.de",
-    "sterne": "2,4 (3.092)",
-    "lieferung": "Auf Lager",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "haendler": "Gamingoase",
+    "sterne": "keine Bewertung",
+    "lieferung": "1-4 Werktage",
+    "zeit": "2026-12-09T22:25:22+01:00"
+   },
+   "roh": {
+    "artikel": 1199.0,
+    "haendler": "Mediamarkt.de",
+    "sterne": "2,4 (1.015)",
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -1846,6 +1861,11 @@
      "d": "2026-12-08",
      "g": 1199.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 1389.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1859,13 +1879,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "2-5 Werktage",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "roh": {
     "artikel": 1499.0,
     "haendler": "Mediamarkt.de",
     "sterne": "2,4 (1.015)",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -1972,6 +1992,11 @@
      "d": "2026-12-08",
      "g": 1899.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 1899.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1985,7 +2010,7 @@
     "haendler": "Mediamarkt.de",
     "sterne": "2,4 (1.015)",
     "lieferung": "Lieferung in 1-2 Werktagen",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 199.0,
@@ -2117,6 +2142,11 @@
      "d": "2026-12-08",
      "g": 222.0,
      "h": "Mediamarkt.de"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 222.0,
+     "h": "Mediamarkt.de"
     }
    ]
   },
@@ -2130,7 +2160,7 @@
     "haendler": "medionshop-deutschland",
     "sterne": "2,5 (9)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 71.39,
@@ -2262,6 +2292,11 @@
      "d": "2026-12-08",
      "g": 74.9,
      "h": "medionshop-deutschland"
+    },
+    {
+     "d": "2026-12-09",
+     "g": 74.9,
+     "h": "medionshop-deutschland"
     }
    ]
   },
@@ -2275,7 +2310,7 @@
     "haendler": "Amazon.de",
     "sterne": "2,4 (3.092)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-08T19:49:57+01:00"
+    "zeit": "2026-12-09T22:25:22+01:00"
    },
    "tief": {
     "gesamt": 101.39,
@@ -2405,6 +2440,11 @@
     },
     {
      "d": "2026-12-08",
+     "g": 103.99,
+     "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-09",
      "g": 103.99,
      "h": "Amazon.de"
     }
@@ -3486,9 +3526,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-09T20:03:57+01:00",
-  "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901.",
+  "letzter": "2026-12-09T22:25:22+01:00",
+  "status": "ok",
+  "meldung": "Alle 24 Preise gelesen.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-09T20:03:57+01:00",
@@ -3506,14 +3546,14 @@
    "lg_c6elb_65": "2026-12-09T20:03:57+01:00",
    "lg_c6elb_77": "2026-12-09T20:03:57+01:00",
    "sam_s90h_55": "2026-12-09T20:03:57+01:00",
-   "sam_s90h_65": "2026-12-08T19:49:57+01:00",
-   "sam_s90h_77": "2026-12-08T19:49:57+01:00",
-   "tcl_c8l_55": "2026-12-08T19:49:57+01:00",
-   "tcl_c8l_65": "2026-12-08T19:49:57+01:00",
-   "tcl_c8l_77": "2026-12-08T19:49:57+01:00",
-   "af_cosori_tt": "2026-12-08T19:49:57+01:00",
-   "af_medion_p20": "2026-12-08T19:49:57+01:00",
-   "af_cosori_r901": "2026-12-08T19:49:57+01:00",
+   "sam_s90h_65": "2026-12-09T22:25:22+01:00",
+   "sam_s90h_77": "2026-12-09T22:25:22+01:00",
+   "tcl_c8l_55": "2026-12-09T22:25:22+01:00",
+   "tcl_c8l_65": "2026-12-09T22:25:22+01:00",
+   "tcl_c8l_77": "2026-12-09T22:25:22+01:00",
+   "af_cosori_tt": "2026-12-09T22:25:22+01:00",
+   "af_medion_p20": "2026-12-09T22:25:22+01:00",
+   "af_cosori_r901": "2026-12-09T22:25:22+01:00",
    "af_caso_3186": "2026-12-09T20:03:57+01:00"
   }
  }
