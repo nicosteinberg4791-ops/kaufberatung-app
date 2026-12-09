@@ -1732,3 +1732,33 @@ test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich sta
   assert.equal(/@media \(min-width: 48rem\) \{\s*\.vgl-bahn \{/.test(css), false, "keine Breitregel nur nach Fensterbreite");
   assert.ok(css.indexOf("@container (max-width") > css.indexOf("@media (min-width: 48rem)"), "steht nach der Breitregel");
 });
+
+test("Große Schrift: kein waagrechter Seitenüberlauf (Kopf kürzt, einspaltige Raster, Wörter trennen; Folgepunkt 09.12.2026)", () => {
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const html = fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
+  // Kopf: Wortteile einzeln ausblendbar, Schwellen in rem (wachsen mit der Schrift), Text bleibt für Vorleseprogramme
+  assert.match(html, /<a class="leiste-marke"[^>]*>.*<span class="leiste-name">Kaufberatung<\/span><\/a>/);
+  assert.match(html, /<a class="leiste-link" href="ratgeber\.html"><span class="leiste-lang">Ausführlicher <\/span>Ratgeber<\/a>/);
+  assert.match(css, /\.leiste \{ container: leiste \/ inline-size; \}/);
+  assert.match(css, /\.leiste-link \{[^}]*display: inline-flex; flex-wrap: wrap;/, "Wortteile brechen wie Text um");
+  const kopf = [...css.matchAll(/@container leiste \(max-width: calc\(47px \+ ([\d.]+)rem\)\) \{\s*\.(leiste-\w+) \{([^}]*)\}/g)].map(m => [m[2], Number(m[1]), m[3]]);
+  assert.deepEqual(kopf.map(k => k[0]), ["leiste-lang", "leiste-name"]);
+  assert.ok(kopf[0][1] > kopf[1][1], "zuerst „Ausführlicher“, erst enger der Markenname");
+  for (const k of kopf) { assert.match(k[2], /clip-path: inset\(50%\)/); assert.equal(/display: none|visibility/.test(k[2]), false, "Text bleibt im Barrierebaum"); }
+  // Jedes Raster ohne eigene Spaltenangabe bekommt minmax(0, 1fr), sonst drückt das breiteste Kind die Seite über den Rand
+  const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim().split(/\s*,\s*/), rumpf: m[2] }));
+  const spalten = new Set(regeln.filter(r => /grid-template-columns/.test(r.rumpf)).flatMap(r => r.sel));
+  const ausnahmen = new Set([".kacheln > li", ".vgl-reihe", ".rang-note"]);   // eine volle Kachel, Spalten per .spalten-n, rechtsbündige Note
+  const offen = regeln.filter(r => /display: grid/.test(r.rumpf) && !/grid-template-columns/.test(r.rumpf))
+    .flatMap(r => r.sel).filter(s => !spalten.has(s) && !ausnahmen.has(s));
+  assert.deepEqual(offen, [], "einspaltige Raster ohne minmax(0, 1fr)");
+  for (const s of [".schirm", ".budget-blatt", ".budget-leiste", ".frage", ".vgl-tabelle", ".vgl-block", ".rang-kopf", ".karte"])
+    assert.ok(regeln.some(r => r.sel.includes(s) && /grid-template-columns: minmax\(0, 1fr\)/.test(r.rumpf)), s);
+  // Budgetfeld schrumpft mit, lange Wörter trennen, Sortierwahl darf in eine zweite Zeile
+  assert.match(css, /\.budget-box \{[^}]*min-width: 0; max-width: 100%;/);
+  assert.match(css, /\.budget-zahl \{\s*width: 12\.5rem; min-width: 0; max-width: 100%;/);
+  assert.match(css, /\.vgl-feld-name \{[^}]*min-width: 0; hyphens: auto; overflow-wrap: anywhere;/);
+  assert.match(css, /\.frage legend \{[^}]*hyphens: auto; overflow-wrap: anywhere;/);
+  assert.match(css, /\.segment \{ flex-wrap: wrap; \}/);
+  assert.match(html, /<html lang="de">/, "Silbentrennung braucht die Sprache");
+});

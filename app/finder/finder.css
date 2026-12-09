@@ -103,12 +103,23 @@ button { cursor: pointer; }
 @media (prefers-contrast: more) { .leiste-band { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -1px 0 var(--ink); } }
 .leiste-marke { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; }
 .leiste-logo { width: 26px; height: 26px; border-radius: 23%; display: block; flex: none; }
-.leiste-link { color: var(--muted); font-size: .9rem; display: inline-flex; align-items: center; min-height: 44px; text-align: right; }
+.leiste-link { color: var(--muted); font-size: .9rem; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; min-height: 44px; text-align: right; }
+/* Große Schrift: Kopf kürzt statt überzulaufen. Bedarf = 47px (Logo, Lücken) + Text in rem: Marke 6,6rem, der Link darf
+   zweizeilig stehen und braucht dann „Ausführlicher“ (5,5rem). Erst wenn das nicht passt, fällt „Ausführlicher“ weg,
+   noch enger der Markenname (beides bleibt für Vorleseprogramme erhalten) */
+.leiste { container: leiste / inline-size; }
+@container leiste (max-width: calc(47px + 12.4rem)) {
+  .leiste-lang { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@container leiste (max-width: calc(47px + 10.8rem)) {
+  .leiste-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .hauptspalte { padding-bottom: 8rem; outline: none; }
 .laden { padding: 3rem 0; color: var(--muted); }
 
 /* ---------- Schirme ---------- */
-.schirm { display: grid; gap: 1.25rem; padding-top: 1rem; }
+/* minmax(0, 1fr): breite Kinder (Budgetfeld, lange Wörter) dürfen die Spalte bei großer Schrift nicht über den Rand drücken */
+.schirm { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding-top: 1rem; }
 /* nur beim Schrittwechsel, nicht bei jeder Antwort. „backwards“ statt „both“: eine danach gehaltene Deckkraft-Animation
    macht den Schirm zur Unschärfe-Wurzel, dann verwischt kein Glas darin den Himmel und der klebende Vergleichskopf zeigt Inhalt lesbar durch */
 .schirm.neu { animation: auftauchen 200ms var(--ease-out) backwards; }
@@ -160,9 +171,9 @@ button { cursor: pointer; }
 /* ---------- Eingaben ---------- */
 .budget-zeile { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .budget-label.klein { font-size: .9rem; color: var(--muted); }
-.budget-box { position: relative; display: inline-flex; align-items: center; }
+.budget-box { position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%; }
 .budget-zahl {
-  width: 12.5rem; max-width: 100%; min-height: 64px; padding: 6px 2.6rem 6px 16px;
+  width: 12.5rem; min-width: 0; max-width: 100%; min-height: 64px; padding: 6px 2.6rem 6px 16px;
   font-size: 2rem; font-weight: 650; letter-spacing: -.02em;
   background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-feld);
   -moz-appearance: textfield; appearance: textfield;
@@ -238,7 +249,7 @@ button { cursor: pointer; }
 
 .frage { border: 0; padding: 0; display: grid; gap: .6rem; min-width: 0; margin: 0; }
 /* float holt die Legende in den Inhalt (sonst säße sie auf der Kante des Glasblatts) */
-.frage legend { float: left; width: 100%; font-weight: 640; font-size: clamp(1.08rem, 2.2vw, 1.22rem); letter-spacing: -.015em; line-height: 1.3; padding: 0; margin-bottom: .75rem; }
+.frage legend { float: left; width: 100%; hyphens: auto; overflow-wrap: anywhere; font-weight: 640; font-size: clamp(1.08rem, 2.2vw, 1.22rem); letter-spacing: -.015em; line-height: 1.3; padding: 0; margin-bottom: .75rem; }
 .frage legend + * { clear: both; }
 /* Glasblatt: eine Frage je Blatt wie die Einstiegsfragen im Ratgeber (.ein-blatt.glas-hin), ohne Lichtstreif */
 .glas-blatt { border-radius: 18px; padding: 16px 16px 16px 18px; }
@@ -439,7 +450,9 @@ button { cursor: pointer; }
 .rang-kopf { display: grid; gap: .6rem; }
 .pille-an .segment-wahl input:checked + span { background: transparent; box-shadow: none; }
 .segment { display: flex; padding: 3px; border-radius: var(--r-ctl); background: var(--seg-bg); width: 100%; max-width: 26rem; }
-.segment-wahl { flex: 1 1 0; position: relative; }
+/* große Schrift: passt eine Wahl nicht mehr in die Zeile, rückt sie in eine zweite (bei normaler Schrift unverändert eine Zeile) */
+.segment { flex-wrap: wrap; }
+.segment-wahl { flex: 1 1 0; position: relative; max-width: 100%; overflow-wrap: anywhere; }
 .segment-wahl input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .segment-wahl span {
   display: flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 6px; text-align: center;
@@ -483,7 +496,7 @@ button { cursor: pointer; }
 
 /* ---------- Vergleich (Bahnen wie Ratgeber .lane) ---------- */
 /* Vergleich als ein Panel; der Modellkopf füllt dessen obere Kante und klebt beim Rollen unter der Leiste */
-.vgl-tabelle { display: grid; gap: 2px; padding: 0 12px 6px; border-radius: var(--r-panel); }
+.vgl-tabelle { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 0 12px 6px; border-radius: var(--r-panel); }
 .vgl-reihe { display: grid; gap: 6px; }
 .vgl-reihe.spalten-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .vgl-reihe.spalten-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -499,9 +512,10 @@ button { cursor: pointer; }
 .vgl-note { font-size: .8rem; color: var(--muted); }
 .vgl-note .zahl { font-size: 1.25rem; font-weight: 700; color: var(--ink); }
 .vgl-preis { font-size: .85rem; font-weight: 600; }
-.vgl-block { display: grid; gap: 6px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--line); }
+.vgl-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--line); }
 .vgl-feld { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.vgl-feld-name { font-weight: 600; font-size: .94rem; line-height: 1.3; }
+/* lange Merkmalsnamen („Kondensationseffizienzklasse“) trennen statt die Spalte zu sprengen */
+.vgl-feld-name { font-weight: 600; font-size: .94rem; line-height: 1.3; min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
 .vgl-feld-anteil { color: var(--muted); font-size: .82rem; }
 .vgl-marke { font-size: .78rem; font-weight: 550; padding: 2px 8px; border-radius: 6px; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); text-wrap: balance; overflow-wrap: anywhere; }
 .vgl-marke.vorn { color: var(--good); box-shadow: inset 0 0 0 1px var(--good); }
@@ -550,6 +564,11 @@ button { cursor: pointer; }
 .prio { gap: .5rem; }
 .prio-titel { font-size: 1.15rem; font-weight: 650; letter-spacing: -.015em; outline: none; }
 .regler-liste { display: grid; }
+/* Einspaltige Raster: Spalte höchstens so breit wie der Platz (minmax(0, 1fr) statt auto). Sonst schiebt bei großer
+   Schrift das breiteste Kind (Budgetfeld, langes Wort) die Spalte und damit die ganze Seite über den Rand.
+   Steht vor den Breitregeln (.rang-kopf zweispaltig ab 48rem). */
+.gruppe, .budget-leiste, .frage, .budget-blatt, .karte, .panel, .angaben, .note-block, .note-herkunft[open], .herkunft,
+.hz-liste, .hz, .abschnitt, .rang-kopf, .rang, .offen, .vgl-bahnen, .regler-liste, .fuss { grid-template-columns: minmax(0, 1fr); }
 .regler { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 0 2px; box-shadow: inset 0 1px 0 var(--line); }
 .regler-name { font-weight: 600; font-size: .95rem; line-height: 1.3; }
 .regler-wert { font-size: .86rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
