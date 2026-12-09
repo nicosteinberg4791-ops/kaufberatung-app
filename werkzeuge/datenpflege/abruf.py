@@ -464,7 +464,9 @@ def _angebot_nutzbar(text, quelle, sku):
     # Codex n3 (N1-03a): auch Produkte ohne bzw. mit anderer SKU, deren EAN zum SKU-Artikel passt (wie Erneuerer und
     # Shopabfrage, die nach EAN zuordnen); ein ungeklärtes Angebot dort macht den Preis nicht nutzbar
     ziel = set().union(*(sa.eans(p) for p in alle if str(p.get("sku")) == sku))
-    erg = [sa.pruefe_angebot(o, {"korridor": [0, math.inf]}, quelle, text, sku)
+    # Codex n4 (N1-03a): jedes Angebot mit der SKU seines eigenen Produkts prüfen (der Verkäufernachweis über den
+    # Seitenzustand hängt an der SKU); ein Produkt ohne SKU hat keinen Nachweis und ist damit nicht nutzbar
+    erg = [sa.pruefe_angebot(o, {"korridor": [0, math.inf]}, quelle, text, str(p.get("sku") or ""))
            for p in alle if str(p.get("sku")) == sku or sa.eans(p) & ziel
            for o in sa.angebote_von(p)]
     preise = {round(d["preis"], 2) for ok, _, d in erg if ok}

@@ -606,6 +606,53 @@ class NachpruefungR3(unittest.TestCase):
             with self.subTest(gegenprobe=z):
                 self.assertEqual(self.alt(self.GUT[:-1] + ',"itemCondition":"%s"}' % z)[:2], ("erneuert", 110.0))
 
+    # ---- Codex n4 (07.12.2026, Runde 7) ----
+    def test_n4_03a_datenpflege_sku_je_produkt(self):
+        """Ein gültig aussehendes Angebot gleicher EAN ohne bzw. mit anderer SKU erbt nie den Verkäufernachweis der
+        URL-SKU."""
+        import abruf
+        t = vorlage("galaxus_ninja.html")
+        a = t.index('{"@context": "https://schema.org", "@type": "Product"')
+        e = t.index("</script>", a)
+        block = t[a:e]
+        k = e + len("</script>")
+        nutz = lambda seite: abruf.eigenes_angebot(seite, NachpruefungR2.GX)["galaxus_eigenes_angebot"]["als_preis_nutzbar"]
+        self.assertTrue(nutz(t))
+        for name, neu in (("ohne SKU", block.replace('"sku": "37855289", ', "")),
+                          ("andere SKU", block.replace('"sku": "37855289"', '"sku": "123456"')),
+                          ("SKU leer", block.replace('"sku": "37855289"', '"sku": ""')),
+                          ("SKU null", block.replace('"sku": "37855289"', '"sku": null'))):
+            with self.subTest(name=name):
+                self.assertNotEqual(neu, block)
+                zweit = '<script type="application/ld+json">%s</script>' % neu
+                self.assertFalse(nutz(t[:k] + zweit + t[k:]))
+        # Gegenprobe: dasselbe Produkt mit derselben SKU doppelt bleibt nutzbar (gleicher Nachweis, gleicher Preis)
+        self.assertTrue(nutz(t[:k] + '<script type="application/ld+json">%s</script>' % block + t[k:]))
+
+    def test_n4_03b_feldwerte_positivliste(self):
+        gebraucht = self.GUT[:-1] + ',"itemCondition":"https://schema.org/UsedCondition"}'
+        for name, wert in (("Tippfehler", "InStok"), ("Zustandswert", "https://schema.org/NewCondition"),
+                           ("Kurzform Zustand", "UsedCondition"), ("unbekannt", "Available")):
+            with self.subTest(lieferbar=name):
+                o = gebraucht.replace('"https://schema.org/InStock"', json.dumps(wert))
+                self.assertEqual(self.alt(o)[:2], ("verworfen", None))
+                o = self.GUT.replace('"https://schema.org/InStock"', json.dumps(wert))
+                self.assertEqual(self.alt(o)[:2], ("verworfen", None))
+        ausverkauft = self.GUT.replace('"https://schema.org/InStock"', '"https://schema.org/OutOfStock"')
+        for name, wert in (("Tippfehler", "UsedCondtion"), ("Lieferwert", "InStock"),
+                           ("Lieferwert lang", "https://schema.org/OutOfStock"), ("unbekannt", "Mint")):
+            with self.subTest(zustand=name):
+                self.assertEqual(self.alt(self.GUT[:-1] + ',"itemCondition":%s}' % json.dumps(wert))[:2],
+                                 ("verworfen", None))
+                self.assertEqual(self.alt(ausverkauft[:-1] + ',"itemCondition":%s}' % json.dumps(wert))[:2],
+                                 ("verworfen", None))
+        # Gegenproben: bekannte Werte im richtigen Feld
+        self.assertEqual(self.alt(gebraucht)[0], "entfaellt")
+        self.assertEqual(self.alt(ausverkauft)[0], "entfaellt")
+        self.assertEqual(self.alt(self.GUT.replace('"https://schema.org/InStock"', '"LimitedAvailability"'))[:2],
+                         ("verworfen", None))
+        self.assertEqual(self.alt(self.GUT[:-1] + ',"itemCondition":"NewCondition"}')[:2], ("erneuert", 110.0))
+
 
 class Lauf(unittest.TestCase):
     def test_takt_reihum_robots_zuerst(self):

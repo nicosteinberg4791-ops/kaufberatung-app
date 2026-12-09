@@ -228,6 +228,13 @@ def _endung(x):
 
 
 _SCHEMA_WERT = re.compile(r"(?:https?://schema\.org/)?([A-Za-z]+)")
+# Codex n4 (N1-03b): feldspezifische Positivlisten (schema.org OfferItemCondition bzw. ItemAvailability); ein vorhandener
+# Wert außerhalb seiner Liste – Tippfehler oder Wert aus dem anderen Feld – ist ungeklärt
+SCHEMA_FELDWERTE = {
+    "itemCondition": {"NewCondition", "UsedCondition", "RefurbishedCondition", "DamagedCondition"},
+    "availability": {"InStock", "OutOfStock", "SoldOut", "Discontinued", "PreOrder", "PreSale", "BackOrder",
+                     "InStoreOnly", "OnlineOnly", "LimitedAvailability", "MadeToOrder", "Reserved"},
+}
 
 
 def _schema_wert(x):
@@ -565,7 +572,8 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
     # („Wert“ oder „http(s)://schema.org/Wert“); false, null, 0, [], "" oder Leerraum sind ungeklärt – vor jedem
     # Entfallmerkmal und vor jeder Preisfreigabe. Ein fehlender Zustand bleibt wie bisher Neuware.
     for k in ("itemCondition", "availability"):
-        if k in o and not (isinstance(o[k], str) and _SCHEMA_WERT.fullmatch(o[k])):
+        if k in o and not (isinstance(o[k], str) and _SCHEMA_WERT.fullmatch(o[k])
+                           and _schema_wert(o[k]) in SCHEMA_FELDWERTE[k]):   # Codex n4: Liste je Feld
             return False, f"{k} ungeklärt ({str(o[k])[:40]!r})", daten
     if quelle.get("verkaeufer_nachweis"):
         verk = ""   # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie

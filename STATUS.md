@@ -39,7 +39,8 @@ Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Doku, Bau f36
 - **Codex n1 (1ae76c7, Runde 4):** nicht bestanden (schwer 5; R3-04 geschlossen), eingeordnet in `bewertung-n1.md`. Besitzer (05.12.2026): „Streng korrigieren, Runde 5“ → offers als Ganzes, Verkäufer ohne Namen = fremd, `template` vor dem Seitenzustand = kein Nachweis, Galaxus REFURBISHED ohne Verkäufer kein Entfall, Kopf ohne Abschluss = unklarer Rahmen; 6 neue Mutanten rot.
 - **Codex n2 (ba51e5d, Runde 5):** nicht bestanden (schwer 4; N1-04/05 geschlossen), eingeordnet in `bewertung-n2.md`. Besitzer (05.12.2026): „Korrigieren, Runde 6“ → Content-Length bei jedem Status, Kommentar im Vorlauf nur eindeutig, Shopabfrage verwirft bei ungeklärtem Angebot wie der Erneuerer, Typ- und Schema-Werte exakt; 6 neue Mutanten rot.
 - **Codex n3 (a97dff6, Runde 6):** nicht bestanden (schwer 4, gleiche Klassen), eingeordnet in `bewertung-n3.md`. Besitzer (06.12.2026): „Paket neu schneiden“ → 5xx nie wiederholen, Galaxus/Saturn/MediaMarkt im Erneuerer ausgesetzt (Seitenzustand-Nachweis per Rohtext nicht sicher), Datenpflege ordnet nach EAN zu, vorhandene Zustands-/Lieferbarkeitswerte exakt; 4 neue Mutanten rot. Folgeaufgabe: Seitenzustand in Shopabfrage/Datenpflege (D34) gleich behandeln.
-- **Nächster Schritt:** Codex-Runde 7 (`auftrag-n4.md`, Basis a97dff6) bewerten. Kein Push ohne Besitzer.
+- **Codex n4 (c4ca1c2, Runde 7):** nicht bestanden (schwer 2); geschlossen: 5xx nie wiederholt, Seitenzustand-Shops ausgesetzt. Offen und korrigiert (Besitzer 09.12.2026 „Korrigieren, Runde 8“): Datenpflege prüft jedes Angebot mit der SKU seines eigenen Produkts; Zustand und Lieferbarkeit nur mit Positivliste je Feld (`bewertung-n4.md`); Mutanten n4 2/2 rot.
+- **Nächster Schritt:** Codex-Runde 8 (`auftrag-n5.md`, Basis c4ca1c2) bewerten. Kein Push ohne Besitzer.
 
 ## In Arbeit (03.12.2026, Küchenmaschinen ins Schema, committet, Codex offen)
 
