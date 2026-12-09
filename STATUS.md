@@ -41,7 +41,8 @@ Stand: 30.11.2026 · Branch `main`, origin/main ed2a99c, lokal D32-Doku, Bau f36
 - **Codex n3 (a97dff6, Runde 6):** nicht bestanden (schwer 4, gleiche Klassen), eingeordnet in `bewertung-n3.md`. Besitzer (06.12.2026): „Paket neu schneiden“ → 5xx nie wiederholen, Galaxus/Saturn/MediaMarkt im Erneuerer ausgesetzt (Seitenzustand-Nachweis per Rohtext nicht sicher), Datenpflege ordnet nach EAN zu, vorhandene Zustands-/Lieferbarkeitswerte exakt; 4 neue Mutanten rot. Folgeaufgabe: Seitenzustand in Shopabfrage/Datenpflege (D34) gleich behandeln.
 - **Codex n4 (c4ca1c2, Runde 7):** nicht bestanden (schwer 2); geschlossen: 5xx nie wiederholt, Seitenzustand-Shops ausgesetzt. Offen und korrigiert (Besitzer 09.12.2026 „Korrigieren, Runde 8“): Datenpflege prüft jedes Angebot mit der SKU seines eigenen Produkts; Zustand und Lieferbarkeit nur mit Positivliste je Feld (`bewertung-n4.md`); Mutanten n4 2/2 rot.
 - **Codex n5 (de4c2a1, Runde 8):** nicht bestanden (schwer 1); geschlossen: Positivliste je Feld. Offen und korrigiert (Besitzer 09.12.2026 „Korrigieren, Runde 9“): Galaxus-Nachweis nur mit kanonischer SKU und ganzzahliger `databaseId` (`bewertung-n5.md`); Mutanten n5 2/2 rot.
-- **Nächster Schritt:** Codex-Runde 9 (`auftrag-n6.md`, Basis de4c2a1) bewerten. Kein Push ohne Besitzer.
+- **Codex n6 (df2bf1e, Runde 9):** bestanden, keine Befunde (`bewertung-n6.md`).
+- **Nächster Schritt:** Besitzer entscheidet über Merge nach main und Push. Folgeaufgabe: Seitenzustand in Shopabfrage/Datenpflege (D34).
 
 ## In Arbeit (03.12.2026, Küchenmaschinen ins Schema, committet, Codex offen)
 

@@ -1,0 +1,7 @@
+{
+  "urteil": "bestanden",
+  "zusammenfassung": "N1-03a ist samt Fehlerklasse geschlossen. Abweichende SKU-Texte können in Galaxus und in der Datenpflege keinen Verkäufernachweis der kanonischen SKU übernehmen. Der Seitenzustand liefert einen Nachweis nur über eine exakt passende Ganzzahl als databaseId. Beide Nachweise in der Galaxus-Vorlage bleiben erhalten. 154 Unit-Tests waren erfolgreich. Die neue Regressionstestprobe schlug bei beiden einzeln zurückgenommenen Korrekturen fehl. Die Datenbankprüfung meldete 0 Fehler, und pruefen-preise akzeptierte die gültige Probe und wies die ungültige ab.",
+  "befunde": [],
+  "geschlossen": ["N1-03a"],
+  "pruefgrenzen": "Nachprüfung des Commits df2bf1e anhand lokaler Vorlagen und gezielter Proben. Live-Shopseiten und D34 lagen außerhalb des Prüfumfangs. Für den lesenden Testlauf wurden Temp-Verzeichniszugriffe im Testprozess ersetzt. Die Eingaben für pruefen-preise wurden im Speicher bereitgestellt."
+}
