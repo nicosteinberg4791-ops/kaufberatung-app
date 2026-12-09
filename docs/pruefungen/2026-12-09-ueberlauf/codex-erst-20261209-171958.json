@@ -1,0 +1,41 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Bei 16 px verliert der einzeilige Ratgeber-Link sein sichtbares Leerzeichen. Das Startseitenraster kann bei 32 px und klassischer vertikaler Bildlaufleiste weiterhin waagrecht überlaufen. Der gezielte Node-Test bestand, ebenso alle 71 Tests in test_finder_dom.mjs.",
+  "befunde": [
+    {
+      "id": "F1",
+      "schwere": "schwer",
+      "titel": "Im einzeiligen Ratgeber-Link fehlt der sichtbare Wortabstand",
+      "datei": "app/finder/index.html",
+      "zeile": 22,
+      "beleg": "Fertigkriterium „Kopf: bei 16 px voller Text ‚Kaufberatung · Ausführlicher Ratgeber‘ (bei 320 px zweizeilig wie vorher)“. Der Link enthält `<span class=\"leiste-lang\">Ausführlicher </span>Ratgeber`. Durch `inline-flex` in finder.css Z. 106 stehen der Span und der anschließende Text in getrennten Flex-Items. Das einzige Leerzeichen steht am Ende des ersten Items und entfällt bei der normalen Leerraumbehandlung. Passt der Link bei 16 px in eine Zeile, steht dort sichtbar „AusführlicherRatgeber“. Vorher standen beide Wörter im selben Textlauf mit Wortabstand.",
+      "auswirkung": "Die Kopfzeile weicht bei normaler Schrift von der geforderten Darstellung ab.",
+      "vorschlag": "Beide Wörter im normalen Inline-Textfluss umbrechen lassen oder den sichtbaren Wortabstand zwischen den Flex-Items explizit setzen. Die ein- und zweizeilige Darstellung bei 16 px mit der Basis vergleichen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F2",
+      "schwere": "mittel",
+      "titel": "Die Startkacheln können bei klassischer Bildlaufleiste überlaufen",
+      "datei": "app/finder/finder.css",
+      "zeile": 147,
+      "beleg": "Die kleinste Kachelspalte misst bei 32 px Wurzelschrift `9.25rem`, also 296 px. Sie beginnt wegen des linken Innenabstands aus Z. 94 bei x = 16 px und reicht damit bis x = 312 px. Bei 320 px ohne Bildlaufleiste passt sie noch in das Fenster. Belegt eine klassische vertikale Bildlaufleiste 15 px, bleiben 305 px `clientWidth` und die Spalte reicht rechnerisch 7 px darüber hinaus. Der angegebene Messlauf blendete die Leiste aus.",
+      "auswirkung": "Die Startseite kann bei 200 % Schrift auf schmalen Desktop-Fenstern waagrecht scrollbar bleiben.",
+      "vorschlag": "Die Mindestbreite der Kachelspalte mit `min(100%, 9.25rem)` auf den verfügbaren Platz begrenzen und die Startseite bei 32 px auch mit klassischer Bildlaufleiste messen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F3",
+      "schwere": "mittel",
+      "titel": "Der Überlauf-Test prüft CSS-Muster statt Layout und Linknamen",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 1736,
+      "beleg": "Der Test liest CSS und HTML als Zeichenketten. Er misst weder `scrollWidth` und `clientWidth` noch Darstellung oder zugängliche Linknamen. Die Schwellenprüfung in Z. 1744–1746 verlangt lediglich die Reihenfolge. Zum Beispiel bestehen auch `100rem` und `99rem` anstelle von `12.4rem` und `10.8rem`, obwohl dann beide Kopftexte bei 16 px und 320 sowie 375 px ausgeblendet würden.",
+      "auswirkung": "Der Test kann grün bleiben, wenn eine Änderung die Abnahmekriterien für Überlauf oder Kopfzeile verletzt.",
+      "vorschlag": "Die Browser-Messmatrix als wiederholbaren Regressionstest hinterlegen und die sichtbaren Kopfzustände sowie die berechneten zugänglichen Linknamen prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Geprüft wurde Commit df045992231a28ef17fffabc744bd69e38f9fa56. Die spätere Breitregel für `.rang-kopf` gewinnt ab 40 rem. Die Kopfgrenzen rechnen mit der Inhaltsbreite der Leiste und entsprechen rechnerisch den angegebenen Textbreiten plus Reserve. Die visuell beschnittenen Texte bleiben nach der statischen Prüfung für die Namensberechnung verfügbar. Bei der Sortierwahl verringert `overflow-wrap: anywhere` die Mindestbreite der Flex-Items, sodass bei großer Schrift der Text innerhalb einer Wahl umbrechen kann. Die Pillenlogik berücksichtigt beide Positionsachsen und misst bei Größenänderungen nach. Für Ablage und Prioritäten-Regler ergab die statische Prüfung keinen weiteren konkreten Überlaufbeleg. Browserlayout, Barrierebaum, Methodik-Unterseiten und Android-WebView wurden nicht unabhängig vermessen. Der Sammellauf schreibt Protokolldateien und wurde deshalb im lesenden Auftrag nicht gestartet. Der separat angestoßene vollständige Node-Lauf stieß beim Anlegen von Test-Tempverzeichnissen auf EPERM."
+}

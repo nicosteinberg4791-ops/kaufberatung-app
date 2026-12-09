@@ -1738,17 +1738,43 @@ test("Große Schrift: kein waagrechter Seitenüberlauf (Kopf kürzt, einspaltige
   const html = fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
   // Kopf: Wortteile einzeln ausblendbar, Schwellen in rem (wachsen mit der Schrift), Text bleibt für Vorleseprogramme
   assert.match(html, /<a class="leiste-marke"[^>]*>.*<span class="leiste-name">Kaufberatung<\/span><\/a>/);
-  assert.match(html, /<a class="leiste-link" href="ratgeber\.html"><span class="leiste-lang">Ausführlicher <\/span>Ratgeber<\/a>/);
+  // Codex F1: beide Wörter in einem Textlauf (ein Flex-Item), sonst entfällt der Wortabstand am Ende des ersten Items
+  assert.match(html, /<a class="leiste-link" href="ratgeber\.html"><span class="leiste-text"><span class="leiste-lang">Ausführlicher <\/span>Ratgeber<\/span><\/a>/);
   assert.match(css, /\.leiste \{ container: leiste \/ inline-size; \}/);
-  assert.match(css, /\.leiste-link \{[^}]*display: inline-flex; flex-wrap: wrap;/, "Wortteile brechen wie Text um");
+  assert.equal(/\.leiste-link \{[^}]*flex-wrap/.test(css), false, "keine getrennten Flex-Items im Link");
   const kopf = [...css.matchAll(/@container leiste \(max-width: calc\(47px \+ ([\d.]+)rem\)\) \{\s*\.(leiste-\w+) \{([^}]*)\}/g)].map(m => [m[2], Number(m[1]), m[3]]);
   assert.deepEqual(kopf.map(k => k[0]), ["leiste-lang", "leiste-name"]);
-  assert.ok(kopf[0][1] > kopf[1][1], "zuerst „Ausführlicher“, erst enger der Markenname");
+  // Codex F3: Schwellen nachrechnen (Inhaltsbreite = Fenster − 32 px Innenabstand). Bei 16 px auf 320/375 px bleibt der
+  // volle Text, bei 32 px fällt „Ausführlicher“ weg, bei 32 px auf 375 px auch der Markenname (gemessen 09.12.2026)
+  const weg = (k, w, fs) => w - 32 <= 47 + k[1] * fs;
+  for (const w of [320, 375]) { assert.equal(weg(kopf[0], w, 16), false, `Ausführlicher bei ${w}/16`); assert.equal(weg(kopf[1], w, 16), false, `Marke bei ${w}/16`); }
+  for (const w of [320, 375]) { assert.ok(weg(kopf[0], w, 32), `Ausführlicher weg bei ${w}/32`); assert.ok(weg(kopf[1], w, 32), `Marke weg bei ${w}/32`); }
+  assert.equal(weg(kopf[0], 375, 20), false, "375/20: Link zweizeilig statt gekürzt");
+  assert.ok(kopf[0][1] > kopf[1][1] && kopf[1][1] >= 6.6 + 3.6, "zuerst „Ausführlicher“; Marke erst weg, wenn Marke + „Ratgeber“ nicht passen");
+  // Codex F2: Kachelspalte nie breiter als der Platz, auch mit klassischer Bildlaufleiste (15 px)
+  assert.match(css, /\.kacheln \{[^}]*grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 9\.25rem\), 1fr\)\);/);
+  assert.match(css, /\.kachel-name \{[^}]*max-width: 100%; hyphens: auto; overflow-wrap: anywhere;/);
+  // Nachmessung: Rangliste einspaltig, wenn Nr. + Knopf „Vergleichen“ + Werte nicht nebeneinander passen.
+  // Listenbreite = Fenster − Bildlaufleiste 15 − Innenabstand 32 − Liste 24; bei 16 px bleibt die gewohnte Zeile
+  const rang = css.match(/@container rangliste \(max-width: calc\(28px \+ ([\d.]+)rem\)\) \{([\s\S]*?)\n\}/);
+  assert.ok(rang, "Containerregel der Rangliste");
+  assert.match(css, /\.rang \{ container: rangliste \/ inline-size; \}/);
+  assert.match(rang[2], /\.rang-eintrag, \.rang-eintrag\.ohne-nr \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  const eng = (w, fs) => w - 15 - 32 - 24 <= 28 + Number(rang[1]) * fs;
+  for (const w of [320, 375]) { assert.equal(eng(w, 16), false, `Rangliste bei ${w}/16 unverändert`); assert.ok(eng(w, 32), `Rangliste bei ${w}/32 einspaltig`); }
+  assert.ok(Number(rang[1]) >= 1.6 + 7.1 + 4.5, "Nr. + Knopf + Werte in rem");
+  assert.match(css, /\.vgl-knopf \{ max-width: 100%; \}/);
+  assert.match(css, /\.note-zahl \{[^}]*min-width: 0; max-width: 100%;/);
+  assert.match(css, /\.regler-wert \{[^}]*min-width: 0; \}/);
+  assert.equal(/\.regler-wert \{[^}]*nowrap/.test(css), false, "Reglerwert darf umbrechen");
+  // Ablage (fest unten): Knöpfe rücken in eine zweite Zeile, der Text zählt beim Umbruch nicht mit (Grundbreite 0)
+  assert.match(css, /\.ablage \{ flex-wrap: wrap; row-gap: 6px; \}/);
+  assert.match(css, /\.ablage-text \{ flex: 1 1 0; min-width: 0;/);
   for (const k of kopf) { assert.match(k[2], /clip-path: inset\(50%\)/); assert.equal(/display: none|visibility/.test(k[2]), false, "Text bleibt im Barrierebaum"); }
   // Jedes Raster ohne eigene Spaltenangabe bekommt minmax(0, 1fr), sonst drückt das breiteste Kind die Seite über den Rand
   const regeln = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => ({ sel: m[1].trim().split(/\s*,\s*/), rumpf: m[2] }));
   const spalten = new Set(regeln.filter(r => /grid-template-columns/.test(r.rumpf)).flatMap(r => r.sel));
-  const ausnahmen = new Set([".kacheln > li", ".vgl-reihe", ".rang-note"]);   // eine volle Kachel, Spalten per .spalten-n, rechtsbündige Note
+  const ausnahmen = new Set([".vgl-reihe", ".rang-note"]);   // Spalten per .spalten-n, rechtsbündige Note
   const offen = regeln.filter(r => /display: grid/.test(r.rumpf) && !/grid-template-columns/.test(r.rumpf))
     .flatMap(r => r.sel).filter(s => !spalten.has(s) && !ausnahmen.has(s));
   assert.deepEqual(offen, [], "einspaltige Raster ohne minmax(0, 1fr)");

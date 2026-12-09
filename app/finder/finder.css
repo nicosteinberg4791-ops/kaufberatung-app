@@ -103,7 +103,9 @@ button { cursor: pointer; }
 @media (prefers-contrast: more) { .leiste-band { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -1px 0 var(--ink); } }
 .leiste-marke { font-weight: 700; letter-spacing: -.01em; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; }
 .leiste-logo { width: 26px; height: 26px; border-radius: 23%; display: block; flex: none; }
-.leiste-link { color: var(--muted); font-size: .9rem; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-content: center; min-height: 44px; text-align: right; }
+.leiste-link { color: var(--muted); font-size: .9rem; display: inline-flex; align-items: center; min-height: 44px; text-align: right; }
+/* ein Textlauf (.leiste-text) statt getrennter Flex-Items: Wortabstand bleibt, Umbruch wie Text (Codex F1) */
+.leiste-text { min-width: 0; }
 /* Große Schrift: Kopf kürzt statt überzulaufen. Bedarf = 47px (Logo, Lücken) + Text in rem: Marke 6,6rem, der Link darf
    zweizeilig stehen und braucht dann „Ausführlicher“ (5,5rem). Erst wenn das nicht passt, fällt „Ausführlicher“ weg,
    noch enger der Markenname (beides bleibt für Vorleseprogramme erhalten) */
@@ -144,17 +146,17 @@ button { cursor: pointer; }
 /* ---------- Kategorien ---------- */
 .gruppe { display: grid; gap: .6rem; }
 .gruppe-name { font-size: .95rem; font-weight: 600; color: var(--muted); }
-.kacheln { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.25rem, 1fr)); gap: 10px; }
+.kacheln { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.25rem), 1fr)); gap: 10px; }
 /* Stufe 2 „Kachel hebt sich“ (Pauli D3): das Listenelement bleibt als ruhige Zeigerfläche stehen, nur die Kachel darin hebt
    sich 2 px (sonst rutscht sie am unteren Rand unter dem Zeiger weg und flackert); Druck 0,94, Loslassen federt zurück */
-.kacheln > li { display: grid; }
+.kacheln > li { display: grid; grid-template-columns: minmax(0, 1fr); }
 .kachel {
   width: 100%; min-height: 7rem; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 10px;
   padding: 14px 14px 12px; text-align: left; border-radius: 18px; border: 0;   /* Grund und Ring: Glas (unten, „Glasfenster“) */
   transition: translate 220ms var(--ease-out), scale var(--t-feder) var(--feder), box-shadow 220ms var(--ease-out);
 }
 .kachel-sym { width: 30px; height: 30px; stroke-width: 1.5; transition: scale 220ms var(--ease-out); }
-.kachel-name { font-weight: 620; font-size: 1rem; line-height: 1.25; }
+.kachel-name { font-weight: 620; font-size: 1rem; line-height: 1.25; max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
 .kachel-zahl { color: var(--muted); font-size: .8rem; margin-top: -6px; }
 /* leere Kategorie bleibt bewusst ohne Glas: nur Umriss, Inhalt gedämpft */
 .kachel.leer { background: transparent; box-shadow: 0 0 0 1px var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -314,7 +316,9 @@ button { cursor: pointer; }
 .variante { color: var(--muted); }
 .note-block { display: grid; gap: .35rem; margin-top: .4rem; }
 .note-zeile { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 4px 14px; }
-.note-zahl { line-height: .9; white-space: nowrap; }
+/* nowrap nur bis zur Zeilenbreite: bei großer Schrift darf „von 10“ unter die Zahl rücken */
+.note-zahl { line-height: .9; white-space: nowrap; min-width: 0; max-width: 100%; }
+.note-zahl .von { white-space: normal; }
 .note-zahl .zahl { font-size: clamp(3.2rem, 15vw, 4.2rem); font-weight: 720; letter-spacing: -.05em; }
 .note-zahl .von { font-size: .95rem; color: var(--muted); font-weight: 500; letter-spacing: 0; }
 .note-zeile .marke { padding-bottom: .35rem; }
@@ -482,6 +486,17 @@ button { cursor: pointer; }
 /* feste Mindestbreite: sonst hängt die Breite der Mittelspalte am Preis, und „✓ Im Vergleich“ bricht nur in manchen Zeilen um */
 .rang-werte { text-align: right; min-width: 4.5rem; }
 .rang-note { display: grid; justify-items: end; line-height: 1.05; }
+/* Große Schrift (Codex-Nachmessung 09.12.2026): die Zeile braucht Nr. 1,6rem + Knopf „Vergleichen“ ≈ 7,1rem + Werte 4,5rem
+   + Lücken und Innenabstand 28px. Reicht die Liste dafür nicht, steht alles in einer Spalte: Name und Knöpfe, darunter
+   Note und Preis; die Nummer (nur Optik, aria-hidden) entfällt, die Reihenfolge bleibt */
+.rang { container: rangliste / inline-size; }
+@container rangliste (max-width: calc(28px + 13.4rem)) {
+  .rang-eintrag, .rang-eintrag.ohne-nr { grid-template-columns: minmax(0, 1fr); }
+  .rang-nr { display: none; }
+  .rang-werte { text-align: left; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .rang-note { justify-items: start; }
+}
+.vgl-knopf { max-width: 100%; }
 /* D38/A3: Note wie Ratgeber .row .big */
 .rang-note .zahl { font-size: clamp(2rem, 3.4vw, 2.75rem); font-weight: 620; letter-spacing: -.045em; }
 .rang-preis { font-size: .95rem; font-weight: 600; margin-top: .3rem; white-space: nowrap; }
@@ -571,7 +586,8 @@ button { cursor: pointer; }
 .hz-liste, .hz, .abschnitt, .rang-kopf, .rang, .offen, .vgl-bahnen, .regler-liste, .fuss { grid-template-columns: minmax(0, 1fr); }
 .regler { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 0 2px; box-shadow: inset 0 1px 0 var(--line); }
 .regler-name { font-weight: 600; font-size: .95rem; line-height: 1.3; }
-.regler-wert { font-size: .86rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* bricht nur, wenn die Zeile nicht reicht (Auto-Spalte bekommt sonst ihre volle Breite) */
+.regler-wert { font-size: .86rem; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; min-width: 0; }
 .regler-spur {
   -webkit-appearance: none; appearance: none; background: transparent; width: 100%; height: 44px; margin: 0; grid-column: 1 / -1; cursor: pointer;
 }
@@ -601,8 +617,12 @@ button { cursor: pointer; }
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   box-shadow: var(--gh-tiefe), 0 24px 48px -24px rgba(16, 24, 40, .45);
 }
-.ablage-text { flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ablage .knopf { min-height: 44px; padding: 0 14px; font-size: .92rem; flex: none; }
+/* Große Schrift: passen die Knöpfe nicht neben den (kürzbaren) Text, rückt der letzte in eine zweite Zeile, rechtsbündig;
+   Text mit Grundbreite 0, damit er beim Umbruch nicht mitzählt (bei normaler Schrift eine Zeile wie bisher) */
+.ablage { flex-wrap: wrap; row-gap: 6px; }
+.ablage-text { flex: 1 1 0; min-width: 0; font-weight: 600; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ablage .knopf { min-height: 44px; padding: 0 14px; font-size: .92rem; flex: none; max-width: 100%; }
+.ablage .knopf:last-child { margin-left: auto; }
 /* 07 B12: unten Platz in Höhe der Ablage (eine Zeile, notfalls zwei) */
 .mit-ablage .fuss { padding-bottom: calc(9rem + env(safe-area-inset-bottom, 0px)); }
 @starting-style { .ablage { opacity: 0; transform: translate(-50%, 10px); } }
