@@ -1,0 +1,43 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "VGL-02 ist für die Schwelle von 19,5 rem geschlossen. VGL-01 bleibt offen: Die 40-%-Grenze behebt den ursprünglichen Fall bei 200 % Grundschrift, garantiert aber keine lesbare Achse bei jeder schmalen Blockbreite. Auch das breite Vergleichsraster kann die Bahn bei 250 % Grundschrift vollständig verdrängen.",
+  "befunde": [
+    {
+      "id": "VGL-01",
+      "schwere": "schwer",
+      "titel": "Die Marken überlappen bei sehr schmalem Vergleichsblock weiterhin",
+      "datei": "app/finder/finder.css",
+      "zeile": 534,
+      "beleg": "Ziel im Prüfauftrag: „Im Finder-Vergleich läuft die Achse „0 50 100“ bei schmaler Breite oder großer Grundschrift nicht mehr zusammen, ohne das Bild bei 375 px/16 px und auf dem Desktop zu ändern.“ Bei zwei Modellen, 40 px Grundschrift und 200 px Blockbreite lässt Z. 534 der Bahn 200 − 80 − 10 = 110 px. Nach Z. 322–326 liegen zwischen dem Mittelpunkt von „50“ und dem rechten Rand 55 px. In der vorgesehenen Ersatzschrift Segoe UI benötigen die rechte Hälfte von „50“ und die ganze „100“ bei 28,8 px Schrift zusammen rund 62 px. Ihre Textboxen überlappen damit um rund 7 px. Bei 264 px Blockbreite bleiben dagegen 148,4 px für die Bahn, was für diese Schrift ausreicht.",
+      "auswirkung": "Bei 250 % Grundschrift können die Marken „50“ und „100“ zusammenlaufen und die Skala schwer lesbar machen.",
+      "vorschlag": "Die Wertspalte bei weiterem Platzmangel in eine eigene Zeile setzen. Für Breiten, bei denen auch die volle Bahn zu schmal ist, die Marken anders anordnen. Den kleinsten Abstand der Marken bei 250 % Grundschrift als Abnahmekriterium prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VGL-03",
+      "schwere": "schwer",
+      "titel": "Die Breitregel kann die Vergleichsbahn auf 0 px schrumpfen",
+      "datei": "app/finder/finder.css",
+      "zeile": 527,
+      "beleg": "Auslöser: Zwei Modelle vergleichen, bei aktiver Breitregel ab 48rem die HTML-Grundschrift auf 40 px stellen und einen 800 px breiten Vergleichsblock betrachten. Ist: Die Stapelregel in Z. 532 greift nur bis 780 px. Im breiten Raster beanspruchen die Außenspalten bis zu 440 und 360 px. Zusammen mit zwei 10-px-Lücken bleibt der 1fr-Bahn bei 800 px Blockbreite kein Platz. Soll: Die Bahn und ihre Marken bleiben im Vergleich sichtbar und lesbar.",
+      "auswirkung": "Die Punkte verlieren ihren horizontalen Abstand. Die drei Achsenmarken laufen an derselben Stelle zusammen.",
+      "vorschlag": "Auch die breiten Außenspalten anhand der tatsächlichen Blockbreite begrenzen oder das breite Raster erst ab einer Blockbreite anwenden, die den Außenspalten, den Lücken und der lesbaren Bahn Platz bietet.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VGL-04",
+      "schwere": "mittel",
+      "titel": "Der Test prüft die tatsächliche Blockbreite bei 375 px nicht",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 1675,
+      "beleg": "Die Bedingung vergleicht die Konstanten 312 und 319. Der Test blieb bei einer Mutation im Speicher grün, die das horizontale Padding von `.vgl-tabelle` in finder.css Z. 486 von 12 auf 17 px pro Seite erhöhte. Dadurch würde der im Auftrag angegebene 319-px-Block bei 375 px und 16 px Grundschrift auf 309 px schrumpfen und unter die Stapelschwelle von 312 px fallen. Die Mutation der Schwelle auf 20 rem ließ den Test wie erwartet fehlschlagen.",
+      "auswirkung": "Änderungen an den seitlichen Abständen können das dreispaltige Layout bei 375 px kippen, während der Achsentest grün bleibt.",
+      "vorschlag": "Die exakte Schwelle im Quelltexttest beibehalten und bei 375 px und 16 px in einem Browsertest die berechneten Spalten sowie die Position von Achse und Bahn prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "VGL-02"
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung von 67df7db1a905c2f30a55c7bfb644bb59324171e2. Die 69 DOM-Tests liefen erfolgreich. Die neuen Layoutfälle wurden anhand der CSS-Regeln berechnet, die Textbreiten lokal mit Segoe UI gemessen. Die Browserwerte aus der Selbstprüfung wurden nicht erneut erhoben. In der Rangliste spannt `.rang-bahn` über alle Spalten und `.rang-achse` steht separat. In der Notenkarte liegt `.skala-marken` in einer vollbreiten Bahn. Beide teilen die Markenpositionierung mit dem Vergleich, haben aber keine feste rem-Nachbarspalte, die der Bahn Platz entzieht. Der separat geführte waagrechte Seitenüberlauf wurde nicht nachgeprüft. Für beide früheren Befunde war eine Fehlerklasse angegeben. Weitere mittlere oder geringe Altbefunde waren nicht zur Nachprüfung aufgeführt."
+}

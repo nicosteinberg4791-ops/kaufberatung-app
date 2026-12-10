@@ -1,0 +1,30 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Alle sechs Rücksprünge funktionierten im DOM-Test mit Commit d4e86535050824af54f28cdb9bb3530e585d141f. Die Bindung in grundlage.js:13 kann vor finder.js angelegt werden. Erst der Klick löst den Aufruf aus, und im regulären Startablauf ist der Router dann bereits registriert. Ein künstlich vorgezogener Klick wirft weiterhin einen TypeError. In den 14 Finder-Skripten fand ich keine weiteren ungebundenen Bezeichner aus der P0-Teilung. Der vollständige Testnachweis für die Veröffentlichung bleibt offen.",
+  "befunde": [
+    {
+      "id": "F-01",
+      "schwere": "mittel",
+      "titel": "Der Router-Test akzeptiert funktionsunfähige Bindungen",
+      "datei": "tests/test_finder_module.py",
+      "zeile": 28,
+      "beleg": "In Gegenproben im Speicher blieb der Test grün, als ich grundlage.js:13 durch `const { setze } = F` oder `const setze = F.ruf(\"setzze\")` ersetzte. Beide Varianten warfen beim Klick in grundlage.js:171 einen TypeError. Zeile 25 überspringt außerdem Aufrufe über Objekte. Auch die Gegenprobe mit `F.setzze(...)` blieb grün und warf beim Klick einen TypeError. `F.setze(...)` selbst wäre im regulären Klickpfad gültig, weil der Router zu diesem Zeitpunkt registriert ist.",
+      "auswirkung": "Eine fehlerhafte Bindung kann beide Kopfknöpfe erneut lahmlegen, während der Python-Test grün bleibt.",
+      "vorschlag": "Im bestehenden DOM-Test beide Kopfknöpfe anklicken und das jeweilige Navigationsziel prüfen. Die Gegenprobe mit entfernter Bindung sollte auch dort fehlschlagen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "F-02",
+      "schwere": "mittel",
+      "titel": "Der Test übersieht fehlende Bindungen für andere Finder-Funktionen",
+      "datei": "tests/test_finder_module.py",
+      "zeile": 12,
+      "beleg": "Der Test prüft nur `setze`, `zeichne` und `alsAdresse`. In einer Gegenprobe im Speicher entfernte ich die Bindung von `notenblatt` in app/finder/ansichten/karten.js:6. Der Test blieb grün. Beim Rendern des Ergebnisses warf der Aufruf in Zeile 84 `ReferenceError: notenblatt is not defined`.",
+      "auswirkung": "Ein künftig fehlender Modulimport kann eine Finder-Ansicht lahmlegen, ohne dass dieser Test anschlägt.",
+      "vorschlag": "Für die Prüfung aller Finder-Module eine JavaScript-Scope-Prüfung auf ungebundene Bezeichner einsetzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Der Python-Einzeltest war grün. Das Entfernen von Zeile 13 im Speicher lieferte das erwartete FAILED mit „grundlage.js ruft setze() auf, bindet es aber nicht“. 77 Node-Tests außerhalb der Bewertungssuite liefen grün. Im Gesamtlauf scheiterten fünf Bewertungstests an verweigerten Schreibzugriffen für temporäre Verzeichnisse. Der PowerShell-Sammellauf mit Protokollierung war im rein lesenden Auftrag nicht ausführbar. Die 378 Python-Tests und der vollständige grüne Node-Lauf sind damit nicht unabhängig bestätigt. Android-Gerät und Live-Seite wurden nicht geprüft."
+}

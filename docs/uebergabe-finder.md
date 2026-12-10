@@ -19,7 +19,7 @@ Suche mit freiem Preisrahmen („Fernseher bis 500 €“) und Aufpreis-/Spar-Hi
 - `docs/recherche-datenquellen.md` (EPREL, Open Icecat, Shops, § 87b), `docs/punkteschema.md` + `daten/schema/kategorien.json` (14 Kategorien, Kurven, Fragen, Klassen, Abschlag, Aufpreis-/Spar-Regeln).
 - `daten/produkte/FORMAT.md` + `werkzeuge/datenbank.py` (`pruefen`, `bauen <ziel>` → kompakte `finder-daten.json` mit Teilpunkten).
 - 14 Produktdateien: 278 Modelle, 362 Varianten, 0 Fehler, 85 Abdeckungswarnungen.
-- `app/finder/` (index.html, finder.js, finder.css, bewertung.js) + `tests/test_bewertung.mjs`, `tests/test_finder_dom.mjs` (`node --test` 30/30), Beispieldaten `tests/vorlagen/finder-beispiel.json` (erfunden, nie in die App).
+- `app/finder/` (index.html, finder.css, bewertung.js; Oberfläche seit P0/D30 geteilt: `grundlage.js` (Konstanten, gemeinsamer Zustand `KBFinder.s`, Helfer), `ansichten/*.js` (je Schirm bzw. Baustein, gegenseitige Aufrufe spät gebunden über `KBFinder.ruf`), Router `finder.js` (Adresse, Zeichnen, Laden) zuletzt; Ladereihenfolge = `FINDER` in `werkzeuge/app_bauen.py` = `<script>`-Verweise in index.html) + `tests/test_bewertung.mjs`, `tests/test_finder_dom.mjs` (`node --test` 30/30), Beispieldaten `tests/vorlagen/finder-beispiel.json` (erfunden, nie in die App).
 
 ## Datenlage je Kategorie (Modelle / Varianten mit Preis / Hersteller)
 

@@ -1,0 +1,41 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Der vorgegebene Python-Aufruf scheitert vor dem ersten Test am Modulimport. Die 66 Finder-DOM-Tests einschließlich P0 sind grün. Zwei Randfälle der Methodik-Route bleiben offen.",
+  "befunde": [
+    {
+      "id": "P0-01",
+      "schwere": "schwer",
+      "titel": "Vorgegebener Python-Aufruf lädt die Tests nicht",
+      "datei": "tests/test_app.py",
+      "zeile": 4,
+      "beleg": "Fertigkriterium „python -I -m unittest tests.test_app (aus tests/) → OK“. Mit Python 3.13.14 aus `tests/` und zusätzlichem `-B` zur Vermeidung von Bytecode-Dateien endet der Aufruf mit `ModuleNotFoundError: No module named 'tests'`. Die im Dateikopf dokumentierte Discovery-Variante findet vom Repo-Stamm aus alle 130 Tests in `test_app.py`.",
+      "auswirkung": "Der vorgeschriebene Abnahmeschritt prüft weder den Build noch dessen Ausgaben.",
+      "vorschlag": "Das Fertigkriterium auf `python -I -m unittest discover -s tests -p test_app.py` vom Repo-Stamm umstellen und die Suite ausführen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P0-02",
+      "schwere": "mittel",
+      "titel": "Der Methodik-Platzhalter hängt vom Laden der Produktdaten ab",
+      "datei": "app/finder/finder.js",
+      "zeile": 175,
+      "beleg": "Lesende DOM-Probe mit `#s=methodik` und HTTP 404 für `finder-daten.json`. Der Router zeigt „Die Produktdaten fehlen gerade“ und kehrt zurück, bevor er den Hash auswertet. Der Platzhalter in `ansichten/methodik.js:8` benötigt für diese Adresse keine Produktdaten.",
+      "auswirkung": "Bei fehlender Modellliste ist der kategorielose Methodik-Direktlink samt Rücknavigation unerreichbar.",
+      "vorschlag": "Die kategorielose Methodik-Route auch bei einem Produktdatenfehler anzeigen und die bestehende Fehlermeldung beim Wechsel zu den Kategorien ausgeben.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P0-03",
+      "schwere": "mittel",
+      "titel": "Der P0-Test deckt den Hashwechsel zur kategorielosen Methodik nicht ab",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 1571,
+      "beleg": "Der P0-Test startet mit bereits gesetztem Hash. In einer Mutation im Speicher blieben alle 66 Tests grün, nachdem `alsAdresse` in `finder.js:66` ohne Kategorie wieder stets den leeren String zurückgab. Eine Zusatzprobe mit `hashchange` von der geöffneten Startseite zu `#s=methodik` zeichnete im Original die Methodik und blieb in der Mutation auf der Startseite.",
+      "auswirkung": "Ein Rückfall in der Adress-Serialisierung kann den Wechsel aus der geöffneten Seite brechen und bei grüner Suite unbemerkt bleiben.",
+      "vorschlag": "Im P0-Test einen `hashchange` aus der geöffneten Startseite auslösen und die Überschrift „So bewerten wir“ prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Geprüft wurde Commit `6a802f4b9cfa17586f793541f2c7999904a369a8` gegen `51adcaf`. Die versionierten Skriptverweise wurden im Speicher erzeugt. Kopierlogik und Service-Worker-Liste wurden im Quelltext geprüft. Der vollständige Python-Buildtest erzeugt eine temporäre Projektkopie und blieb wegen des rein lesenden Auftrags offen. Ein erneuter Chromium- oder Android-Lauf war nicht Teil dieser Prüfung."
+}

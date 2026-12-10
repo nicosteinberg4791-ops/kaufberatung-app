@@ -1,0 +1,32 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "VGL-05 ist geschlossen. VGL-01 bleibt für extrem große Grundschrift offen. VGL-06 deckt weiterhin keine leere Gesamtbahn ab.",
+  "befunde": [
+    {
+      "id": "VGL-01",
+      "schwere": "schwer",
+      "titel": "Die beiden Endmarken können weiterhin überlappen",
+      "datei": "app/finder/finder.css",
+      "zeile": 545,
+      "beleg": "Die frühere Abnahme verlangt „Für Breiten, bei denen auch die volle Bahn zu schmal ist, die Marken anders anordnen.“ Bei 320 px Fensterbreite ohne seitliche Safe-Area-Abzüge bleiben nach Z. 94 und Z. 486 insgesamt 264 px Blockbreite. Mit einer per Benutzerstil gesetzten Grundschrift von 200 px greift die 6rem-Regel und verbirgt die 50. Die Endmarken bleiben gemäß Z. 322–326 auf derselben Zeile. Aus der dokumentierten Segoe-UI-Messung bei 40 px Grundschrift ergeben sich für beide Endmarken zusammen rund 68 px. Auf 200 px Grundschrift hochgerechnet benötigen sie rund 340 px.",
+      "auswirkung": "Die Untergrenze von 320 px für das Fenster sichert die Lesbarkeit der Endmarken bei stark vergrößerter Grundschrift nicht.",
+      "vorschlag": "Bei unzureichender Bahnbreite auch die Endmarken auf getrennte Zeilen setzen. Den Bereich unterhalb dieser Schwelle mit einem Test abdecken, der die Textboxen im Browser vergleicht.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "VGL-06",
+      "schwere": "mittel",
+      "titel": "Der Achsentest erfasst keine Gesamtbahn ohne Note",
+      "datei": "tests/test_finder_dom.mjs",
+      "zeile": 1695,
+      "beleg": "Die lesende Instrumentierung des Testfalls aus Z. 1658 ergab zwei benotete Gesamtbahnen mit Spanne. Beide Treffer für `leer` stammen aus Merkmalsbahnen. Damit erfüllt derselbe Bahntyp beide Zähler aus Z. 1692–1695. Der eigene Zweig für eine Gesamtbahn ohne Note in `app/finder/ansichten/vergleich.js` Z. 80–85 bleibt in dieser Reihenfolgeprüfung ungetestet.",
+      "auswirkung": "Eine falsche Kindreihenfolge ausschließlich bei Gesamtbahnen ohne Note kann den Test passieren. Das schmale Raster weist dem zweiten Kind die volle Breite zu.",
+      "vorschlag": "Eine Vergleichsauswahl mit einem benoteten Modell mit Spanne und einem Modell ohne Note verwenden. Bewertete und leere Gesamt- und Merkmalsbahnen separat nachweisen und ihre erwarteten direkten Kinder einschließlich der Spanne explizit prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "VGL-05"
+  ],
+  "pruefgrenzen": "Geprüft wurde der Stand feaca7f97fa96e6a75cd31c7f99ee76fa54fcf07 für die drei genannten Befunde und Fehlerklassen. Die DOM-Suite lief mit 69 von 69 Tests durch. Im Raster der Vergleichsbahn gibt es keinen weiteren festen horizontalen Abzug. Die beiden dreispaltigen Varianten lassen der Spur rechnerisch mindestens 5rem beziehungsweise 12,5rem. Der Extremfall für die Endmarken wurde aus dem CSS und der vorgelegten Schriftmessung berechnet. Die Browserwerte aus der Selbstprüfung wurden nicht erneut gemessen. Die Klassenprüfung für Rangliste und Notenkarte beschränkte sich auf ihre Achsen-Selektoren. Beide verwenden dieselbe Positionierung der Marken und liegen außerhalb der neuen Vergleichsregel."
+}

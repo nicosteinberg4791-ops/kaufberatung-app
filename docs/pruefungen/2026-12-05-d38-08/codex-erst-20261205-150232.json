@@ -1,0 +1,7 @@
+{
+  "urteil": "bestanden",
+  "zusammenfassung": "68 von 68 DOM-Tests bestanden. Mit dem Basismodul im Speicher scheiterte D38‑08 bei „Pille nach dem Abbruch neu vermessen“ mit 90 statt 60 Pixeln. Eine zusätzliche DOM-Probe bestätigte, dass der Neuaufbau von der gemerkten Zwischenlage mit der Abbruchkurve weitergleitet. Nach dem Wechsel auf reduzierte Bewegung waren Farbsperren und Schriftebene entfernt. Im geprüften Finder-Codepfad fand sich kein weiterer Abbruch, bei dem eine verbleibende Pille unvermessen bleibt.",
+  "befunde": [],
+  "geschlossen": ["D38-08"],
+  "pruefgrenzen": "Geprüft wurde Commit f749e0a754274536e963428ddb88272617e1bc54. Die Umschaltung der Systemeinstellung, die Pillenmaße und die Animationen wurden im DOM-Test simuliert. Ein Browserlauf und eine erneute Ausführung des Commit-Hooks lagen außerhalb dieser Prüfung."
+}

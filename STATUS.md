@@ -1,5 +1,33 @@
 # Stand – Kaufberatung-App
 
+Stand: 09.12.2026 · **Live:** gh-pages, App 95e8426687bd aus 00dbd4d (Vergleichsachse bei großer Schrift) · origin/main = 00dbd4d (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex medium r1–r4; r4 formal nicht bestanden, offen nur VGL-01 bei 200 px Grundschrift, als außerhalb des Umfangs eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (09.12.2026, „Ja, live stellen“).
+
+## Erledigt (09.12.2026, Vergleichsachse)
+
+- **Korrektur:** Achse „0 50 100“ ist eine eigene Zeile im Raster der Bahnen. Unter 19,5rem Blockbreite stehen Name und Wert in einer Zeile, Bahn und Achse darunter über die ganze Breite. Die Breitregel greift nur ab 34rem Blockbreite. Spaltenabstand höchstens .75rem, unter 6rem nur die Endmarken. Commits a86685f bis 00dbd4d (umgesetzt auf d1603f6).
+- **Gemessen** (alle 16 Kategorien): Bahn bei 375 px/16 px 91 px wie vorher, bei 375/20 px 319 px (vorher 39 px), bei 320/40 px 410 px; Achse bündig, Marken getrennt. Desktop unverändert. Live nachgemessen (375/16, 375/20, 1024/16). Nicht geprüft: Android-Gerät.
+- **Codex:** VGL-02, -03, -05, -06 geschlossen bzw. behoben; VGL-04 bewusst (keine Layout-Tests im Projekt). Bewertungen: [r1](docs/pruefungen/2026-12-06-vergleichsachse/bewertung-r1.md) bis [r4](docs/pruefungen/2026-12-06-vergleichsachse/bewertung-r4.md).
+- **Offen (Folgepunkt):** Ab 200 % Schrift läuft die Seite waagrecht über (Kopf „Ausführlicher Ratgeber“, lange Merkmalsnamen ohne Trennstelle wie „Kondensationseffizienzklasse“).
+
+Stand: 07.12.2026 · **Live:** gh-pages, App 8a8d759f8ce2 aus 8b07f2a (Korrektur Zurück-Knopf im Finder-Kopf) · origin/main = 8b07f2a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high r1 bestanden mit Hinweisen, F-01/F-02 behoben), Push und Live-Stellen vom Besitzer freigegeben (07.12.2026, „Ja, so machen“).
+
+## Erledigt (07.12.2026, Zurück-Knopf)
+
+- **Fehler:** Seit P0 rief `kopf()` in `app/finder/grundlage.js` `setze` auf, ohne es zu binden. „Kategorien“ (Schritt 1) und „Zurück“ (Schritt 2) warfen beim Klick ReferenceError und taten nichts (live nachgestellt). Korrektur d4e8653: Bindung über `F.ruf`.
+- **Tests 8b07f2a:** DOM-Test klickt Kopfknöpfe und Rücksprünge im Ergebnis; `tests/test_finder_module.py` prüft jeden aufgerufenen Namen der 12 Finder-Module auf Bindung und jeden `F.ruf`-Namen auf einen Anbieter. Mutanten (Bindung fehlt, Tippfehler, Destrukturierung, karten.js ohne notenblatt) rot, mit Korrektur grün. Hook: 0 Fehler, 0 Warnungen. Bewertung: [bewertung-r1.md](docs/pruefungen/2026-12-07-zurueck-knopf/bewertung-r1.md).
+- **Live geprüft** (Service Worker abgemeldet, Caches geleert, 375 px): Kategorien, Zurück, Antworten ändern, Andere Kategorie führen richtig, auch per echtem Mausklick; Konsole ohne Fehler. Nicht geprüft: Android-Gerät. Veröffentlicht aus sauberem Worktree, weil der Hauptordner fremde, unkommittete Arbeit (Preis-Erneuerer) enthält.
+- **Hinweis:** Installierte App lädt die neue Fassung über „Neue Fassung bereit → Neu laden“.
+
+Stand: 05.12.2026 · **Live:** gh-pages c643d49, App 3e0b887e246a aus f749e0a (Finder P0 Teilung + D38-08) · origin/main = f749e0a (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex high D38-08 r1 bestanden ohne Befunde; P0 r1 eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (05.12.2026, „Nach Codex pushen und live stellen“).
+
+## Erledigt (05.12.2026, P0 und D38-08)
+
+- **Commits:** 6a802f4 (P0, Teilung von finder.js), 1d45461 (Codex P0 r1 eingeordnet, Test P0-03), f749e0a (D38-08, O15). P2b bleibt auf Branch `claude/suspicious-franklin-ffae78`.
+- **P0:** Gepusht nach Freigabe „nach Hook grün“, obwohl Codex P0 r1 formal „nicht bestanden“ war. Kein Fehler im Code: P0-01 betraf nur den Auftrag, P0-02 ist eine bewusste Entscheidung, P0-03 war eine Testlücke. Test und Bewertung kamen mit 1d45461 nach ([bewertung-r1.md](docs/pruefungen/2026-12-05-p0/bewertung-r1.md)).
+- **D38-08:** `pillenStoppen` vermisst laufende Pillen nach dem Abbruch neu. Codex high r1 bestanden ohne Befunde ([bewertung-r1.md](docs/pruefungen/2026-12-05-d38-08/bewertung-r1.md)). Hook: 0 Fehler, 0 Warnungen.
+- **Live geprüft** (Service Worker abgemeldet, Caches geleert): `sw.js` VERSION und `?v=` = 3e0b887e246a, Herkunft f749e0a, 16 Kategorien, 375 px ohne waagrechten Überlauf, Budget-Pille deckt die Wahl, Konsole ohne Fehler der App. Nicht geprüft: Android.
+- **Offen:** Vergleichsachse „0 50 100“ bei 20 px Grundschrift und 375 px (schon vor D38). P2b-Veröffentlichung nach dessen Codex-Prüfung.
+
 Stand: 04.12.2026 · **Live:** gh-pages 4fcc12e, App 45d57fab49f2 aus 2bb6f47 (Finder D38 Bewegung + Farbbild über 48712bd) · origin/main = 2bb6f47 (+ dieser STATUS-Commit) · Prüfstufe D38: selbst geprüft, unabhängig geprüft (Codex medium r1/r2, Codex high Veröffentlichung r1 bestanden mit Hinweisen), Live-Stellen vom Besitzer freigegeben (04.12.2026, „Ja, nach Codex live“).
 
 ## Erledigt (04.12.2026, Veröffentlichung Finder D38)
@@ -7,7 +35,7 @@ Stand: 04.12.2026 · **Live:** gh-pages 4fcc12e, App 45d57fab49f2 aus 2bb6f47 (F
 - **Commits:** 9cd1f89, 4010839, 6bbee19 (D38 und Preiswecker-Test, auf 48712bd rebased), 2bb6f47 (D38-09). Prüfunterlagen: `docs/pruefungen/2026-12-03-finder-bewegung/` und [2026-12-04-finder-release/bewertung-r1.md](docs/pruefungen/2026-12-04-finder-release/bewertung-r1.md).
 - **Codex high (c555065..770e31a):** bestanden mit Hinweisen, 0 kritisch, 0 schwer, 2 mittel. D38-09 behoben: Die Spanne steht im Vergleich als eigene Zeile über der ganzen Bahn. Probe: Test D38/A6, ohne die Korrektur rot. D38-08 ist bewusst zurückgestellt (siehe Offen).
 - **Selbst geprüft:** Commit-Hook `alle-tests` auf 2bb6f47: Fehler 0 · Warnungen 0. Finder-Tests 72/72. Browser lokal bei 375 px und 20 px Grundschrift: Spannenzeile ohne Überlauf. Live geprüft nach Abmelden des Service Workers und Leeren der Caches: `sw.js` VERSION und `?v=` = 45d57fab49f2, Herkunft in `finder-daten.json` 2bb6f47, 16 Kategorien, 375 px ohne waagrechten Überlauf, Konsole ohne Fehler. Nicht geprüft: Android.
-- **Offen:** D38-08 (mittel): Die Pille behält nach Größenänderung während des Gleitens und anschließendem Wechsel auf reduzierte Bewegung die alte Breite. Korrektur nach der Teilung von `finder.js` (P0, Branch `claude/suspicious-franklin-ffae78`), dort zusammen mit dem Übertrag von D38-09 nach `ansichten/vergleich.js`. Am Rand (schon vor D38): Bei 20 px Grundschrift und 375 px läuft die Vergleichsachse „0 50 100“ zusammen. O15 („gleichauf“ Gelb oder Grau) entscheidet der Besitzer.
+- **Nachtrag 05.12.2026:** D38-08 behoben (`ansichten/bewegung.js`: Abbruch durch Bewegungsreduktion vermisst laufende Pillen sofort neu; Test „Codex D38-08“, ohne Korrektur rot). O15 („gleichauf“) entschieden: bleibt Gelb (Besitzer 05.12.2026). Offen am Rand (schon vor D38): Bei 20 px Grundschrift und 375 px läuft die Vergleichsachse „0 50 100“ zusammen.
 
 Stand: 04.12.2026 · **Live:** gh-pages App 5d3455dd2ab7 aus c555065 (Finder-Look 6fd7260, Küchenmaschinen D33/D35 + Korrekturen, Preiswecker 2a7bc04, Test 709d8a5) · origin/main = c555065 (+ dieser STATUS-Commit) · Prüfstufe Küchenmaschinen: selbst geprüft, unabhängig geprüft (Codex high r1 nicht bestanden; medium r2 nicht bestanden, KM-R2-01 behoben; medium r3 bestanden mit Hinweisen, im Umfang 0 offen), Push/Veröffentlichung vom Besitzer freigegeben (03.12.2026, „erst Küchenmaschinen“).
 

@@ -31,7 +31,10 @@ WURZEL = Path(__file__).resolve().parent.parent
 APP = WURZEL / "app"
 QUELLE = WURZEL / "quelle"
 DIST = WURZEL / "dist"
-FINDER = ["finder.css", "bewertung.js", "finder-app.js", "finder.js"]   # aus app/finder/, flach nach dist/
+# aus app/finder/, mit Unterordner nach dist/; Skripte in der Ladereihenfolge von app/finder/index.html (P0, D30)
+FINDER = ["finder.css", "bewertung.js", "finder-app.js", "grundlage.js", "ansichten/bewegung.js", "ansichten/start.js",
+          "ansichten/budget.js", "ansichten/fragen.js", "ansichten/karten.js", "ansichten/notenblatt.js",
+          "ansichten/rangliste.js", "ansichten/vergleich.js", "ansichten/ergebnis.js", "ansichten/methodik.js", "finder.js"]
 BEHALTEN = {"preise.json", "finder-preise.json"}   # gehören den täglichen Abfragen, nie überschreiben
 STATISCH = ["app.js", "app.css", "manifest.webmanifest", "icons/icon.svg", "icons/icon-192.png", "icons/icon-512.png",
             "icons/icon-maskable-192.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"]
@@ -108,7 +111,7 @@ def finder_seite(v):
     s = (APP / "finder" / "index.html").read_text(encoding="utf-8")
     assert s.count(FINDER_ANKER) == 1, "Finder: Anker für die Hülle fehlt"
     s = s.replace(FINDER_ANKER, FINDER_KOPF.replace("{V}", v))
-    for d in ("finder.css", "bewertung.js", "finder.js"):
+    for d in [x for x in FINDER if x != "finder-app.js"]:   # finder-app.js setzt FINDER_KOPF mit Version ein
         alt = ('href="' if d.endswith(".css") else 'src="') + d + '"'
         assert s.count(alt) == 1, f"Finder: Verweis {alt} {s.count(alt)}-mal"
         s = s.replace(alt, alt[:-1] + f'?v={v}"')
@@ -188,6 +191,7 @@ def _baue(daten_herkunft, DIST, anzeige, aufraeumen=False):
     for d in STATISCH:
         shutil.copyfile(APP / d, DIST / d)
     for d in FINDER:
+        (DIST / d).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(APP / "finder" / d, DIST / d)
     ratgeber = KOPF.replace("{V}", v) + f + FUSS.replace("{V}", v)
     (DIST / "ratgeber.html").write_text(ratgeber, encoding="utf-8", newline="\n")

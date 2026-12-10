@@ -12,6 +12,10 @@ import { createRequire } from "node:module";
 const HIER = path.dirname(fileURLToPath(import.meta.url));
 const ORDNER = path.resolve(HIER, "..", "app", "finder");
 const BEISPIEL = fs.readFileSync(path.join(HIER, "vorlagen", "finder-beispiel.json"), "utf8");
+// P0 (D30): Oberfläche = Grundlage, Ansichten und Router finder.js, in der Reihenfolge der <script>-Verweise von index.html
+const OBERFLAECHE = [...fs.readFileSync(path.join(ORDNER, "index.html"), "utf8").matchAll(/<script src="([^"]+)"><\/script>/g)]
+  .map(m => m[1]).filter(d => d !== "bewertung.js");
+const oberflaecheQuelle = () => OBERFLAECHE.map(d => fs.readFileSync(path.join(ORDNER, d), "utf8")).join("\n");
 
 // ---- DOM-Ersatz: nur, was finder.js benutzt ----
 class Knoten {
@@ -81,13 +85,14 @@ async function starte(hash = "", daten = BEISPIEL, preise = null, extra = {}) {
   kontext.self = kontext.window;
   vm.runInContext(fs.readFileSync(path.join(ORDNER, "bewertung.js"), "utf8"), kontext);
   kontext.window.KBBewertung = kontext.self.KBBewertung;
-  vm.runInContext(fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8"), kontext);
+  for (const d of OBERFLAECHE) vm.runInContext(fs.readFileSync(path.join(ORDNER, d), "utf8"), kontext, { filename: d });
   await warte();
-  return { dok, ort, geschichte, zurueck: async h => { ort.hash = h; for (const f of hoerer.popstate || []) f(); await warte(); } };
+  return { dok, ort, geschichte, zurueck: async h => { ort.hash = h; for (const f of hoerer.popstate || []) f(); await warte(); },
+    hashWechsel: async h => { ort.hash = h; for (const f of hoerer.hashchange || []) f(); await warte(); } };
 }
 
 test("Quelltext: kein innerHTML, Links nur mit noopener noreferrer", () => {
-  const js = fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const js = oberflaecheQuelle().replace(/\/\*[\s\S]*?\*\//g, "");
   assert.equal(/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(js), false);
   assert.match(js, /rel: "noopener noreferrer"/);
   assert.equal(/<script[^>]+src="https?:/i.test(fs.readFileSync(path.join(ORDNER, "index.html"), "utf8")), false);
@@ -103,7 +108,7 @@ test("P1-02: „haupt“ ist nur noch Knopfstil, das Layout heißt .hauptspalte 
   assert.match(css, /(^|\})\s*\.leiste, \.hauptspalte, \.fuss \{[^}]*width: 100%/);
   assert.match(fs.readFileSync(path.join(ORDNER, "index.html"), "utf8"), /<main id="inhalt" class="hauptspalte"/);
   // in den Skripten steht „haupt“ als Klasse nur zusammen mit „knopf“ (Ablage, Angebotslink, Neu laden, Weiter)
-  for (const datei of ["finder.js", "finder-app.js"]) {
+  for (const datei of OBERFLAECHE.concat(["finder-app.js"])) {
     const js = fs.readFileSync(path.join(ORDNER, datei), "utf8");
     for (const m of js.matchAll(/(?:class(?:Name)?\s*[:=]\s*)"([^"]*)"/g)) {
       if (m[1].split(/\s+/).includes("haupt")) assert.ok(m[1].split(/\s+/).includes("knopf"), datei + ": " + m[1]);
@@ -195,6 +200,28 @@ test("Zurück-Knopf des Browsers stellt den Schritt wieder her", async () => {
   assert.ok(text(app.dok.body).includes("Für wie viele Personen kochst du meistens?"));
   await app.zurueck("");
   assert.ok(text(app.dok.body).includes("Was suchst du?"));
+});
+
+test("Kopfknöpfe „Kategorien“ und „Zurück“ sowie Rücksprünge im Ergebnis (Befund 06.12.2026, Codex F-01)", async () => {
+  const { dok, ort } = await starte("#k=fernseher&s=budget");
+  const kategorien = knopf(dok, "Kategorien");
+  assert.equal(kategorien.className, "zurueck");
+  kategorien.ausloesen("click");   // warf vorher ReferenceError: setze is not defined
+  assert.equal(ort.hash, "");
+  assert.ok(text(dok.body).includes("Was suchst du?"));
+  const fragen = await starte("#k=fernseher&s=fragen");
+  const zurueck = alle(fragen.dok.body).find(e => e.tagName === "BUTTON" && e.className === "zurueck");
+  assert.equal(text(zurueck).trim(), "Zurück");
+  zurueck.ausloesen("click");
+  assert.equal(fragen.ort.hash, "#k=fernseher&s=budget");
+  assert.ok(text(fragen.dok.body).includes("Wie viel möchtest du höchstens ausgeben?"));
+  const ergebnis = await starte("#k=fernseher&s=ergebnis");
+  alle(ergebnis.dok.body).find(e => e.tagName === "BUTTON" && e.className === "zurueck").ausloesen("click");
+  assert.equal(ergebnis.ort.hash, "#k=fernseher&s=fragen");
+  const andere = await starte("#k=fernseher&s=ergebnis");
+  knopf(andere.dok, "Andere Kategorie").ausloesen("click");
+  assert.equal(andere.ort.hash, "");
+  assert.ok(text(andere.dok.body).includes("Was suchst du?"));
 });
 
 test("Budget aus der Adresse im Ergebnis: Feld und Schnellwahl ziehen nach (Browserbefund 21.11.)", async () => {
@@ -676,7 +703,7 @@ test("D29 (b): Aufklappbereiche tragen eine Auf/Zu-Marke, ohne Drehung bei wenig
   const ruhig = (css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/) || [])[1] || "";
   assert.match(ruhig, /summary::after[^{]*\{[^}]*transition: none/, "weniger Bewegung: Marke ohne Übergang");
   // alle Aufklappbereiche der Oberfläche sind abgedeckt
-  const js = fs.readFileSync(path.join(ORDNER, "finder.js"), "utf8") + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
+  const js = oberflaecheQuelle() + fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
   const klassen = new Set([...js.matchAll(/h\("details", \{ class: "([\w-]+)"/g), ...js.matchAll(/<details class="([\w-]+)"/g)].map(m => m[1]));
   assert.deepEqual([...klassen].sort(), ["hz-mehr", "methode", "note-herkunft", "regler-mehr"]);
 });
@@ -1421,6 +1448,62 @@ test("Stufe 2 (Codex D38-04): freier Betrag mitten im Gleiten räumt Pille, Farb
   }
 });
 
+/* Codex D38-08 (Veröffentlichungsprüfung 04.12.2026): Größenänderung mitten im Gleiten wird übersprungen, weil das Ende
+   der Bewegung ohnehin nachmisst. Bricht danach die eingeschaltete Bewegungsreduktion die Bewegung ab, fällt dieses Ende
+   weg: Die Pille muss beim Abbruch sofort neu vermessen werden, sonst behält sie die alte Breite. */
+test("Stufe 2 (Codex D38-08): Größenänderung im Gleiten, dann Bewegungsreduktion: Pille nimmt die neue Breite an", async () => {
+  const laeufe = [], beobachter = [];
+  const stand = { reduziert: false, hoerer: [], breite: 90 };
+  const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
+  const index = e => e.parentNode ? e.parentNode.childNodes.indexOf(e) : 0;
+  const def = (k, f) => Object.defineProperty(Element.prototype, k, { get: f, configurable: true });
+  def("offsetLeft", function () { return index(this) * 100; });
+  def("offsetTop", function () { return 0; });
+  def("offsetWidth", function () { return stand.breite; });
+  def("offsetHeight", function () { return 44; });
+  def("style", function () { return this._stil || (this._stil = {}); });
+  Element.prototype.getBoundingClientRect = function () {
+    const [x, y] = /(^|\s)pille(\s|$)/.test(this.className) ? lage(this) : [0, 0];
+    return { left: x, top: y, width: stand.breite, height: 44 };
+  };
+  Element.prototype.animate = function (kf, opt) {
+    const a = { kf, opt, id: opt && opt.id, ziel: this, playState: "running", cancel() { this.playState = "idle"; } };
+    laeufe.push(a); this._laeufe = (this._laeufe || []).concat([a]); return a;
+  };
+  Element.prototype.getAnimations = function () { return (this._laeufe || []).filter(a => a.playState !== "idle"); };
+  class RO { constructor(f) { this.f = f; beobachter.push(this); } observe() {} disconnect() {} }
+  klonEinbauen();
+  try {
+    const farbe = e => ({ color: e.getAttribute("aria-pressed") === "true" ? "rgb(255, 255, 255)" : "rgb(14, 18, 24)" });
+    const mq = { get matches() { return stand.reduziert; }, addEventListener: (t, f) => { if (t === "change") stand.hoerer.push(f); } };
+    const { dok } = await starte("#k=fernseher&s=budget", BEISPIEL, null,
+      { fenster: { getComputedStyle: farbe, matchMedia: () => mq }, kontext: { ResizeObserver: RO } });
+    const chips = () => alle(dok.body).filter(e => e.getAttribute("data-budget"));
+    const gruppe = chips()[0].parentNode;
+    const pille = () => alle(gruppe).find(e => /(^|\s)pille(\s|$)/.test(e.className || ""));
+    const breite = () => Number((/width: ([\d.]+)px/.exec(pille().getAttribute("style") || "") || [])[1]);
+    chips()[0].ausloesen("click");
+    for (const a of laeufe) a.playState = "finished";
+    chips()[2].ausloesen("click");      // gleitet jetzt
+    assert.ok(laeufe.some(a => a.playState === "running" && a.ziel === pille()), "Pille gleitet");
+    assert.equal(breite(), 90);
+    // Chips werden schmaler (Fenster, Schrift), der Beobachter meldet es mitten im Gleiten
+    stand.breite = 60;
+    assert.ok(beobachter.length >= 1, "Größenbeobachter angelegt");
+    for (const b of beobachter) b.f([{ target: gruppe }]);
+    assert.equal(breite(), 90, "Probe: während des Gleitens wird nicht nachgemessen");
+    // Bewegungsreduktion einschalten: Abbruch muss die neue Breite übernehmen
+    stand.reduziert = true;
+    for (const f of stand.hoerer) f({ matches: true });
+    assert.equal(laeufe.filter(a => a.playState === "running").length, 0, "keine Bewegung läuft weiter");
+    assert.equal(breite(), 60, "Pille nach dem Abbruch neu vermessen");
+    assert.ok(!alle(gruppe).some(e => /(^|\s)pille-schrift(\s|$)/.test(e.className || "")), "Schriftebene entfernt");
+  } finally {
+    for (const k of ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "style"]) delete Element.prototype[k];
+    delete Element.prototype.getBoundingClientRect; delete Element.prototype.animate; delete Element.prototype.getAnimations; klonAusbauen();
+  }
+});
+
 test("Stufe 2 (Codex D38-07): schnelle Sortierwechsel lassen nur die Pille der aktuellen Gruppe laufen", async () => {
   const laeufe = [];
   const lage = e => { const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(e.getAttribute("style") || ""); return m ? [Number(m[1]), Number(m[2])] : [0, 0]; };
@@ -1561,4 +1644,91 @@ test("D38/A6: Spanne als eigene Zeile „Spanne a–b“ in Rangliste und Vergle
   assert.match(fs.readFileSync(new URL("../app/finder/finder.css", import.meta.url), "utf8"), /\.vgl-rng \{ grid-column: 1 \/ -1; white-space: normal;/);
   const empf = klassen(dok, "empfehlung");
   assert.ok(empf.length && empf.every(k => rng(k).length === 0), "Empfehlung bleibt ohne Zeile");
+});
+
+/* P0 (D30, Entwurf §9.8): Router-Ziel s=methodik ohne und mit Kategorie; Zurück führt ins Ergebnis bzw. zu den Kategorien */
+test("P0: Router-Ziel s=methodik ohne und mit Kategorie", async () => {
+  const ohne = await starte("#s=methodik");
+  assert.equal(text(ohne.dok.getElementById("inhalt").childNodes[0].childNodes.find(e => e.tagName === "H1")), "So bewerten wir");
+  assert.equal(ohne.ort.hash, "#s=methodik");
+  knopf(ohne.dok, "Kategorien").ausloesen("click");
+  assert.equal(ohne.ort.hash, "", "zurück zur Startseite");
+  assert.ok(text(ohne.dok.body).includes("Was suchst du?"));
+  const mit = await starte("#k=fernseher&s=methodik&b=500&a=zweck.spiele");
+  assert.ok(text(mit.dok.body).includes("So bewerten wir"));
+  knopf(mit.dok, "Zurück zum Ergebnis").ausloesen("click");
+  assert.match(mit.ort.hash, /^#k=fernseher&s=ergebnis&b=500&a=zweck\.spiele$/, "Zustand bleibt erhalten");
+  assert.ok(text(mit.dok.body).includes("Alle passenden Modelle"));
+  // unbekanntes Ziel bleibt wie bisher: Budget
+  const falsch = await starte("#k=fernseher&s=unsinn");
+  assert.ok(text(falsch.dok.body).includes("Wie viel möchtest du höchstens ausgeben?"));
+});
+
+// Codex P0-03 (r1): Der Router reagiert auf hashchange, nicht nur auf popstate
+test("Codex P0-03: Hashwechsel von der geöffneten Startseite zu #s=methodik zeichnet die Methodik", async () => {
+  const { dok, hashWechsel } = await starte("");
+  assert.equal(text(dok.body).includes("So bewerten wir"), false);
+  await hashWechsel("#s=methodik");
+  const h1 = alle(dok.body).find(e => e.tagName === "H1");
+  assert.equal(text(h1), "So bewerten wir");
+  await hashWechsel("#k=fernseher&s=budget");
+  assert.notEqual(text(alle(dok.body).find(e => e.tagName === "H1")), "So bewerten wir");
+});
+
+// Vergleichsachse bei großer Schrift (STATUS 05.12.2026): schmal steht der Name über der Bahn, die Achse sitzt im selben Raster
+test("Vergleichsachse: eigene Rasterzeile unter der Bahn, schmaler Vergleich stapelt Name über Bahn und Wert", async () => {
+  const { dok } = await starte("#k=fernseher&s=ergebnis&v=tv-b2-55~tv-c3-55");
+  const gesamt = alle(dok.body).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  const achse = alle(gesamt).find(e => /(^|\s)vgl-achse(\s|$)/.test(e.className));
+  const zeile = achse.parentNode;
+  assert.ok(/(^|\s)vgl-bahn(\s|$)/.test(zeile.className) && /(^|\s)vgl-achse-zeile(\s|$)/.test(zeile.className), "Achse liegt in einer Bahnzeile");
+  assert.deepEqual(zeile.childNodes.map(e => e.tagName), ["SPAN", "DIV", "SPAN"]);
+  assert.equal(zeile.childNodes[1], achse, "Achse an der Stelle der Bahn");
+  assert.equal(zeile.getAttribute("aria-hidden"), "true");
+  assert.deepEqual(achse.childNodes.map(e => e.textContent), ["0", "50", "100"]);
+  const css = fs.readFileSync(path.join(ORDNER, "finder.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.equal(/\.vgl-achse \{[^}]*calc\(/.test(css), false, "keine fest gerechneten Ränder mehr");
+  assert.match(css, /\.vgl-block \{ container-type: inline-size; \}/);
+  const schmal = /@container \(max-width: ([\d.]+)rem\) \{([\s\S]*?)\n\}/.exec(css);
+  assert.ok(schmal, "Containerabfrage für den schmalen Vergleich");
+  // 3 Spalten brauchen 6,5rem + 6,5rem + zwei Lücken; die Bahn soll dabei nie unter 5,5rem fallen
+  // Codex VGL-02: genau 19,5rem. Bei 375 px und 16 px ist der Block 319 px breit und bleibt dreispaltig (19,5rem = 312 px)
+  assert.equal(Number(schmal[1]), 19.5, "Schwelle");
+  assert.ok(19.5 * 16 < 319 && 19.5 >= 6.5 + 6.5 + 5.5, "Schwelle zwischen 375 px/16 px und Bahn unter 5,5rem");
+  // Codex VGL-01 r2: schmal Name und Wert in Zeile 1, Bahn (2. Kind) und Achse über die ganze Blockbreite
+  assert.match(schmal[2], /\.vgl-bahn \{ grid-template-columns: minmax\(0, 1fr\) fit-content\(50%\); \}/);
+  assert.match(schmal[2], /\.vgl-bahn-name \{ grid-row: 1; grid-column: 1; \}/);
+  assert.match(schmal[2], /\.vgl-bahn-wert \{ grid-row: 1; grid-column: 2; \}/);
+  assert.match(schmal[2], /\.vgl-bahn > :nth-child\(2\) \{ grid-column: 1 \/ -1; \}/);
+  assert.match(schmal[2], /\.vgl-achse-zeile > span \{ display: none; \}/);
+  // Codex VGL-06: In jeder Bahn (Gesamt und Merkmal) sind die Kinder Name, Bahn/leere Spur, Wert, optional Spanne
+  const bahnen = alle(dok.body).filter(e => /(^|\s)vgl-bahn(\s|$)/.test(e.className) && !/vgl-achse-zeile/.test(e.className));
+  assert.ok(bahnen.length > 2);
+  let leer = 0, merkmal = 0;
+  for (const b of bahnen) {
+    const k = b.childNodes.map(e => e.className || "");
+    assert.match(k[0], /(^|\s)vgl-bahn-name(\s|$)/);
+    assert.match(k[1], /(^|\s)(skala|vgl-spur)(\s|$)/, "2. Kind ist die Bahn");
+    assert.match(k[2], /(^|\s)vgl-bahn-wert(\s|$)/);
+    assert.ok(k.length === 3 || (k.length === 4 && /(^|\s)vgl-rng(\s|$)/.test(k[3])), "höchstens Spanne als 4. Kind");
+    if (/(^|\s)leer(\s|$)/.test(k[1])) leer++;
+    if (/(^|\s)vgl-spur(\s|$)/.test(k[1])) merkmal++;
+  }
+  assert.ok(merkmal > 0 && leer > 0, "Merkmalsbahnen und leere Bahnen geprüft");
+  // Codex VGL-06 r4: Gesamtbahn ohne Note eigens (eigener Zweig in vergleich.js)
+  const d = JSON.parse(BEISPIEL);
+  d.kategorien.find(k => k.id === "fernseher").modelle.find(m => m.id === "tv-c6-32").teilpunkte = {};
+  const { dok: dok2 } = await starte("#k=fernseher&s=ergebnis&v=tv-b2-55~tv-c6-32", JSON.stringify(d));
+  const gesamt2 = alle(dok2.body).find(e => /(^|\s)vgl-gesamt(\s|$)/.test(e.className));
+  const g = alle(gesamt2).filter(e => /(^|\s)vgl-bahn(\s|$)/.test(e.className) && !/vgl-achse-zeile/.test(e.className))
+    .map(b => b.childNodes.map(e => (e.className || "").split(/\s+/)[0]));
+  assert.deepEqual(g, [["vgl-bahn-name", "skala", "vgl-bahn-wert", "skala-rng"], ["vgl-bahn-name", "vgl-spur", "vgl-bahn-wert"]], JSON.stringify(g));
+  // Codex VGL-05: Spaltenabstand wächst nicht über .75rem, damit die Bahn auch bei kleiner Schrift ihren Anteil behält
+  assert.match(css, /\.vgl-bahn \{ display: grid; grid-template-columns: minmax\(0, 6\.5rem\) minmax\(0, 1fr\) minmax\(0, 6\.5rem\); gap: min\(10px, \.75rem\);/);
+  // Codex VGL-01 r3: unter 6rem nur die Endmarken
+  assert.match(css, /@container \(max-width: 6rem\) \{\s*\.vgl-achse > span:nth-child\(2\) \{ visibility: hidden; \}/);
+  // Codex VGL-03: Breitregel nur ab 34rem Blockbreite, der Bahn bleiben 34 − 11 − 9 − Lücken ≥ 12rem
+  assert.match(css, /@media \(min-width: 48rem\) \{\s*@container \(min-width: 34rem\) \{\s*\.vgl-bahn \{ grid-template-columns: minmax\(0, 11rem\) minmax\(0, 1fr\) minmax\(0, 9rem\); \}/);
+  assert.equal(/@media \(min-width: 48rem\) \{\s*\.vgl-bahn \{/.test(css), false, "keine Breitregel nur nach Fensterbreite");
+  assert.ok(css.indexOf("@container (max-width") > css.indexOf("@media (min-width: 48rem)"), "steht nach der Breitregel");
 });
