@@ -162,6 +162,56 @@ class Positivliste(Seiten, unittest.TestCase):
         self.nachweis_sat(vorlage("saturn_ninja.html").replace(   # Gegenprobe: nonce und JavaScript-Typ
             "<script>window.__PRELOADED_STATE__", '<script nonce="n" type="text/javascript">window.__PRELOADED_STATE__'))
 
+    def test_saturn_typ_mit_randleerraum(self):
+        """Codex SZ-01: Nur der Vergleich mit JavaScript-Typen entfernt Rand-Leerraum; ein Typ nur aus Leerraum und
+        „module“ mit Rand sind Datenblöcke (HTML, prepare the script element), also kein Nachweis."""
+        def mit(typ):
+            return vorlage("saturn_ninja.html").replace("<script>window.__PRELOADED_STATE__",
+                                                        '<script type="%s">window.__PRELOADED_STATE__' % typ)
+        for typ in (" ", "\t", " module ", "module ", "\tmodule", " text/x-template "):
+            with self.subTest(typ=typ):
+                self.kein_nachweis_sat(mit(typ))
+        for typ in ("", "module", "MODULE", " text/javascript ", "\tTEXT/JavaScript\n"):   # Gegenproben: ausführbar
+            with self.subTest(typ=typ):
+                self.nachweis_sat(mit(typ))
+
+    def test_riesige_zeichenreferenz(self):
+        """Codex SZ-02: Eine Zahl-Zeichenreferenz über der Ziffernsgrenze von int() bricht keinen Verbraucher ab;
+        die Seite gilt als unsicher (kein Nachweis)."""
+        neunen = "9" * 4301
+        for davor in ("<!--&#%s;-->" % neunen, "<p>&#%s;</p>" % neunen, '<p title="&#%s;"></p>' % neunen):
+            with self.subTest(davor=davor[:12]):
+                self.kein_nachweis_gx(self.gx(davor))
+                self.kein_nachweis_sat(self.sat(davor))
+        self.nachweis_sat(self.sat("<!--&#%s;-->" % ("9" * 7)))   # Gegenprobe: kleine Referenz im Kommentar
+
+    def test_cdata_im_svg_integrationspunkt(self):
+        """Codex SZ-03: CDATA in SVG title/desc zerlegen ältere Chromium-Stände anders (HTML-Kontext): unsicher."""
+        for punkt in ("title", "desc"):
+            with self.subTest(punkt=punkt):
+                davor = "<svg><%s><![CDATA[> <textarea> ]]></%s></svg>" % (punkt, punkt)
+                self.kein_nachweis_gx(self.gx(davor, "</textarea>"))
+                self.kein_nachweis_sat(self.sat(davor, "</textarea>"))
+                self.kein_nachweis_sat(self.sat("<svg><%s><![CDATA[x]]></%s></svg>" % (punkt, punkt)))
+        self.nachweis_sat(self.sat("<svg><g><![CDATA[x]]></g></svg>"))   # Gegenprobe: CDATA im übrigen SVG bleibt
+
+
+class ZeichenreferenzOhneAbbruch(unittest.TestCase):
+    """Codex SZ-02, gleiche Klasse an weiteren Stellen: Shoptext mit riesiger Zahl-Zeichenreferenz bricht weder die
+    Datenpflege (sichtbarer Text) noch den Preiswecker (Versandtext) ab; Ergebnis wie im Browser U+FFFD."""
+    RIESIG = "&#" + "9" * 4301 + ";"
+
+    def test_datenpflege_sichtbarer_text(self):
+        self.assertEqual(abruf.sichtbarer_text("<p>a%sb</p>" % self.RIESIG), "a�b")
+        self.assertEqual(abruf.sichtbarer_text("<p>a&#%s65;b%s</p>" % ("0" * 4400, self.RIESIG)), "aAb�")
+        self.assertEqual(abruf.sichtbarer_text("<p>&amp;&#65;</p>"), "&A")   # Gegenprobe ohne Grenzfall
+
+    def test_preiswecker_versand(self):
+        import preiswecker
+        self.assertEqual(preiswecker.versand({"availability_text_el": "Versand 4,99 €" + self.RIESIG})[1],
+                         "Versand 4,99 €�")
+        self.assertEqual(preiswecker.versand({"availability_text_el": "&#%s65;" % ("0" * 4400)})[1], "A")
+
 
 class Zerlegung(unittest.TestCase):
     """browser_skripte direkt: Formen aus dem Vergleichslauf gegen Chromium (eingebauter Browser, 10.12.2026: 794 von

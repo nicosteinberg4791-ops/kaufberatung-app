@@ -1,0 +1,41 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Shopabfrage und Datenpflege erkennen ein Saturn-Eigenangebot an, obwohl der Browser das Zustandsskript aufgrund seines `type`-Attributs nicht ausführt.",
+  "befunde": [
+    {
+      "id": "SZ-01",
+      "schwere": "schwer",
+      "titel": "MMS akzeptiert nicht ausführbare Skripttypen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 761,
+      "beleg": "In `saturn_ninja.html` nur den Starttag des Zustandsskripts zu `<script type=\" \">` oder `<script type=\" module \">` ändern. In beiden Fällen liefert die Shopabfrage Saturn für 219,99 €, und die Datenpflege meldet `als_preis_nutzbar=True`. Soll ist in beiden Fällen kein Verkäufernachweis. `_ausfuehrbar` trimmt den Wert pauschal und macht daraus `\"\"` bzw. `module`. Der Browser erlaubt den Standardtyp bei fehlendem oder tatsächlich leerem Attribut und verlangt für `module` einen exakten Vergleich ohne Rand-Leerraum. [WHATWG – Prepare the script element](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element)",
+      "auswirkung": "Saturn und MediaMarkt können als Eigenverkäufer bestätigt werden, obwohl das akzeptierte Skript den ausgewerteten Seitenzustand im Browser nie setzt.",
+      "vorschlag": "Fehlendes oder exakt leeres `type`, den ASCII-groß-/kleinschreibungsunabhängigen Modulwert und getrimmte klassische JavaScript-MIME-Typen getrennt prüfen. Beide Rand-Leerraumfälle als Negativtests ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-02",
+      "schwere": "mittel",
+      "titel": "Zeichenreferenz in einem Kommentar bricht beide Verbraucher ab",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 746,
+      "beleg": "Vor das Zustandsskript der Galaxus- oder Saturn-Testvorlage einen Kommentar aus `<!--&#`, 4301 Neunen und `;-->` setzen. Unter Python 3.13 mit Standardgrenze werfen Shopabfrage und Datenpflege in beiden Fällen `ValueError`. Der HTML-Tokenizer behandelt die Zeichenfolge im Kommentar als Kommentartext. `html.unescape(t)` versucht bereits vor der Zerlegung, die Ziffern in eine Ganzzahl umzuwandeln. [WHATWG – Comment state](https://html.spec.whatwg.org/multipage/parsing.html#comment-state)",
+      "auswirkung": "Eine einzelne Seite kann die Angebotsauswertung mit einer Ausnahme abbrechen, statt regulär ausgewertet oder kontrolliert verworfen zu werden.",
+      "vorschlag": "Zeichenreferenzen nur in relevanten Attributwerten auswerten. Falls die globale Prüfung vorerst bleibt, den Dekodierfehler als unsicheren Seitenzustand behandeln und den Kommentarfall testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-03",
+      "schwere": "mittel",
+      "titel": "CDATA in SVG-Integrationspunkten kann bei älteren Browsern einen falschen Nachweis ergeben",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 656,
+      "beleg": "Vor das Zustandsskript der Galaxus- oder Saturn-Testvorlage `<svg><title><![CDATA[> <textarea> ]]></title></svg>` und direkt danach `</textarea>` setzen. Beide Verbraucher akzeptieren die Angebote weiterhin. Die CDATA-Regel des Codes entspricht hier WHATWG. Chromium-Stände mit der früheren Regel schließen den vermeintlichen Kommentar am ersten `>` und öffnen am SVG-Integrationspunkt ein HTML-`textarea`. Das Zustandsskript ist dort Text. Die Browserseite des Vergleichs wurde aus den veröffentlichten Implementierungen abgeleitet. [Frühere Chromium-Regel](https://chromium.googlesource.com/chromium/src/+/f36442852bd17438d02d5c4f54fc39b89fa4515d/third_party/blink/renderer/core/html/parser/html_tree_builder.cc#425) · [Aktuelle WHATWG-Regel](https://html.spec.whatwg.org/multipage/parsing.html#markup-declaration-open-state)",
+      "auswirkung": "Bei Browsern mit dieser früheren Regel kann der Verkäufernachweis auf einem Zustandsskript beruhen, das im Browser als Text erscheint.",
+      "vorschlag": "CDATA an SVG-Integrationspunkten `title` und `desc` als unsicher behandeln, wenn der Nachweis auch für Browser mit der früheren Regel gelten soll.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Geprüft wurde Commit `fbe398836171861ced747768e292bac377e0ac01`. Der Gesamtaufruf `tests/alle-tests.ps1` benötigt Schreibzugriff für das Laufprotokoll. Der unveränderte Einzelaufruf scheiterte bei der Initialisierung des Temp-Verzeichnisses. Mit im Speicher ersetzter Verzeichnisinitialisierung bestanden die zehn Seitenzustandstests und `test_n1_02_template_vor_zustand`. Browserseitige Erwartungen wurden anhand des HTML-Standards und des Chromium-Quelltexts geprüft."
+}

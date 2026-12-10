@@ -117,7 +117,11 @@ def angebote(text):
 
 def versand(o):
     """(Betrag oder None, Text) – None = unklar."""
-    roh = html.unescape(o.get("availability_text_el") or "")
+    roh = o.get("availability_text_el") or ""
+    try:
+        roh = html.unescape(roh)
+    except ValueError:   # Codex SZ-02 (Klasse): Zahl-Zeichenreferenz über der Ziffernsgrenze von int() → U+FFFD
+        roh = html.unescape(re.sub(r"&#[0-9]{8,};?", "�", re.sub(r"&#0+(?=[0-9])", "&#", roh)))
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", roh)).strip()
     tl = t.lower()
     m = re.search(r"(versand|spedition|lieferung)[^.€]{0,30}" + BETRAG, t, re.I)

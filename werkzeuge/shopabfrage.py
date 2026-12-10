@@ -654,6 +654,9 @@ def browser_skripte(text):
                 e = t.find(">", i)                              # DOCTYPE endet in jedem Zustand am ersten „>“
                 i = n if e < 0 else e + 1
             elif t.startswith("[CDATA[", i) and fremd():        # CDATA nur im Fremdinhalt
+                if stapel[-1][0] in _SVG_INTEGRATION:
+                    # Codex SZ-03: ältere Chromium-Stände lesen hier „<!“ als Kommentar bis „>“ (HTML-Kontext)
+                    raise _Unsicher("CDATA im SVG-Integrationspunkt")
                 e = t.find("]]>", i + 7)
                 i = n if e < 0 else e + 3
             else:                                               # bogus comment
@@ -743,7 +746,11 @@ def zustand_browser(text, merkmal):
     der Positivliste (browser_skripte). Rückgabe: (attribute, inhalt). Der Aufrufer verlangt zusätzlich, dass html.parser
     denselben Inhalt als Zustand gelesen hat."""
     t = re.sub(r"\r\n?", "\n", text)
-    if t.count(merkmal) != 1 or html.unescape(t).count(merkmal) != 1:
+    try:
+        aufgeloest = html.unescape(t)
+    except ValueError:   # Codex SZ-02: Zahl-Zeichenreferenz über der Ziffernsgrenze von int() → unsicher
+        return None
+    if t.count(merkmal) != 1 or aufgeloest.count(merkmal) != 1:
         return None
     try:
         skripte = browser_skripte(t)
@@ -757,8 +764,16 @@ def zustand_browser(text, merkmal):
 
 def _ausfuehrbar(attrs):
     """Inline-Skript, das der Browser als klassisches oder Modulskript ausführt: Attribute nur nonce und type, type
-    fehlt oder ist ein JavaScript-Typ (kein src, kein nomodule, kein language)."""
-    return set(attrs) <= {"nonce", "type"} and attrs.get("type", "").strip(_LEER).translate(_KLEIN) in JS_TYPEN
+    fehlt oder ist ein JavaScript-Typ (kein src, kein nomodule, kein language).
+    Codex SZ-01 (HTML, prepare the script element): type fehlt oder ist exakt leer → klassisch; Rand-Leerraum entfernt
+    die Norm nur für den Vergleich mit JavaScript-Typen; „module“ gilt nur ohne Rand (sonst Datenblock)."""
+    if not set(attrs) <= {"nonce", "type"}:
+        return False
+    typ = attrs.get("type")
+    if typ is None or typ == "":
+        return True
+    klassisch = typ.strip(_LEER).translate(_KLEIN)
+    return (klassisch != "" and klassisch != "module" and klassisch in JS_TYPEN) or typ.translate(_KLEIN) == "module"
 
 
 def mms_zustand(text):
