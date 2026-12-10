@@ -1,0 +1,10 @@
+# Bewertung Codex r2 (codex-nach-20261210-120051)
+
+Urteil Codex: bestanden mit Hinweisen (kritisch 0, schwer 0, mittel 2). F1 und F2 geschlossen; F3 bleibt bewusst (Browserlauf statt Layouttest im Hook).
+
+| Befund | Schwere | Einordnung | Klasse | Suche | Korrektur | Probe |
+|---|---|---|---|---|---|---|
+| N1 Ranglistenschwelle skaliert festen Knopf-Innenabstand mit | mittel | Fehlalarm in der Wirkung (Rechnung teils richtig): Codex rechnet mit 249 px Listenbreite bei 320/16 mit Bildlaufleiste, gemessen sind 273 px (Testkommentar „− 24 Liste“ ist zu knapp, die Schwellenprüfung im Test bleibt auf der sicheren Seite). Bei 320/16 ist die Mittelspalte 123 px, der Knopf „Vergleichen“ füllt sie (123 px), bricht nicht um (Höhe 44 px) und hat keinen Inhaltsüberlauf; dieselbe dreispaltige Zeile gab es schon vor dem Paket (Schwelle greift bei 16 px nicht) | — | — | keine | Browser 10.12.2026, `dist` aus d7a2f30, mit Bildlaufleiste, Ergebnis ohne Vergleichsauswahl (alle Knöpfe ungedrückt): 16 Kategorien × 16/20/32 px × 320/375 px = 96 Ansichten, 0 Seitenüberlauf, 0 Knöpfe mit `scrollWidth > clientWidth`; Fernseher: Knopfhöhe max. 44 px bei 320/16, 375/20, 375/16 |
+| N2 Messlauf deckt Ansichtszustände nur teilweise | mittel | bestätigt (Abdeckung), ohne Fund: Ergebnis ohne Vergleichsauswahl und 20 px fehlten im Lauf r1; nachgemessen. Offene Details, Methodik mit Kategorie und Barrierebaum im Browser bleiben ungemessen (Linkname statisch von Codex bestätigt) | Messlücke (Zustände) | `messung.js` Z. 44–47: nur Ergebnis mit 3 Modellen, Schriften laut Aufruf 16/32 | Nachmessung ohne Codeänderung (Prüfstand unverändert); `messung.js` um Ergebnis ohne Auswahl und 20 px erweitern ist Folgepunkt beim nächsten Finder-Paket | s. N1 (96 Ansichten) und 20 px über Start, Methodik, Budget, Fragen, Ergebnis mit/ohne Vergleich bei 320/375 px mit Bildlaufleiste (Messfunktion aus `messung.js`): 132 Ansichten, 0 Seitenüberlauf, 0 Elemente über Elternrand |
+
+Restrisiko: nicht auf Android-Gerät geprüft; offene `details` und Methodik-Unterseiten mit Kategorie nicht gemessen.

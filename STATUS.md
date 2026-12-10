@@ -1,5 +1,20 @@
 # Stand – Kaufberatung-App
 
+Stand: 10.12.2026 · **Arbeit:** Worktree `<arbeitsordner>/../kb-ueberlauf` (detached), Commits df04599 + d7a2f30 (+ dieser STATUS-Commit) auf origin/main 9834e10, **nicht gepusht** · **Live:** App 95e8426687bd aus 00dbd4d · Prüfstufe Überlauf-Paket: selbst geprüft bis d7a2f30; unabhängig geprüft (Codex medium r1 nicht bestanden, r2 bestanden mit Hinweisen, F1/F2 geschlossen, N1 Fehlalarm, N2 nachgemessen); Push vom Besitzer noch nicht freigegeben.
+
+## In Arbeit (09.12.2026, Seitenüberlauf bei großer Schrift)
+
+- **df04599:** Kopf kürzt per `@container leiste` in rem („Ausführlicher“, dann Markenname weg; Text bleibt für Vorleseprogramme), einspaltige Raster `minmax(0, 1fr)`, Budgetfeld schrumpft, lange Merkmalsnamen/Fragen trennen, Sortierwahl bricht um. Test „Große Schrift: kein waagrechter Seitenüberlauf“ in `tests/test_finder_dom.mjs`.
+- **d7a2f30 (Codex r1):** F1 Wortabstand im Link (`.leiste-text`), F2 Kacheln `min(100%, 9.25rem)`; Nachmessung mit Bildlaufleiste und „Kind ragt über Elternrand“ fand zusätzlich Rangliste (jetzt einspaltig per `@container rangliste`), Ablage-Knöpfe (umbrechend), Notenzahl, Reglerwert. F3 bewusst (kein Browser im Hook), Schwellen im Test nachgerechnet, Messskript [messung.js](docs/pruefungen/2026-12-09-ueberlauf/messung.js). Bewertung: [bewertung-r1.md](docs/pruefungen/2026-12-09-ueberlauf/bewertung-r1.md).
+- **Gemessen:** 250 Ansichten (16 Kategorien × Budget/Fragen/Ergebnis+Vergleich, Start, Methodik; 16/32 px × 320/375 px mit Bildlaufleiste, 32 px/320 px ohne) ohne Seitenüberlauf und ohne überstehende Elemente; bei 16 px Kopf, Rangliste, Ablage wie vorher. Hook 0 Fehler. Mutanten (Schwellen 100rem, Kachel ohne min, Regler nowrap, …) rot.
+- **Grenzen:** 250 % (40 px) auf 320 px Kopf läuft noch über; klebender Modellkopf im Vergleich bei 200 % sehr hoch; Kopf wird bei zweizeiligem Link 62 statt 52 px (`--leiste-h` fest); Windows-Chrome setzt keinen Trennstrich (Android trennt). Nicht auf Android-Gerät geprüft.
+
+- **Codex r2 (10.12.2026, medium, Basis df04599):** bestanden mit Hinweisen, 0 kritisch, 0 schwer, 2 mittel. N1 (Ranglistenschwelle) Fehlalarm in der Wirkung: Liste bei 320/16 mit Bildlaufleiste 273 statt angenommener 249 px, Knopf „Vergleichen“ füllt die Mittelspalte (123 px) ohne Umbruch und ohne Inhaltsüberlauf. N2 (Messabdeckung) nachgemessen: Ergebnis ohne Vergleichsauswahl 96 Ansichten (16/20/32 px) und alle Ansichten bei 20 px (132) ohne Überlauf. Bewertung: [bewertung-r2.md](docs/pruefungen/2026-12-09-ueberlauf/bewertung-r2.md).
+- **Folgepunkte:** `messung.js` um Ergebnis ohne Auswahl und 20 px erweitern; offene `details` und Methodik mit Kategorie messen.
+
+## Nächster Schritt
+
+**Veröffentlichen nach Freigabe des Besitzers:** `git push origin HEAD:main` (nur Fast-Forward; vorher `git fetch`, bei bewegtem origin/main Rebase), dann `werkzeuge/veroeffentlichen.py --stand <commit>` und live nachmessen. Danach Worktree entfernen und Verknüpfung `kb-achse\dist` → `kb-ueberlauf\dist` (für Vorschau „kb-achse“, Port 8797) löschen.
 Stand: 09.12.2026 · **Live:** gh-pages, App 95e8426687bd aus 00dbd4d (Vergleichsachse bei großer Schrift) · origin/main = 00dbd4d (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex medium r1–r4; r4 formal nicht bestanden, offen nur VGL-01 bei 200 px Grundschrift, als außerhalb des Umfangs eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (09.12.2026, „Ja, live stellen“).
 
 ## Erledigt (09.12.2026, Vergleichsachse)
@@ -100,7 +115,7 @@ Stand: 29.11.2026 · Branch `main`, lokal 6 Commits vor origin/main ba51146 (bis
 - **KM1/KM2:** entschieden (D33).
 - **KM3/KM4:** entschieden (D35, Besitzer 03.12.2026): Annahmen bleiben als markierter Vorschlag; Ankarsrum ohne Garantiewert, keine www2-Freigabe; Smeg ohne Preis aufgenommen.
 
-## Nächster Schritt
+## Frühere nächste Schritte (überholt)
 
 **Küchenmaschinen: erledigt und live (04.12.2026, siehe oben).** Alter Text: **Küchenmaschinen Codex:** Besitzer hat den Commit freigegeben (03.12.2026); nur Küchenmaschinen-Teile committet (finder.js nur Gruppe „Küche“, Symbole, Stufennamen; datenbank.py nur HERSTELLERSHOPS; D34- und Bewegungs-Teile bleiben unkommittet). Danach Codex medium mit [Auftrag](docs/pruefungen/2026-12-03-kuechenmaschinen/auftrag.md), Basis 6fd7260 (Finder-Look-Paketcommit). Fertig: Codex ohne Blocker, Urteil bewertet, nicht gepusht.
 

@@ -1,0 +1,33 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Der fehlende Wortabstand im Kopf und die zu breite Startkachelspalte sind behoben. Die neuen Regeln lassen bei 16 px auf 375 und 1024 px nach statischer Prüfung keine Layoutänderung für Rangliste, Ablage, Notenzahl und Reglerwert erwarten. Die vollständigen Linknamen „Ausführlicher Ratgeber“ und „Kaufberatung“ bleiben nach der Namensableitung aus dem HTML auch bei visuell gekürztem Kopf erhalten. Offen bleiben die Absicherung der Ranglistenschwelle und die Abdeckung der Browsermessung.",
+  "befunde": [
+    {
+      "id": "N1",
+      "schwere": "mittel",
+      "titel": "Die Ranglistenschwelle skaliert den festen Knopf-Innenabstand mit",
+      "datei": "app/finder/finder.css",
+      "zeile": 493,
+      "beleg": "Die Schwelle rechnet den bei 32 px mit etwa 226 px gemessenen Knopf als 7,1 rem. Der Knopf hat laut Z. 442 jedoch insgesamt 28 px festen horizontalen Innenabstand. Bei 16 px ergibt das aus derselben Messung ungefähr 28 + (226 − 28) / 2 = 127 px statt 113,6 px. Mit Zeilenabständen, Nummer und Mindestbreite der Werte braucht die Zeile damit ungefähr 252,6 px. Der Test in tests/test_finder_dom.mjs Z. 1761 rechnet die Containerbedingung richtig nach, erwartet bei 249 px Listenbreite aber weiterhin mehrere Spalten. Die 4,5 rem der Wertespalte sind zudem eine Mindestbreite. Ein längerer Preis kann die Mittelspalte weiter verkleinern.",
+      "auswirkung": "Bei 16 px und 320 px mit klassischer Bildlaufleiste sowie knapp oberhalb der Umschaltschwelle kann der Knopf bereits schmaler als sein natürlicher Platzbedarf sein. Das neue max-width begrenzt seine Box, belegt aber keinen ausreichenden Platz für den Inhalt.",
+      "vorschlag": "Die Schwelle mit getrennten festen und schriftabhängigen Anteilen begründen und im Browser beidseits der Schwelle mit „Vergleichen“, „Im Vergleich“ und einem breiten Preis prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N2",
+      "schwere": "mittel",
+      "titel": "Die Browsermessung prüft die angeforderten Ansichtszustände nur teilweise",
+      "datei": "docs/pruefungen/2026-12-09-ueberlauf/messung.js",
+      "zeile": 44,
+      "beleg": "Je Kategorie öffnet die Matrix nur einen Ergebniszustand mit bis zu drei vorausgewählten Modellen. Bei drei Modellen blendet app/finder/ansichten/rangliste.js Z. 31 die Vergleichsknöpfe für alle ungewählten Modelle aus. Der ungedrückte Knopf „Vergleichen“, auf dessen Breite die neue Schwelle beruht, fehlt dann in der Rangliste. Das Skript öffnet außerdem keine Details, misst Methodik nur ohne Kategorie und prüft nach festen Wartezeiten weder die tatsächlich gerenderte Zielansicht noch die zugänglichen Linknamen. Der dokumentierte Beispielaufruf und die 250 gemeldeten Ansichten lassen 20 px aus, obwohl das Fertigkriterium diese Schriftgröße nennt.",
+      "auswirkung": "Ein grüner Lauf kann Überläufe in weiteren Zuständen derselben Fehlerklasse übersehen und bei verzögertem Laden eine falsche Ansicht als bestanden zählen.",
+      "vorschlag": "Je Kategorie auch das Ergebnis ohne Vergleichsauswahl messen, Details gezielt öffnen und die Zielansicht vor jeder Messung bestätigen. 20 px in den dokumentierten Lauf aufnehmen und sichtbaren Kopftext sowie zugängliche Linknamen im Browser prüfen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "F1",
+    "F2"
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung von d7a2f30514b7d0dc77cebd450adb70b3a5b55f5d. Der gezielte Node-Test bestand mit 1 von 1, und messung.js bestand die Syntaxprüfung. Browserlayout und Barrierebaum wurden nicht erneut gemessen. Die Klassenprüfung fand im Kopf keine weitere Aufteilung eines Wortabstands auf getrennte Flex-Items. Für die Klasse der Mindestbreiten und untrennbaren Inhalte bleibt wegen der beschriebenen Zustandslücken offen, ob alle Instanzen abgedeckt sind. Die gezielt gelesene Methodikansicht hat mit Kategorie einen anderen Zurück-Knopf. Die Ladefehlerkarte verwendet ein begrenztes Raster mit umbrechbarem Text. F3 wurde wegen seiner Teilkorrektur geprüft und bleibt hinsichtlich der Browserabdeckung offen. Für F3 ist keine eigene Fehlerklasse angegeben. Die bekannten Grenzen bei 250 %, Kopfhöhe, klebendem Vergleichskopf und Trennstrichen lagen außerhalb der Nachprüfung."
+}
