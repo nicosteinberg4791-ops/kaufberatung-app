@@ -451,9 +451,14 @@ class NachpruefungR3(unittest.TestCase):
             self.assertEqual(pe.bewerten(t, j, q)[:2], ("erneuert", soll))   # Gegenprobe: echte Seite
             for name, davor in (("Kommentar schließt scheinbar", "<template/><!-- </template> -->"),
                                 ("geschlossene Vorlage", "<template><p>x</p></template>"),
-                                ("TEMPLATE groß", "<TEMPLATE></TEMPLATE>")):
+                                ("TEMPLATE groß, offen", "<TEMPLATE>")):
                 with self.subTest(seite=name_v, name=name):
                     self.assertEqual(pe.bewerten(t[:i] + davor + t[i:], j, q)[:2], ("verworfen", None))
+            # Seitenzustand wie im Browser (10.12.2026): eine leere, geschlossene Vorlage (React-Streaming der echten
+            # Saturn-Seite) macht nichts inert; der Browser liest das Zustandsskript danach als echtes Skript
+            for davor in ('<!--$?--><template id="B:0"></template><!--/$-->', "<TEMPLATE></TEMPLATE>"):
+                with self.subTest(seite=name_v, gegenprobe=davor):
+                    self.assertEqual(pe.bewerten(t[:i] + davor + t[i:], j, q)[:2], ("erneuert", soll))
 
     def test_n1_03_angebotsform_als_ganzes(self):
         agg = self.GUT.replace('"@type":"Offer"', '"@type":"AggregateOffer"')[:-1] + ',"offers":[%s]}' % self.GUT

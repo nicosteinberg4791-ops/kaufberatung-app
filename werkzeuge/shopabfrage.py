@@ -348,64 +348,417 @@ def js_maskiert(skript):
     return _JS_PASSIV.sub(lambda m: " " * len(m.group(0)), skript)
 
 
-# R3-02: Rohtextprüfung unabhängig von html.parser (der bei selbstschließenden Nicht-Void-Elementen wie <textarea/>
-# oder <noscript/> anders liest als der Browser). Elemente, deren Inhalt der Browser als Text liest oder verbirgt:
-_ROH_OEFFNER = re.compile(r"<!--|<(textarea|title|style|xmp|iframe|noembed|noframes|noscript|template|script|plaintext)"
-                          r"(?=[\s/>])", re.I)
-_ROH_SKRIPT = re.compile(r"<script(?=[\s/>])[^<>]*>", re.I)
-_ROH_SKRIPT_ENDE = re.compile(r"</script(?=[\s/>])", re.I)
+# Seitenzustand wie im Browser (Folgeaufgabe Codex n3, Klasse N1-02; ersetzt die Rohtextprüfung aus R3-02): Die Seite
+# wird nach dem Tokenizer der HTML-Norm (WHATWG HTML, Abschnitt 13.2.5 „Tokenization“) zerlegt. Der Teil des
+# Baumaufbaus, der den Tokenizer umschaltet (Rohtext-, RCDATA- und Skriptelemente, Fremdinhalt SVG mit CDATA) oder
+# Inhalte inert macht (template), ist nur für eine enge Positivliste nachgebaut, die die echten Seiten abdeckt. Alles
+# andere (select, frameset, math, plaintext, andere SVG-Elemente, ein Element in einer Vorlage, ein End-Tag im SVG ohne
+# sicheres Ergebnis, NUL) heißt: Zerlegung nicht sicher → kein Nachweis (sichere Richtung). Leitplanke: Skripte der
+# Seite selbst (document.write) sind nicht nachgebaut; dafür müsste der Shop seine eigene Seite so bauen.
+class _Unsicher(Exception):
+    """Konstrukt außerhalb der Positivliste: Zerlegung wie im Browser nicht sicher nachgebaut."""
 
 
-def _vorlauf_frei(vorne):
-    """R3-02: Ist im Rohtext vor dem Zustandsskript jedes Element, dessen Inhalt der Browser als Text liest oder
-    verbirgt (Kommentar, textarea, title, style, xmp, iframe, noembed, noframes, noscript, template, script), wieder
-    geschlossen? plaintext, ein offenes Element oder ein Skript mit „<!--“ (Escape-Zustände des Browsers nicht
-    nachgebaut) → False (kein Nachweis, sichere Richtung)."""
-    pos = 0
-    while True:
-        m = _ROH_OEFFNER.search(vorne, pos)
-        if not m:
-            return True
-        if m.group(0) == "<!--":
-            ende = vorne.find("-->", m.end())
-            if ende < 0:
-                return False
-            inhalt = vorne[m.end():ende]
-            # N1-02: Kommentar nur überspringen, wenn seine Grenzen eindeutig sind: nicht „<!-->“ oder „<!--->“
-            # (Browser beendet sofort), kein „--!“ (Browser beendet auch bei „--!>“) und kein Element-Öffner im
-            # Inhalt (sonst könnte ein anders gelesener Kommentar, z. B. im Attributwert, ihn verdecken)
-            if vorne.startswith((">", "->"), m.end()) or "--!" in inhalt or _ROH_OEFFNER.search(inhalt):
-                return False
-            pos = ende + 3
+_LEER = " \t\n\f"   # ASCII-Leerraum der Norm (CR ist nach der Vorverarbeitung schon LF)
+_KLEIN = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")   # nur ASCII, wie die Norm
+_BUCHSTABEN = re.compile(r"[A-Za-z]*")
+_TAGNAME = re.compile(r"[^\t\n\f />]*")
+_ATTRNAME = re.compile(r"[^\t\n\f />=]*")
+_ATTR_OHNE = re.compile(r"[^\t\n\f >]*")
+_KOMMENTAR_SPRUNG = re.compile(r"[<-]")
+_ROHTEXT = {"style", "xmp", "iframe", "noembed", "noframes", "noscript"}   # noscript: Skripte sind an
+_RCDATA = {"title", "textarea"}
+_HTML_UNSICHER = {"select", "frameset", "math", "plaintext"}
+_SVG_ERLAUBT = {"svg", "g", "path", "circle", "rect", "line", "polyline", "polygon", "ellipse", "defs", "clippath",
+                "mask", "use", "symbol", "lineargradient", "radialgradient", "stop", "pattern", "title", "desc"}
+_SVG_INTEGRATION = {"title", "desc"}   # HTML-Integrationspunkte: darin nur Text und Kommentare
+# HTML-Elemente, die nie offen auf dem Stapel liegen, während der Tokenizer Markup liest (Rohtext, RCDATA, Skript,
+# leere Elemente außer br): ein solches End-Tag im SVG ohne passendes SVG-Element ignoriert der Browser
+_NIE_OFFEN = _ROHTEXT | _RCDATA | {"script", "area", "base", "basefont", "bgsound", "col", "embed", "hr", "img",
+                                   "input", "keygen", "link", "meta", "param", "source", "track", "wbr"}
+
+
+def _tag(t, i):
+    """Tag ab dem ersten Zeichen des Namens (Zustände „tag name“ bis „self-closing start tag“). Rückgabe (name,
+    attribute [(name, wert)] ohne spätere Doppelte, doppelt, selbstschließend, Ende) oder None bei Dateiende im Tag.
+    Zeichenreferenzen in Werten bleiben roh (ändern keine Grenze)."""
+    n = len(t)
+    m = _TAGNAME.match(t, i)
+    name, i = m.group(0).translate(_KLEIN), m.end()
+    attrs, namen = [], set()
+    doppelt, k, z = False, None, "vor_name"
+
+    def fertig(wert=""):
+        nonlocal k, doppelt
+        if k is not None:
+            if k in namen:
+                doppelt = True   # die Norm verwirft das spätere Attribut
+            else:
+                namen.add(k)
+                attrs.append((k, wert))
+        k = None
+
+    while i < n:
+        c = t[i]
+        if z == "vor_name":                     # before attribute name
+            if c in _LEER:
+                i += 1
+            elif c in "/>":
+                z = "nach_name"
+            else:
+                fertig()
+                anfang = i
+                if c == "=":
+                    i += 1                      # „=“ am Anfang gehört zum Namen
+                i = _ATTRNAME.match(t, i).end()
+                k = t[anfang:i].translate(_KLEIN)
+                z = "nach_name"
+                if i < n and t[i] == "=":
+                    z, i = "vor_wert", i + 1
+        elif z == "nach_name":                  # after attribute name
+            if c in _LEER:
+                i += 1
+            elif c == "/":
+                z, i = "selbst", i + 1
+            elif c == "=":
+                if k is None:
+                    raise _Unsicher("Attributwert ohne Namen")
+                z, i = "vor_wert", i + 1
+            elif c == ">":
+                fertig()
+                return name, attrs, doppelt, False, i + 1
+            else:
+                z = "vor_name"
+        elif z == "vor_wert":                   # before attribute value
+            if c in _LEER:
+                i += 1
+            elif c in "\"'":
+                e = t.find(c, i + 1)
+                if e < 0:
+                    return None
+                fertig(t[i + 1:e])
+                z, i = "nach_wert", e + 1
+            elif c == ">":
+                fertig()
+                return name, attrs, doppelt, False, i + 1
+            else:                               # unquoted: endet an Leerraum oder „>“
+                e = _ATTR_OHNE.match(t, i).end()
+                fertig(t[i:e])
+                z, i = "vor_name", e
+        elif z == "nach_wert":                  # after attribute value (quoted)
+            if c in _LEER:
+                z, i = "vor_name", i + 1
+            elif c == "/":
+                z, i = "selbst", i + 1
+            elif c == ">":
+                fertig()
+                return name, attrs, doppelt, False, i + 1
+            else:
+                z = "vor_name"
+        else:                                   # self-closing start tag
+            if c == ">":
+                fertig()
+                return name, attrs, doppelt, True, i + 1
+            z = "vor_name"
+    return None
+
+
+def _kommentar(t, i):
+    """Kommentar ab dem Zeichen nach „<!--“ (Zustände „comment start“ bis „comment end bang“). Rückgabe: Ende."""
+    n, z = len(t), "start"
+    while i < n:
+        c = t[i]
+        if z == "inhalt":
+            m = _KOMMENTAR_SPRUNG.search(t, i)
+            if not m:
+                return n
+            i, c = m.start(), m.group(0)
+            z = "lt" if c == "<" else "ende_strich"
+        elif z == "start":
+            if c == ">":
+                return i + 1                    # <!-->
+            if c != "-":
+                z = "inhalt"
+                continue
+            z = "start_strich"
+        elif z == "start_strich":
+            if c == ">":
+                return i + 1                    # <!--->
+            if c != "-":
+                z = "inhalt"
+                continue
+            z = "ende"
+        elif z == "lt":
+            if c == "!":
+                z = "lt_bang"
+            elif c != "<":
+                z = "inhalt"
+                continue
+        elif z == "lt_bang":
+            if c != "-":
+                z = "inhalt"
+                continue
+            z = "lt_bang_strich"
+        elif z == "lt_bang_strich":
+            if c != "-":
+                z = "ende_strich"
+                continue
+            z = "lt_bang_strich2"
+        elif z == "lt_bang_strich2":
+            z = "ende"                          # „>“ wie alles andere: in „comment end“ neu lesen
             continue
-        name = m.group(1).lower()
-        if name == "plaintext":
-            return False
-        if name == "template":   # N1-02: Vorlagengrenzen sind im Rohtext nicht sicher zu bestimmen → kein Nachweis
-            return False
-        schluss = re.compile(rf"</{name}(?=[\s/>])", re.I).search(vorne, m.end())
-        if not schluss or (name == "script" and "<!--" in vorne[m.end():schluss.start()]):
-            return False
-        pos = schluss.end()
+        elif z == "ende_strich":
+            if c != "-":
+                z = "inhalt"
+                continue
+            z = "ende"
+        elif z == "ende":
+            if c == ">":
+                return i + 1
+            if c == "!":
+                z = "ende_bang"
+            elif c != "-":
+                z = "inhalt"
+                continue
+        else:                                   # comment end bang
+            if c == ">":
+                return i + 1
+            if c != "-":
+                z = "inhalt"
+                continue
+            z = "ende_strich"
+        i += 1
+    return n
 
 
-def zustand_roh(text, merkmal):
-    """R3-02: Inhalt des Zustandsskripts laut Rohtext oder None. Bedingungen: „merkmal“ steht im ganzen Rohtext genau
-    einmal, und zwar im Starttag oder Inhalt eines Skripts (zwischen Starttag und merkmal kein „<“), das Skript ist mit
-    </script> geschlossen, und der Vorlauf ist frei (_vorlauf_frei). Der Aufrufer verlangt, dass html.parser genau
-    diesen Inhalt als Zustand gelesen hat."""
-    t = re.sub(r"\r\n?", "\n", text)   # wie seitenzerlegung
-    if t.count(merkmal) != 1:
+def _passendes_ende(t, i, name):
+    """Steht ab i (nach „</“) ein passendes End-Tag für name (Buchstabenfolge genau name, danach Leerraum, „/“ oder
+    „>“)? Rückgabe: Position des Namens oder None."""
+    m = _BUCHSTABEN.match(t, i)
+    if m.group(0).translate(_KLEIN) == name and m.end() < len(t) and t[m.end()] in _LEER + "/>":
+        return i
+    return None
+
+
+def _skriptdaten(t, i):
+    """Skriptinhalt ab i bis zum passenden </script> (Zustände „script data“ samt Escape-Zuständen). Rückgabe (inhalt,
+    Position des Namens im End-Tag) oder (None, None) bei Dateiende."""
+    n, a, z, puffer = len(t), i, "daten", ""
+    while i < n:
+        c = t[i]
+        if z == "daten":
+            k = t.find("<", i)
+            if k < 0:
+                return None, None
+            z, i = "daten_lt", k + 1
+            continue
+        if z in ("daten_lt", "esc_lt"):
+            if c == "/":
+                if _passendes_ende(t, i + 1, "script") is not None:
+                    return t[a:i - 1], i + 1
+                z = "daten" if z == "daten_lt" else "esc"   # „</“ und Buchstaben sind dort nur Text
+                i += 1
+                continue
+            if z == "daten_lt":
+                z = "esc_start" if c == "!" else "daten"
+                i += c == "!"
+                continue
+            if "a" <= c.lower() <= "z" and c.isascii():
+                z, puffer = "dbl_start", ""
+            else:
+                z = "esc"
+            continue
+        if z == "esc_start":
+            z = "esc_start_strich" if c == "-" else "daten"
+            i += c == "-"
+            continue
+        if z == "esc_start_strich":
+            z = "esc_strich2" if c == "-" else "daten"
+            i += c == "-"
+            continue
+        if z in ("esc", "esc_strich", "esc_strich2"):
+            if c == "-":
+                z = "esc_strich" if z == "esc" else "esc_strich2"
+            elif c == "<":
+                z = "esc_lt"
+            elif c == ">" and z == "esc_strich2":
+                z = "daten"
+            else:
+                z = "esc"
+            i += 1
+            continue
+        if z in ("dbl_start", "dbl_ende"):
+            if c in _LEER + "/>":
+                if z == "dbl_start":
+                    z = "dbl" if puffer == "script" else "esc"
+                else:
+                    z = "esc" if puffer == "script" else "dbl"
+                i += 1
+            elif "a" <= c.lower() <= "z" and c.isascii():
+                puffer += c.translate(_KLEIN)
+                i += 1
+            else:
+                z = "esc" if z == "dbl_start" else "dbl"
+            continue
+        if z in ("dbl", "dbl_strich", "dbl_strich2"):
+            if c == "-":
+                z = "dbl_strich" if z == "dbl" else "dbl_strich2"
+            elif c == "<":
+                z = "dbl_lt"
+            elif c == ">" and z == "dbl_strich2":
+                z = "daten"
+            else:
+                z = "dbl"
+            i += 1
+            continue
+        # dbl_lt
+        if c == "/":
+            z, puffer, i = "dbl_ende", "", i + 1
+        else:
+            z = "dbl"
+    return None, None
+
+
+def _bis_ende(t, i, name):
+    """RCDATA/RAWTEXT ab i bis zum passenden End-Tag für name. Rückgabe: Position des Namens im End-Tag oder None."""
+    while True:
+        k = t.find("</", i)
+        if k < 0:
+            return None
+        if _passendes_ende(t, k + 2, name) is not None:
+            return k + 2
+        i = k + 2
+
+
+def browser_skripte(text):
+    """Alle Skript-Elemente (HTML-Namensraum), wie der Browser sie aus dem Dokument baut: Liste von Dicts mit
+    attribute (erste Werte), doppelt, starttag (Rohtext), inhalt, vorlage (in template, also inert; zweite Sicherung,
+    denn ein Element in einer Vorlage ist schon unsicher). Wirft _Unsicher, wenn die Seite die Positivliste verlässt."""
+    t = re.sub(r"\r\n?", "\n", text)   # Vorverarbeitung des Eingabestroms wie seitenzerlegung
+    if "\x00" in t:
+        raise _Unsicher("NUL")
+    n, i, stapel, skripte = len(t), 0, [], []   # stapel: offene template (False) und SVG-Elemente (Name, True)
+
+    def fremd():
+        return bool(stapel) and stapel[-1] is not False
+
+    while True:
+        k = t.find("<", i)
+        if k < 0 or k + 1 >= n:
+            return skripte
+        c, i = t[k + 1], k + 2
+        if c == "!":                                            # markup declaration open
+            if t.startswith("--", i):
+                i = _kommentar(t, i + 2)
+            elif t[i:i + 7].translate(_KLEIN) == "doctype":
+                e = t.find(">", i)                              # DOCTYPE endet in jedem Zustand am ersten „>“
+                i = n if e < 0 else e + 1
+            elif t.startswith("[CDATA[", i) and fremd():        # CDATA nur im Fremdinhalt
+                e = t.find("]]>", i + 7)
+                i = n if e < 0 else e + 3
+            else:                                               # bogus comment
+                e = t.find(">", i)
+                i = n if e < 0 else e + 1
+            continue
+        if c == "?":                                            # bogus comment
+            e = t.find(">", i)
+            i = n if e < 0 else e + 1
+            continue
+        if c == "/":                                            # end tag open
+            if i >= n:
+                return skripte
+            if t[i] == ">":
+                i += 1
+                continue
+            if not ("a" <= t[i].lower() <= "z" and t[i].isascii()):
+                e = t.find(">", i)                              # bogus comment
+                i = n if e < 0 else e + 1
+                continue
+            tag = _tag(t, i)
+            if tag is None:
+                return skripte
+            name, i = tag[0], tag[4]
+            if fremd():
+                # Fremdinhalt „any other end tag“: passendes SVG-Element im Fremdteil des Stapels → bis dahin schließen
+                for tiefe in range(len(stapel) - 1, -1, -1):
+                    if stapel[tiefe] is False:
+                        break
+                    if stapel[tiefe][0] == name:
+                        del stapel[tiefe:]
+                        break
+                else:
+                    if name not in _NIE_OFFEN:
+                        raise _Unsicher(f"End-Tag </{name}> im SVG")
+                    # sonst: kein solches HTML-Element offen, der Browser ignoriert das End-Tag
+                    continue
+            elif name == "template" and stapel:
+                stapel.pop()
+            continue
+        if not ("a" <= c.lower() <= "z" and c.isascii()):       # „<“ als Text
+            i = k + 1
+            continue
+        tag = _tag(t, k + 1)
+        if tag is None:
+            return skripte
+        name, attrs, doppelt, selbst, i = tag
+        if fremd():
+            if stapel[-1][0] in _SVG_INTEGRATION or name not in _SVG_ERLAUBT:
+                raise _Unsicher(f"<{name}> im SVG")
+            if not selbst:
+                stapel.append((name, True))
+            continue
+        if stapel:                                              # in einer Vorlage nur Text und Kommentare
+            raise _Unsicher(f"<{name}> in template")
+        if name in _HTML_UNSICHER:
+            raise _Unsicher(f"<{name}>")
+        if name == "svg":
+            if not selbst:
+                stapel.append(("svg", True))
+        elif name == "template":
+            stapel.append(False)
+        elif name == "script":
+            inhalt, e = _skriptdaten(t, i)
+            if inhalt is None:
+                return skripte                                  # nicht geschlossen: kein Skript
+            ende = _tag(t, e)
+            if ende is None:
+                return skripte                                  # End-Tag bis Dateiende offen: kein Skript
+            skripte.append({"attribute": dict(attrs), "doppelt": doppelt, "starttag": t[k:i], "inhalt": inhalt,
+                            "vorlage": False})
+            i = ende[4]
+        elif name in _ROHTEXT or name in _RCDATA:
+            e = _bis_ende(t, i, name)
+            if e is None:
+                return skripte
+            ende = _tag(t, e)
+            if ende is None:
+                return skripte
+            i = ende[4]
+
+
+def zustand_browser(text, merkmal):
+    """Zustandsskript, wie der Browser es liest, oder None. Bedingungen: „merkmal“ steht im Rohtext genau einmal, auch
+    nach Auflösen aller Zeichenreferenzen (sonst könnte ein Element mit dieser id davor stehen), und zwar im Starttag
+    oder Inhalt genau eines Skript-Elements außerhalb jeder Vorlage, ohne doppeltes Attribut; die ganze Seite bleibt in
+    der Positivliste (browser_skripte). Rückgabe: (attribute, inhalt). Der Aufrufer verlangt zusätzlich, dass html.parser
+    denselben Inhalt als Zustand gelesen hat."""
+    t = re.sub(r"\r\n?", "\n", text)
+    if t.count(merkmal) != 1 or html.unescape(t).count(merkmal) != 1:
         return None
-    i = t.index(merkmal)
-    a = t.rfind("<", 0, i)
-    m = _ROH_SKRIPT.match(t, a) if a >= 0 else None
-    if not m:
+    try:
+        skripte = browser_skripte(t)
+    except _Unsicher:
         return None
-    schluss = _ROH_SKRIPT_ENDE.search(t, m.end())
-    if not schluss or schluss.start() < i or not _vorlauf_frei(t[:a]):
+    treffer = [s for s in skripte if merkmal in s["starttag"] or merkmal in s["inhalt"]]
+    if len(treffer) != 1 or treffer[0]["vorlage"] or treffer[0]["doppelt"]:
         return None
-    return t[m.end():schluss.start()]
+    return treffer[0]["attribute"], treffer[0]["inhalt"]
+
+
+def _ausfuehrbar(attrs):
+    """Inline-Skript, das der Browser als klassisches oder Modulskript ausführt: Attribute nur nonce und type, type
+    fehlt oder ist ein JavaScript-Typ (kein src, kein nomodule, kein language)."""
+    return set(attrs) <= {"nonce", "type"} and attrs.get("type", "").strip(_LEER).translate(_KLEIN) in JS_TYPEN
 
 
 def mms_zustand(text):
@@ -433,7 +786,9 @@ def mms_zustand(text):
     if len(funde) != 1 or andere:
         return None
     skript, anfang = funde[0]
-    if zustand_roh(text, "__PRELOADED_STATE__") != skript:   # R3-02: Rohtext und Parser müssen übereinstimmen
+    # Browserzerlegung und Parser müssen dasselbe ausführbare Skript liefern (ersetzt R3-02 Rohtext)
+    zb = zustand_browser(text, "__PRELOADED_STATE__")
+    if zb is None or zb[1] != skript or not _ausfuehrbar(zb[0]):
         return None
     teile, pos, tiefe = [], anfang, 0
     for m in _JS_TOKEN.finditer(skript, anfang):
@@ -515,7 +870,10 @@ def next_zustand(text):
     seite = seitenzerlegung(text)
     if seite.mehrdeutig or seite.next_fremd or len(seite.next_daten) != 1:
         return None
-    if zustand_roh(text, "__NEXT_DATA__") != seite.next_daten[0]:   # R3-02: Rohtext und Parser müssen übereinstimmen
+    # Browserzerlegung und Parser müssen dasselbe Datenskript liefern (ersetzt R3-02 Rohtext)
+    zb = zustand_browser(text, "__NEXT_DATA__")
+    if (zb is None or zb[1] != seite.next_daten[0] or zb[0].get("id") != "__NEXT_DATA__"
+            or zb[0].get("type", "").strip(_LEER).translate(_KLEIN) != "application/json"):
         return None
     try:
         zustand = json.loads(seite.next_daten[0], object_pairs_hook=_ohne_doppelte)
