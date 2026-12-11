@@ -1,8 +1,10 @@
 # Stand – Kaufberatung-App
 
-Stand: 10.12.2026 · **Arbeit:** Worktree `<arbeitsordner>/../kb-ueberlauf` (detached), Commits df04599 + d7a2f30 (+ dieser STATUS-Commit) auf origin/main 9834e10, **nicht gepusht** · **Live:** App 95e8426687bd aus 00dbd4d · Prüfstufe Überlauf-Paket: selbst geprüft bis d7a2f30; unabhängig geprüft (Codex medium r1 nicht bestanden, r2 bestanden mit Hinweisen, F1/F2 geschlossen, N1 Fehlalarm, N2 nachgemessen); Push vom Besitzer noch nicht freigegeben.
+Stand: 11.12.2026 · **Live:** gh-pages 1dc12dd, App 68882a89a2e6 aus 94dd014 (kein Seitenüberlauf bei großer Schrift) · origin/main = 94dd014 (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex medium r1 nicht bestanden, r2 bestanden mit Hinweisen), Push und Live-Stellen vom Besitzer freigegeben (11.12.2026, „Ja, live stellen“).
 
-## In Arbeit (09.12.2026, Seitenüberlauf bei großer Schrift)
+## Erledigt (11.12.2026, Seitenüberlauf bei großer Schrift)
+
+- **Live geprüft** (Service Worker abgemeldet, Caches geleert): `sw.js` VERSION und `?v=` = 68882a89a2e6, Herkunft in `finder-daten.json` 94dd014, 16 Kategorien, `.leiste-text` und `@container rangliste` ausgeliefert; Stichprobe Start, Methodik, Fernseher und Air Fryer (Budget/Fragen/Ergebnis) bei 16/32 px × 320/375 px: 32 Ansichten ohne Seitenüberlauf, Linktext „Ausführlicher Ratgeber“ mit Wortabstand, Konsole ohne Fehler. Nicht geprüft: Android-Gerät.
 
 - **df04599:** Kopf kürzt per `@container leiste` in rem („Ausführlicher“, dann Markenname weg; Text bleibt für Vorleseprogramme), einspaltige Raster `minmax(0, 1fr)`, Budgetfeld schrumpft, lange Merkmalsnamen/Fragen trennen, Sortierwahl bricht um. Test „Große Schrift: kein waagrechter Seitenüberlauf“ in `tests/test_finder_dom.mjs`.
 - **d7a2f30 (Codex r1):** F1 Wortabstand im Link (`.leiste-text`), F2 Kacheln `min(100%, 9.25rem)`; Nachmessung mit Bildlaufleiste und „Kind ragt über Elternrand“ fand zusätzlich Rangliste (jetzt einspaltig per `@container rangliste`), Ablage-Knöpfe (umbrechend), Notenzahl, Reglerwert. F3 bewusst (kein Browser im Hook), Schwellen im Test nachgerechnet, Messskript [messung.js](docs/pruefungen/2026-12-09-ueberlauf/messung.js). Bewertung: [bewertung-r1.md](docs/pruefungen/2026-12-09-ueberlauf/bewertung-r1.md).
@@ -14,7 +16,7 @@ Stand: 10.12.2026 · **Arbeit:** Worktree `<arbeitsordner>/../kb-ueberlauf` (det
 
 ## Nächster Schritt
 
-**Veröffentlichen nach Freigabe des Besitzers:** `git push origin HEAD:main` (nur Fast-Forward; vorher `git fetch`, bei bewegtem origin/main Rebase), dann `werkzeuge/veroeffentlichen.py --stand <commit>` und live nachmessen. Danach Worktree entfernen und Verknüpfung `kb-achse\dist` → `kb-ueberlauf\dist` (für Vorschau „kb-achse“, Port 8797) löschen.
+Kein offener Schritt aus diesem Paket. Folgepunkte siehe oben (`messung.js` erweitern, `details` und Methodik mit Kategorie messen); bekannte Grenzen (250 % auf 320 px, Kopfhöhe, klebender Modellkopf) bei Bedarf als eigenes Paket.
 Stand: 09.12.2026 · **Live:** gh-pages, App 95e8426687bd aus 00dbd4d (Vergleichsachse bei großer Schrift) · origin/main = 00dbd4d (+ dieser STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex medium r1–r4; r4 formal nicht bestanden, offen nur VGL-01 bei 200 px Grundschrift, als außerhalb des Umfangs eingeordnet), Push und Live-Stellen vom Besitzer freigegeben (09.12.2026, „Ja, live stellen“).
 
 ## Erledigt (09.12.2026, Vergleichsachse)
