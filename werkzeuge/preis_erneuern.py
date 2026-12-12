@@ -2,9 +2,9 @@
 """Preis-Erneuerer Stufe 1 (D36, Plan docs/preise-automatisch-plan.md §2): hält die Finder-Preise aktuell, ohne KI.
 
 Liest je Variante aus daten/produkte/*.json genau die bestehende preis.url neu, wenn deren Domain ein freigegebener Shop
-ist (datenbank.preis_shops()), und übernimmt den Preis nur nach den Regeln von shopabfrage.py. Ausgesetzt (Codex n3,
-Besitzer 06.12.2026): Shops mit Verkäufernachweis nur über den Seitenzustand (Galaxus, Saturn, MediaMarkt) → „ausgesetzt“,
-kein Abruf, alter Preis bleibt. Sucht keine neuen Angebote, wechselt nie Händler oder Adresse (das bleibt Datenpflege, D11).
+ist (datenbank.preis_shops()), und übernimmt den Preis nur nach den Regeln von shopabfrage.py. Shops mit Verkäufernachweis über den
+Seitenzustand (Galaxus, Saturn, MediaMarkt) waren ab Codex n3 ausgesetzt; seit der Zerlegung wie im Browser
+(`zustand_browser`, D34-Nachtrag) wieder abgefragt (Besitzer 12.12.2026). Sucht keine neuen Angebote, wechselt nie Händler oder Adresse (das bleibt Datenpflege, D11).
 Herstellershops erst in Stufe 2 (E4).
 
 Aufruf:  python -X utf8 -I werkzeuge/preis_erneuern.py --aus <finder-preise.json> [--bericht <bericht.json>]
@@ -84,12 +84,6 @@ def kandidaten(daten, shops, quellen):
                 host = db.kanon_host(p.get("url", "")) or "?"
                 if host not in shops or host not in quellen:
                     uebrige[v["id"]] = ("nicht_stufe1", host, "kein freigegebener Shop (Herstellershop: Stufe 2)")
-                    continue
-                if quellen[host].get("verkaeufer_nachweis"):
-                    # Codex n3 (Besitzer 06.12.2026, „Paket neu schneiden“): Shops, deren Verkäufer nur über den
-                    # Seitenzustand belegt ist (Galaxus, Saturn, MediaMarkt), werden nicht abgefragt, bis der Zustand
-                    # wie im Browser zerlegt wird; der Rohtext-Nachweis gilt hier nicht als sicher. Alter Preis bleibt.
-                    uebrige[v["id"]] = ("ausgesetzt", host, "Verkäufernachweis nur über Seitenzustand: ausgesetzt")
                     continue
                 grund = db.preisquelle_fehler(p, m.get("hersteller"), shops)
                 if grund:

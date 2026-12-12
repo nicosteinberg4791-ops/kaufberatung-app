@@ -562,7 +562,9 @@ class NachpruefungR3(unittest.TestCase):
 
 
     # ---- Codex n3 (06.12.2026, Runde 6, Besitzer „Paket neu schneiden“); 5xx in test_shopabfrage.D36Abruf ----
-    def test_n3_seitenzustand_shops_ausgesetzt(self):
+    def test_seitenzustand_shops_wieder_abgefragt(self):
+        # Codex n3 setzte Galaxus/Saturn/MediaMarkt aus; seit zustand_browser (D34-Nachtrag) wieder Kandidaten
+        # (Besitzer 12.12.2026, „Alle drei wieder an“).
         shops = {"www.alternate.de": "Alternate", "www.saturn.de": "Saturn", "www.mediamarkt.de": "MediaMarkt",
                  "www.galaxus.de": "Galaxus"}
         def v(vid, url, h):
@@ -573,10 +575,36 @@ class NachpruefungR3(unittest.TestCase):
             v("mm", "https://www.mediamarkt.de/de/product/_x-9.html", "MediaMarkt"),
             v("gx", "https://www.galaxus.de/de/s2/product/x-9", "Galaxus")]}]}]
         jobs, uebrige = pe.kandidaten(daten, shops, QUELLEN)
-        self.assertEqual([j["id"] for j in jobs], ["al"])
-        for vid in ("sa", "mm", "gx"):
-            with self.subTest(vid=vid):
-                self.assertEqual(uebrige[vid][0], "ausgesetzt")
+        self.assertEqual([j["id"] for j in jobs], ["al", "sa", "mm", "gx"])
+        self.assertEqual(uebrige, {})
+        self.assertEqual({j["id"]: j["haendler"] for j in jobs},
+                         {"al": "Alternate", "sa": "Saturn", "mm": "MediaMarkt", "gx": "Galaxus"})
+
+    def test_seitenzustand_shop_im_lauf(self):
+        # Saturn über kandidaten → lauf → ausgabe: Nachweis nur aus dem Zustand, den der Browser ausführt
+        shops = {"www.saturn.de": "Saturn"}
+        daten = [{"kategorie": "x", "modelle": [{"id": "m", "hersteller": "Ninja", "name": "m", "varianten": [
+            {"id": "sa", "name": "sa", "ean": [NINJA], "preis": {"eur": 200, "haendler": "Saturn",
+                                                                 "url": SA + "9.html", "stand": "2026-11-21"}}]}]}]
+        jobs, _ = pe.kandidaten(daten, shops, QUELLEN)
+        echt = vorlage("saturn_ninja.html")
+        erg, *_ = laufen(jobs, {SA + "9.html": echt})
+        self.assertEqual((erg["sa"]["status"], erg["sa"].get("eur")), ("erneuert", 219.99))
+        self.assertEqual(pe.ausgabe(erg, jobs, "2026-12-12")["preise"]["sa"]["eur"], 219.99)
+        # Gegenproben: derselbe Zustand in einem Skript, das der Browser nicht ausführt, oder im Kommentar
+        # (Typ mit Rand-Leerraum um einen JS-Typ führt der Browser aus, s. test_seitenzustand.py SZ-01)
+        for name, alt, neu in (("Datenblock", "<script>window.__PRELOADED_STATE__",
+                                '<script type="text/plain">window.__PRELOADED_STATE__'),
+                               ("Typ nur Leerraum", "<script>window.__PRELOADED_STATE__",
+                                '<script type=" ">window.__PRELOADED_STATE__'),   # Datenblock (SZ-01)
+                               ("Kommentar", "<script>window.__PRELOADED_STATE__",
+                                "<!--<script>window.__PRELOADED_STATE__")):
+            with self.subTest(name=name):
+                t = echt.replace(alt, neu, 1)
+                self.assertNotEqual(t, echt)
+                erg, *_ = laufen(jobs, {SA + "9.html": t})
+                self.assertNotIn(erg["sa"]["status"], ("erneuert", "bestaetigt"))
+                self.assertNotIn("sa", pe.ausgabe(erg, jobs, "2026-12-12")["preise"])
 
     def test_n3_03a_datenpflege_ean_ohne_sku(self):
         import abruf
@@ -824,9 +852,9 @@ class KandidatenUndAusgabe(unittest.TestCase):
 
     def test_kandidaten(self):
         jobs, uebrige = pe.kandidaten(daten_beispiel(), self.SHOPS, QUELLEN)
-        self.assertEqual([j["id"] for j in jobs], ["v-al"])   # Codex n3: Saturn (Seitenzustand-Nachweis) ausgesetzt
-        self.assertEqual(jobs[0]["haendler"], "Alternate")
-        self.assertEqual(uebrige["v-sa"][0], "ausgesetzt")
+        self.assertEqual([j["id"] for j in jobs], ["v-al", "v-sa"])   # Saturn seit 12.12.2026 wieder abgefragt
+        self.assertEqual([j["haendler"] for j in jobs], ["Alternate", "Saturn"])
+        self.assertNotIn("v-sa", uebrige)
         self.assertEqual(uebrige["v-ohne-ean"][0], "ean_fehlt")
         self.assertEqual(uebrige["v-hersteller"][0], "nicht_stufe1")
         self.assertEqual(uebrige["v-falsch"][0], "verworfen")
@@ -835,6 +863,7 @@ class KandidatenUndAusgabe(unittest.TestCase):
     def test_ausgabe_besteht_schranke(self):
         daten = daten_beispiel()
         jobs, _ = pe.kandidaten(daten, self.SHOPS, QUELLEN)
+        jobs = [j for j in jobs if j["id"] == "v-al"]   # Saturn deckt test_seitenzustand_shop_im_lauf ab
         seiten = {AL + "1": vorlage("alternate_lg65.html")}
         jobs[0]["basis"] = 1500.0
         daten[0]["modelle"][0]["varianten"][0]["preis"]["eur"] = 1500
@@ -844,7 +873,7 @@ class KandidatenUndAusgabe(unittest.TestCase):
             "v-al": {"eur": 1599.0, "haendler": "Alternate", "url": AL + "1", "stand": "2026-12-03"}}})
         text = json.dumps(aus, ensure_ascii=False)
         self.assertEqual(db.preise_datei_fehler(text, daten, self.SHOPS), [])
-        # „entfällt“ besteht die Schranke ebenso (früher über Saturn, das seit Codex n3 ausgesetzt ist)
+        # „entfällt“ besteht die Schranke ebenso (über Alternate)
         aus_weg = vorlage("alternate_lg65.html").replace('"availability": "InStock"', '"availability": "OutOfStock"')
         self.assertNotEqual(aus_weg, vorlage("alternate_lg65.html"))
         erg2, *_ = laufen(jobs, {AL + "1": aus_weg})
