@@ -76,19 +76,31 @@
     if (p) teile.push("p=" + p);
     return "#" + teile.join("&");
   }
-  function setze(aenderung, neuerEintrag) {
-    S.zustand = Object.assign({}, S.zustand, aenderung);
+  /* Codex P2b-01: einzige Stelle, die den Zustand in die Adresse schreibt. Zieht den Leistenlink „So bewerten wir“
+     mit, auch wenn Budget-Eingabe oder Regler nur das Ergebnis neu füllen (ohne zeichne()). */
+  function adresseSchreiben(neuerEintrag) {
     const ziel = alsAdresse(S.zustand) || location.pathname + location.search;
     try {
       if (neuerEintrag) history.pushState(null, "", ziel);
       else history.replaceState(null, "", ziel);
     } catch (e) { /* ohne Verlauf (z. B. file:) bleibt die Seite bedienbar */ }
+    leisteNachziehen();
+  }
+  /* P2b: Leistenlink trägt den Zustand mit (wie der Link im Notenblatt), damit Zurück ins Ergebnis führt */
+  function leisteNachziehen() {
+    const methodikLink = document.getElementById("leiste-methodik");
+    if (methodikLink) methodikLink.setAttribute("href", alsAdresse(Object.assign({}, S.zustand, { s: METHODIK })));
+  }
+  function setze(aenderung, neuerEintrag) {
+    S.zustand = Object.assign({}, S.zustand, aenderung);
+    adresseSchreiben(neuerEintrag);
     zeichne();
   }
   /* ---------- Zeichnen ---------- */
   function zeichne() {
     if (!S.daten) return;
     const kat = katVon(S.zustand.k);
+    leisteNachziehen();   // auch nach hashchange/popstate, die die Adresse nicht selbst schreiben
     let schluessel = "kategorien";
     if (S.zustand.s === METHODIK) schluessel = METHODIK + ":" + (kat ? kat.id : "");
     else if (kat && !kat.modelle.length) schluessel = "leer:" + kat.id;
@@ -194,12 +206,25 @@
       if (mq && mq.addEventListener) mq.addEventListener("change", wechsel);
       else if (mq && mq.addListener) mq.addListener(wechsel);
     } catch (e) { /* ohne matchMedia */ }
-    window.addEventListener("popstate", () => { S.zustand = ausAdresse(); zeichne(); });
-    window.addEventListener("hashchange", () => { const z = ausAdresse(); if (alsAdresse(z) !== alsAdresse(S.zustand)) { S.zustand = z; zeichne(); } });
+    window.addEventListener("popstate", () => { if (istSprungmarke()) { adresseSchreiben(false); return; } S.zustand = ausAdresse(); zeichne(); });
+    window.addEventListener("hashchange", () => {
+      if (istSprungmarke()) { adresseSchreiben(false); return; }
+      const z = ausAdresse(); if (alsAdresse(z) !== alsAdresse(S.zustand)) { S.zustand = z; zeichne(); }
+    });
   }
+  /* Codex V-02: #inhalt ist die Sprungmarke „Zum Inhalt springen“, keine Router-Adresse. Kommt sie trotzdem an
+     (Link ohne Skript-Abfang, Zurück auf einen alten Eintrag), bleibt der Schirm und die Adresse trägt wieder den Zustand. */
+  function istSprungmarke() { return String(location.hash || "") === "#inhalt"; }
 
-  Object.assign(F, { alsAdresse, setze, zeichne });
+  Object.assign(F, { adresseSchreiben, alsAdresse, setze, zeichne });
 
   if (!B || !wurzel) return;
+  /* Codex V-02 (r2): Der Sprunglink springt ohne Adresswechsel (kein Verlaufseintrag, Zustand bleibt in der Adresse).
+     Der Abfang steht vor den Datenabrufen, damit er auch während des Ladens greift. */
+  const sprung = document.getElementById("sprung");
+  if (sprung) sprung.addEventListener("click", e => { e.preventDefault(); wurzel.focus(); if (wurzel.scrollIntoView) wurzel.scrollIntoView(); });
+  /* Codex V-03: Direkteinstieg über #inhalt → dieser Eintrag wird zur Startseitenadresse, damit Browser-Zurück
+     später dorthin führt (sonst hielte der popstate-Abfang den zuletzt gezeigten Schirm fest). */
+  if (istSprungmarke()) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ohne Verlauf */ } }
   laden();
 })(window.KBFinder);

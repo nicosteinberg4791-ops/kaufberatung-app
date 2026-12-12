@@ -3,7 +3,7 @@
   "use strict";
   const S = F.s;
   const { B, GROESSEN, bauartWerte, chip, eur, h, katVon, kopf, stufeText, titel } = F;
-  const alsAdresse = F.ruf("alsAdresse");
+  const adresseSchreiben = F.ruf("adresseSchreiben");
   const fuelleErgebnis = F.ruf("fuelleErgebnis");
   const istPille = F.ruf("istPille");
   const mitPille = F.ruf("mitPille");
@@ -39,7 +39,7 @@
   /* Budget ändern, ohne Eingabefeld und Schnellwahl neu zu bauen (Fokus und Schreibmarke bleiben) */
   function budgetSetzen(b, quelle) {
     S.zustand = Object.assign({}, S.zustand, { b });
-    try { history.replaceState(null, "", alsAdresse(S.zustand)); } catch (e) { /* ohne Verlauf */ }
+    adresseSchreiben(false);   // Codex P2b-01: Adresse und Leistenlink
     budgetAnzeigen(b, quelle);
     const kat = katVon(S.zustand.k);
     const koerper = document.getElementById("ergebnis-koerper");

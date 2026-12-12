@@ -11,21 +11,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap">
-<link rel="stylesheet" href="finder.css?v=68882a89a2e6">
+<link rel="stylesheet" href="finder.css?v=8303718200eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script>window.KB_APP_STAND="68882a89a2e6"</script>
-<script src="finder-app.js?v=68882a89a2e6"></script>
+<script>window.KB_APP_STAND="8303718200eb"</script>
+<script src="finder-app.js?v=8303718200eb"></script>
 </head>
 <body>
-<a class="sprung" href="#inhalt">Zum Inhalt springen</a>
+<a class="sprung" id="sprung" href="#inhalt">Zum Inhalt springen</a>
 <header class="leiste-band">
   <div class="leiste">
     <a class="leiste-marke" href="./"><img class="leiste-logo" src="icons/icon.svg" alt="" width="26" height="26"><span class="leiste-name">Kaufberatung</span></a>
-    <a class="leiste-link" href="ratgeber.html"><span class="leiste-text"><span class="leiste-lang">Ausführlicher </span>Ratgeber</span></a>
+    <nav class="leiste-nav" aria-label="Seiten">
+      <a class="leiste-link" id="leiste-methodik" href="#s=methodik">So bewerten wir</a>
+      <a class="leiste-link" href="ratgeber.html"><span class="leiste-text"><span class="leiste-lang">Ausführlicher </span>Ratgeber</span></a>
+    </nav>
   </div>
 </header>
 
@@ -37,30 +40,23 @@
 <div id="ablage" class="ablage" role="region" aria-label="Auswahl zum Vergleich" hidden></div>
 
 <footer class="fuss">
-  <details class="methode">
-    <summary>Wie wir bewerten</summary>
-    <p>Die Punkte kommen aus Herstellerangaben: Datenblatt und EU-Energielabel. Es sind keine Testnoten. Jedes Merkmal bekommt 0 bis 100 Teilpunkte, deine Antworten und die Regler „Deine Prioritäten verschieben“ legen fest, wie stark es zählt. Der Preis zählt nie in die Note.</p>
-    <p>Ein Datenblatt zeigt die Ausstattung, aber nicht, wie gut Bild, Ton oder Saugen wirklich sind. Deshalb ziehen wir Datenblatt-Noten zur Mitte hin und ziehen etwas ab. Fehlen Angaben, sinkt die Note; fehlt zu viel, gibt es keine.</p>
-    <p>Empfohlen wird nur ein Modell mit bekanntem Preis. Haben zwei Modelle dieselbe Punktzahl, steht das günstigere vorn.</p>
-    <p>Preise sind ohne Gewähr. Wir nennen Händler und Datum der Abfrage; seitdem kann sich der Preis geändert haben.</p>
-  </details>
   <p id="datenstand" class="fuss-stand"></p>
   <p><a href="ratgeber.html">Ausführlicher Ratgeber mit Erklärungen und Hintergründen</a></p>
 </footer>
 
-<script src="bewertung.js?v=68882a89a2e6"></script>
+<script src="bewertung.js?v=8303718200eb"></script>
 <!-- P0 (D30): Grundlage, Ansichten, zuletzt Router finder.js; Reihenfolge = FINDER in werkzeuge/app_bauen.py -->
-<script src="grundlage.js?v=68882a89a2e6"></script>
-<script src="ansichten/bewegung.js?v=68882a89a2e6"></script>
-<script src="ansichten/start.js?v=68882a89a2e6"></script>
-<script src="ansichten/budget.js?v=68882a89a2e6"></script>
-<script src="ansichten/fragen.js?v=68882a89a2e6"></script>
-<script src="ansichten/karten.js?v=68882a89a2e6"></script>
-<script src="ansichten/notenblatt.js?v=68882a89a2e6"></script>
-<script src="ansichten/rangliste.js?v=68882a89a2e6"></script>
-<script src="ansichten/vergleich.js?v=68882a89a2e6"></script>
-<script src="ansichten/ergebnis.js?v=68882a89a2e6"></script>
-<script src="ansichten/methodik.js?v=68882a89a2e6"></script>
-<script src="finder.js?v=68882a89a2e6"></script>
+<script src="grundlage.js?v=8303718200eb"></script>
+<script src="ansichten/bewegung.js?v=8303718200eb"></script>
+<script src="ansichten/start.js?v=8303718200eb"></script>
+<script src="ansichten/budget.js?v=8303718200eb"></script>
+<script src="ansichten/fragen.js?v=8303718200eb"></script>
+<script src="ansichten/karten.js?v=8303718200eb"></script>
+<script src="ansichten/notenblatt.js?v=8303718200eb"></script>
+<script src="ansichten/rangliste.js?v=8303718200eb"></script>
+<script src="ansichten/vergleich.js?v=8303718200eb"></script>
+<script src="ansichten/ergebnis.js?v=8303718200eb"></script>
+<script src="ansichten/methodik.js?v=8303718200eb"></script>
+<script src="finder.js?v=8303718200eb"></script>
 </body>
 </html>

@@ -21,11 +21,20 @@
   "use strict";
 
   const EPS = 1e-9;
+  // Abdeckungsabzug: (1 − Abdeckung) × ABDECKUNG_PUNKTE (D12); einmal hier, Rechnung und Methodikseite lesen ihn (Codex P2b-02)
+  const ABDECKUNG_PUNKTE = 20;
   const ge = (a, b) => a >= b - EPS;
   const le = (a, b) => a <= b + EPS;
   const istZahl = x => typeof x === "number" && isFinite(x);
   const istObjekt = x => x !== null && typeof x === "object" && !Array.isArray(x);
   const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+  /* D36-05: echtes Kalenderdatum (Form JJJJ-MM-TT und gültiger Tag), nicht nur die Form. */
+  function datumOk(s) {
+    if (typeof s !== "string" || !DATUM.test(s)) return false;
+    const [j, m, t] = s.split("-").map(Number);
+    const d = new Date(Date.UTC(j, m - 1, t));
+    return d.getUTCFullYear() === j && d.getUTCMonth() === m - 1 && d.getUTCDate() === t;
+  }
   const eigen = (o, k) => o !== null && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k);
 
   /* Nicht anwendbare Felder (regeln.nicht_anwendbar): Gewicht entfällt ohne Abdeckungsverlust.
@@ -108,12 +117,12 @@
     }
   }
 
-  /* Datenblatt-Note mit Abschlag: anker + (R − anker) × faktor − abzug − (1 − abdeckung) × 20 (D12: ohne Kappung),
+  /* Datenblatt-Note mit Abschlag: anker + (R − anker) × faktor − abzug − (1 − abdeckung) × ABDECKUNG_PUNKTE (D12: ohne Kappung),
      unter abdeckung_mindest keine Note (null). Ergebnis auf 0..100 begrenzt. */
   function datenblattNote(R, abdeckung, db) {
     if (!istZahl(R) || !istZahl(abdeckung)) return null;
     if (abdeckung < db.abdeckung_mindest - EPS) return null;
-    const n = db.anker + (R - db.anker) * db.faktor - db.abzug - (1 - abdeckung) * 20;
+    const n = db.anker + (R - db.anker) * db.faktor - db.abzug - (1 - abdeckung) * ABDECKUNG_PUNKTE;
     return Math.max(0, Math.min(100, n));
   }
 
@@ -426,7 +435,7 @@
     const db = daten.regeln.datenblatt_abschlag;
     return {
       abschlag: { anker: db.anker, faktor: db.faktor, abzug: db.abzug, abdeckung_mindest: db.abdeckung_mindest,
-        spanne_plus_minus: db.spanne_plus_minus },
+        spanne_plus_minus: db.spanne_plus_minus, abdeckung_punkte: ABDECKUNG_PUNKTE },
       kategorien: (daten.kategorien || []).map(k => {
         const g = gewichte(k, {});
         const grund = (k.felder || []).filter(f => eigen(g, f.id)).map((f, i) => ({ feld: f.id, name: f.name, anteil: g[f.id], i }))
@@ -456,23 +465,40 @@
     try { const x = new URL(u); return x.protocol === "https:" ? x.href : null; } catch (err) { return null; }
   }
 
+  /* R2 (D36-05): Eintrag hat genau die erlaubten Schlüssel, keinen weiteren. */
+  function genauSchluessel(o, liste) {
+    const k = Object.keys(o);
+    return k.length === liste.length && liste.every(x => eigen(o, x));
+  }
+
   function preisOk(p) {
     return istObjekt(p) && istZahl(p.eur) && p.eur >= 1 && p.eur <= 100000 && typeof p.haendler === "string"
       && p.haendler.trim() !== "" && p.haendler.length <= 80 && sichereUrl(p.url) !== null
-      && typeof p.stand === "string" && DATUM.test(p.stand);
+      && datumOk(p.stand);
   }
 
-  /* Aktuelle Preise überlagern (finder-preise.json: {stand, preise: {variantenId: {eur, haendler, url, stand}}}).
-     Ersetzt den Preis nur, wenn der Eintrag gültig und neuer ist (stand später) oder bisher kein Preis da war.
-     Ändert daten an Ort und Stelle; Rückgabe: Zahl ersetzter Preise. */
+  /* D36 (E5 b): Eintrag des Preis-Erneuerers „ausverkauft oder nur Marktplatz“ – genau {entfaellt: true, stand}. */
+  function entfaelltOk(p) {
+    return istObjekt(p) && p.entfaellt === true && datumOk(p.stand) && Object.keys(p).length === 2;
+  }
+
+  /* Aktuelle Preise überlagern (finder-preise.json: {stand, preise: {variantenId: {eur, haendler, url, stand} |
+     {entfaellt: true, stand}}}). Ersetzt den Preis nur, wenn der Eintrag gültig und neuer ist (stand später) oder bisher
+     kein Preis da war; ein entfällt-Eintrag entfernt einen vorhandenen Preis nur, wenn er neuer ist (D36: ein späterer
+     Datenpflege-Preis gewinnt). Ändert daten an Ort und Stelle; Rückgabe: Zahl ersetzter oder entfernter Preise. */
   function preiseUeberlagern(daten, datei) {
     if (!istObjekt(daten) || !istObjekt(datei) || !istObjekt(datei.preise)) return 0;
+    if (!genauSchluessel(datei, ["stand", "preise"]) || !datumOk(datei.stand)) return 0;   // R2 (D36-05): Dateistand
     let n = 0;
     for (const kat of daten.kategorien || []) {
       for (const m of kat.modelle || []) {
         if (!Object.prototype.hasOwnProperty.call(datei.preise, m.id)) continue;
         const neu = datei.preise[m.id];
-        if (!preisOk(neu)) continue;
+        if (eigen(neu, "entfaellt")) {   // D36-05: Eintragsform exklusiv – Mischeinträge zählen weder so noch so
+          if (entfaelltOk(neu) && m.preis && preisOk(m.preis) && neu.stand > m.preis.stand) { m.preis = null; n++; }
+          continue;
+        }
+        if (!preisOk(neu) || !genauSchluessel(neu, ["eur", "haendler", "url", "stand"])) continue;
         const alt = m.preis;
         if (alt && preisOk(alt) && !(neu.stand > alt.stand)) continue;
         m.preis = { eur: neu.eur, haendler: neu.haendler.trim(), url: neu.url, stand: neu.stand };
@@ -588,7 +614,7 @@
   function datenPruefen(d) {
     pruefOderWirf(istObjekt(d) && Array.isArray(d.kategorien) && istObjekt(d.regeln), "format");
     // Kopfangaben (R2-03): stand nur null/Datum, herkunft nur Commit (40 Hex-Zeichen); sonst ganze Datei ungültig
-    pruefOderWirf(d.stand === undefined || d.stand === null || (typeof d.stand === "string" && DATUM.test(d.stand)), "stand");
+    pruefOderWirf(d.stand === undefined || d.stand === null || datumOk(d.stand), "stand");
     pruefOderWirf(d.herkunft === undefined || (typeof d.herkunft === "string" && /^[0-9a-f]{40}$/.test(d.herkunft)), "herkunft");
     regelnPruefen(d.regeln);
     for (const k of d.kategorien) {
