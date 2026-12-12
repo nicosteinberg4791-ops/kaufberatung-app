@@ -2036,7 +2036,10 @@ test("Codex V-02: #inhalt über hashchange/popstate lässt Schirm und Zustand st
 
 test("Codex V-02: Klick auf den Sprunglink fokussiert #inhalt ohne Adresswechsel und Verlaufseintrag", async () => {
   // index.html: der Sprunglink trägt die id, an der finder.js den Klick abfängt
-  assert.match(fs.readFileSync(path.join(ORDNER, "index.html"), "utf8"), /<a class="sprung" id="sprung" href="#inhalt">/);
+  const seite = fs.readFileSync(path.join(ORDNER, "index.html"), "utf8");
+  assert.match(seite, /<a class="sprung" id="sprung" href="#inhalt">/);
+  // Vorprüfung r2: focus() greift im Browser nur, wenn <main id="inhalt"> fokussierbar ist (tabindex="-1")
+  assert.match(seite, /<main\b(?=[^>]*\bid="inhalt")(?=[^>]*\btabindex="-1")[^>]*>/);
   for (const start of ["#k=fernseher&s=methodik", "#k=fernseher&s=ergebnis&b=900", ""]) {
     const { dok, ort, geschichte } = await starte(start);
     const adresse = ort.hash, eintraege = geschichte.eintraege;
