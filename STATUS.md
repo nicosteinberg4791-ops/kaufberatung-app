@@ -1,5 +1,15 @@
 # Stand – Kaufberatung-App
 
+Stand: 12.12.2026 · Branch `claude/suspicious-franklin-ffae78` (P0+P2b), auf origin/main 9c11252 rebased (Überlauf-Paket, Preis-Erneuerer, Seitenzustand), **nicht gepusht** · **Live:** unverändert App 68882a89a2e6 aus 94dd014 · Prüfstufe P0+P2b-Veröffentlichung: selbst geprüft (Tests, Mutanten, Browser), unabhängig geprüft (Codex high r1 nicht bestanden → V-01/V-02 behoben; Codex medium nach r2 bestanden mit Hinweisen, V-02-Rest und V-03 danach behoben), Freigabe Besitzer für main/Push/Live liegt vor (12.12.2026, „Ja, freigegeben: main, Push und live stellen“); nach dem Rebase auf origin/main offen: Codex-Nachprüfung r3 der Konfliktlösungen.
+
+## In Arbeit (12.12.2026, Veröffentlichung P0+P2b)
+
+- **V-01** (lokaler Pfad in Prüfprotokoll): Verlauf umgeschrieben, `main..HEAD` ohne lokale Pfade. Alter Stand nur lokal in `sicherung/p0-p2b-vor-v01-8c74156` (enthält den Pfad, **nie pushen**, nach Veröffentlichung löschen).
+- **V-02/V-03** (Sprunglink `#inhalt`): Abfang vor dem Laden, Direkteinstieg über `#inhalt` wird zur Startseitenadresse; popstate/hashchange halten den Zustand. Tests „Codex V-02“, „V-02 r2“, „V-03“, je Mutante rot; Finder-DOM 85/85; Browser (Tastatur, Zurück) ohne Konsolenfehler. Bewertungen: [bewertung-r1.md](docs/pruefungen/2026-12-05-veroeffentlichung-p0-p2b/bewertung-r1.md), [bewertung-r2.md](docs/pruefungen/2026-12-05-veroeffentlichung-p0-p2b/bewertung-r2.md).
+- **Aufräumen 12.12.:** Unkommittete V-02-Korrektur der P2b-Sitzung gesichert und committet; Hauptordner von alten Preis-Erneuerer-Resten befreit (Sicherung lokal `sicherung/hauptordner-reste-20261212`, Inhalt liegt in Branch `preis-erneuerer`). Sicherung vor dem Rebase: `sicherung/p2b-vor-rebase-b6d9704`.
+- **Rebase 12.12.:** origin/main lag 32 Commits vor dem geprüften Stand. Sicherung lokal `sicherung/p2b-vor-rebase-origin-fbdc40e`. Konflikte: `app/finder/index.html` (Kopf: `.leiste-name`/`.leiste-text` aus dem Überlauf-Paket und `nav.leiste-nav` mit Methodiklink aus P2b), `tests/test_finder_dom.mjs` (beide Testblöcke behalten), STATUS.
+- **Nächster Schritt:** Codex r3 ohne Blocker → main fast-forward auf diesen Branch, Push, `gh-pages` bauen und live prüfen (Service Worker abmelden, 375 px, Methodik, Sprunglink). Nicht geprüft: Android, Bildschirmleser.
+
 Stand: 12.12.2026 · main: Branches `preis-erneuerer` und `seitenzustand-abfrage` gemergt (Codex bestanden, s. Abschnitt Preisquellen D34), nicht live gestellt · **Live:** gh-pages 1dc12dd, App 68882a89a2e6 aus 94dd014 (kein Seitenüberlauf bei großer Schrift) · Stand 11.12.: origin/main = 94dd014 (+ STATUS-Commit) · Prüfstufe: selbst geprüft, unabhängig geprüft (Codex medium r1 nicht bestanden, r2 bestanden mit Hinweisen), Push und Live-Stellen vom Besitzer freigegeben (11.12.2026, „Ja, live stellen“).
 
 ## Erledigt (11.12.2026, Seitenüberlauf bei großer Schrift)

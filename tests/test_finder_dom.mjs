@@ -2052,3 +2052,55 @@ test("Codex V-02: Klick auf den Sprunglink fokussiert #inhalt ohne Adresswechsel
     assert.equal(geschichte.eintraege, eintraege);
   }
 });
+
+/* Codex V-02 r2 (Nachprüfung): Der Sprunglink greift auch, solange die Daten noch laden. Der Preisabruf wird offen gehalten,
+   der Link in dieser Zeit aktiviert; nach dem Laden zeigt der Finder den Schirm der Adresse, die Adresse ist unverändert. */
+test("Codex V-02 r2: Sprunglink während des Ladens behält Schirm und Adresse", async () => {
+  const h1 = dok => text(alle(dok.body).find(e => e.tagName === "H1") || { textContent: "" });
+  for (const [start, schirm] of [["#k=fernseher&s=methodik&b=900&a=zweck.spiele", "So bewerten wir"],
+    ["#k=fernseher&s=budget", "Wie viel möchtest du höchstens ausgeben?"], ["#s=methodik", "So bewerten wir"]]) {
+    let freigeben;
+    const offen = new Promise(r => { freigeben = r; });
+    const fetch = async url => {
+      if (url === "finder-daten.json") return { ok: true, json: async () => JSON.parse(BEISPIEL) };
+      await offen;
+      return { ok: false, status: 404 };
+    };
+    const { dok, ort, geschichte } = await starte(start, BEISPIEL, null, { kontext: { fetch } });
+    assert.equal(h1(dok), "", `${start}: Laden nicht offen gehalten (Schirm schon gezeichnet)`);
+    const link = dok.getElementById("sprung");
+    const ereignis = { target: link, verhindert: false, preventDefault() { this.verhindert = true; } };
+    for (const f of link.hoerer.click || []) f(ereignis);
+    assert.equal(ereignis.verhindert, true, `${start}: Standardsprung während des Ladens nicht verhindert`);
+    assert.equal(dok.activeElement, dok.getElementById("inhalt"));
+    freigeben();
+    await warte();
+    assert.equal(h1(dok), schirm, start);
+    assert.equal(ort.hash, start);
+    assert.equal(geschichte.eintraege, 0);
+  }
+});
+
+/* Codex V-03: Direkteinstieg über #inhalt wird beim Start zur Startseitenadresse. Browser-Zurück auf diesen Eintrag
+   führt danach wieder zur Startseite, statt den zuletzt gezeigten Schirm festzuhalten. */
+test("Codex V-03: Direkteinstieg über #inhalt → Kategorie → Zurück zeigt wieder die Startseite", async () => {
+  const h1 = dok => text(alle(dok.body).find(e => e.tagName === "H1") || { textContent: "" });
+  for (const kat of ["Fernseher", "Air Fryer"]) {
+    const { dok, ort, zurueck } = await starte("#inhalt");
+    assert.equal(ort.hash, "", "Startadresse nicht normalisiert");
+    assert.equal(h1(dok), "Was suchst du?");
+    const kachel = alle(dok.body).find(e => e.tagName === "BUTTON" && text(e).includes(kat));
+    assert.ok(kachel, kat);
+    kachel.ausloesen("click");
+    await warte();
+    assert.equal(h1(dok), "Wie viel möchtest du höchstens ausgeben?", kat);
+    await zurueck("");   // der Browser kehrt zum (normalisierten) Starteintrag zurück
+    assert.equal(h1(dok), "Was suchst du?", `${kat}: Zurück blieb auf dem Budgetschirm`);
+    assert.equal(ort.hash, "");
+  }
+  // Nachbarvariante: ohne #inhalt bleibt die Startadresse unangetastet, eine Router-Adresse auch
+  for (const start of ["", "#k=fernseher&s=budget"]) {
+    const { ort } = await starte(start);
+    assert.equal(ort.hash, start);
+  }
+});

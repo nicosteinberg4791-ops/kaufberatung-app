@@ -211,9 +211,6 @@
       if (istSprungmarke()) { adresseSchreiben(false); return; }
       const z = ausAdresse(); if (alsAdresse(z) !== alsAdresse(S.zustand)) { S.zustand = z; zeichne(); }
     });
-    // Codex V-02: Der Sprunglink springt ohne Adresswechsel (kein Verlaufseintrag, Zustand bleibt in der Adresse)
-    const sprung = document.getElementById("sprung");
-    if (sprung) sprung.addEventListener("click", e => { e.preventDefault(); wurzel.focus(); if (wurzel.scrollIntoView) wurzel.scrollIntoView(); });
   }
   /* Codex V-02: #inhalt ist die Sprungmarke „Zum Inhalt springen“, keine Router-Adresse. Kommt sie trotzdem an
      (Link ohne Skript-Abfang, Zurück auf einen alten Eintrag), bleibt der Schirm und die Adresse trägt wieder den Zustand. */
@@ -222,5 +219,12 @@
   Object.assign(F, { adresseSchreiben, alsAdresse, setze, zeichne });
 
   if (!B || !wurzel) return;
+  /* Codex V-02 (r2): Der Sprunglink springt ohne Adresswechsel (kein Verlaufseintrag, Zustand bleibt in der Adresse).
+     Der Abfang steht vor den Datenabrufen, damit er auch während des Ladens greift. */
+  const sprung = document.getElementById("sprung");
+  if (sprung) sprung.addEventListener("click", e => { e.preventDefault(); wurzel.focus(); if (wurzel.scrollIntoView) wurzel.scrollIntoView(); });
+  /* Codex V-03: Direkteinstieg über #inhalt → dieser Eintrag wird zur Startseitenadresse, damit Browser-Zurück
+     später dorthin führt (sonst hielte der popstate-Abfang den zuletzt gezeigten Schirm fest). */
+  if (istSprungmarke()) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* ohne Verlauf */ } }
   laden();
 })(window.KBFinder);
