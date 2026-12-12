@@ -1,0 +1,54 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Zwei Blocker bleiben. Sichtbarer Sperrtext nach einem Titel kann verloren gehen, und ein Abbruch der Skriptzerlegung kann weiterhin ein ausführbares Sperrskript verdecken. Die ursprünglich gemeldeten kodierten JavaScript-Typen werden erkannt. Die neue Dekodierung kann jedoch ein inaktives Skript fälschlich als ausführbar einstufen. Im Vergleich mit `8ed38f6` gibt es eine nachgewiesene Durchlassregression durch die bereits vor Runde 3 geänderte JSON-LD-Typprüfung. Der ergänzende Aufruf von `browser_skripte` kann das Sperrergebnis nur von `False` auf `True` ändern.",
+  "befunde": [
+    {
+      "id": "SZ-NACH-R2-01",
+      "schwere": "schwer",
+      "titel": "Markup im RCDATA-Inhalt verdeckt sichtbaren Sperrtext",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1145,
+      "beleg": "Der Auftrag verlangt, dass „`ist_challenge` keine Seite als abrufbar einstuft, deren Sperrmerkmal der Browser zeigt oder ausführt“. Mit `<title/><template></title><p>Access Denied</p>` und anschließendem Produkt-JSON-LD liefert die Probe `False`, erwartet ist `True`. Zeile 1147 beginnt die Titelerfassung. Zeile 1117 verarbeitet `<template>` trotzdem als Element und Zeile 1175 verwirft dadurch den folgenden Absatz. Der Browser liest `<template>` als Titeltext und zeigt den Absatz. Die Gegenprobe mit `<textarea/><template></textarea>` vor demselben Absatz liefert ebenfalls `False`. Neu ist auch die Fehlsperre bei `<title/>Just <b></b>a moment</title>`. Hier setzt der Parser einen Sperrtitel aus Textteilen zusammen, während der Browser `<b></b>` wörtlich im Titel führt. [WHATWG – RCDATA](https://html.spec.whatwg.org/multipage/parsing.html#parsing-elements-that-contain-only-text)",
+      "auswirkung": "Die Korrektur erfasst einfache Sperrtitel, kann aber Sperrseiten mit sichtbarer Meldung durchlassen und Seiten mit harmlosen Titeln sperren.",
+      "vorschlag": "HTML-`title` und `textarea` nach dem Starttag bis zum passenden Endtag als RCDATA lesen, auch bei `/>`. Die beiden Durchlassproben und die Fehlsperre mit Produkt-JSON-LD als Regressionstests aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-R3-01",
+      "schwere": "mittel",
+      "titel": "Die Typdekodierung macht aus einem inaktiven Datenskript ein Sperrskript",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1220,
+      "beleg": "Für Produkt-JSON-LD mit anschließendem `<script type=\"text/java&#1;script\" />window._cf_chl_opt = {};</script>` liefert `23920f7` in der Probe `True`, `8ed38f6` liefert `False`. `html.unescape` entfernt U+0001, sodass Zeile 1223 `text/javascript` prüft. Der Browser behält U+0001 im Attribut. Der Typ ist damit kein JavaScript-MIME-Typ und das Skript bleibt inaktiv. [WHATWG – Numerische Zeichenreferenzen](https://html.spec.whatwg.org/multipage/parsing.html#numeric-character-reference-end-state) · [CPython – html.unescape](https://github.com/python/cpython/blob/3.13/Lib/html/__init__.py)",
+      "auswirkung": "Ein passiver Datenblock kann eine ansonsten abrufbare Produktseite sperren. Die Korrektur deckt rohe Attributwerte daher nur teilweise ab.",
+      "vorschlag": "Skripttypen nach den HTML-Regeln für Attributwerte dekodieren und einen Test für Typwerte mit erhaltenen Steuerzeichen ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-R2-03",
+      "schwere": "schwer",
+      "titel": "Ein Abbruch vor dem Einsammeln lässt ausführbare Sperrskripte durch",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1215,
+      "beleg": "Der Auftrag verlangt, dass „`ist_challenge` keine Seite als abrufbar einstuft, deren Sperrmerkmal der Browser zeigt oder ausführt“. Nach Produkt-JSON-LD liefert `<select></select><script /><!--<script></script>\\nwindow._cf_chl_opt = {};</script>` mit echtem Zeilenumbruch in der Probe `False`, erwartet ist `True`. Das Skript folgt auf das geschlossene `select` und wird vom Browser ausgeführt. Zeile 724 bricht vor dem Skript ab, Zeile 1216 arbeitet mit leerer Fundliste weiter. Auch ohne `select` liefert dieselbe Probe mit einem NUL-Zeichen erst im nachfolgenden Absatz `False`, weil Zeile 646 die gesamte Eingabe vorab verwirft. Die drei neuen Tests ab `tests/test_shopabfrage.py:1474` prüfen nur Abbrüche nach dem Einsammeln.",
+      "auswirkung": "Weiterhin abrufbar erscheinen Seiten, deren Sperrskript hinter einem nicht unterstützten Element steht oder durch ein späteres NUL-Zeichen aus der Prüfung fällt.",
+      "vorschlag": "Für die Sperrprüfung bereits gelesene Skripte auch bei einem späteren NUL erhalten. Bei einem Abbruch mit ungelesenem Rest die Skriptprüfung zuverlässig fortsetzen oder die Antwort als unsicher behandeln. Beide Reihenfolgen mit Produkt-JSON-LD testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-R3-02",
+      "schwere": "mittel",
+      "titel": "JSON-LD mit kodiertem Wagenrücklauf unterdrückt die schwache CAPTCHA-Erkennung",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1129,
+      "beleg": "`<h1>CAPTCHA</h1>` mit Produkt-JSON-LD vom Typ `application/ld+json&#13;` liefert in der Vergleichsprobe unter `8ed38f6` `True` und unter `23920f7` `False`. Die Dekodierung ergibt einen Wagenrücklauf am Typende. Seit spätestens `046f18e` entfernt `_ATTR_LEER` ihn bei der JSON-LD-Erkennung, wodurch `p.jsonld` in Zeile 1247 den schwachen Treffer unterdrückt.",
+      "auswirkung": "Eine zuvor gesperrte Antwort mit sichtbarem schwachem CAPTCHA-Merkmal kann als abrufbar gelten.",
+      "vorschlag": "Die Vergleichsprobe in einen Regressionstest aufnehmen und prüfen, ob der Nachweis von Produkt-JSON-LD in diesem Fall das sichtbare CAPTCHA-Signal überstimmen soll.",
+      "im_pruefumfang": false
+    }
+  ],
+  "geschlossen": [
+    "SZ-NACH-R2-02"
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung von `23920f7dbbb3132c13ea44d45d32f5cd47cfc019`. `test_shopabfrage.SperrseiteSZN` lief unter CPython 3.13.14 und 3.14.7 mit jeweils 11 Tests grün. `tests/alle-tests.ps1` wurde wegen der Lösch- und Protokollschreibzugriffe nicht ausgeführt. Die Gegenproben wurden als Python-Aufrufe und im Commitvergleich ausgeführt. Das Browserverhalten wurde anhand der HTML-Regeln beurteilt. SZ-NACH-R2-04 ist als bewusste Entscheidung ohne Klassenangabe eingeordnet und blieb ungeprüft."
+}
