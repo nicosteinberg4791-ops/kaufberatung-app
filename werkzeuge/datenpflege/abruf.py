@@ -449,10 +449,21 @@ def robots_ok(url):
     return True, ""
 
 
+def zeichen_aufloesen(t):
+    """html.unescape ohne Abbruch (Codex SZ-02, Klasse): Eine Zahl-Zeichenreferenz über der Ziffernsgrenze von int()
+    wirft ValueError. Führende Nullen zählen nicht; mehr als 7 Ziffern liegen über U+10FFFF und ergeben wie im Browser
+    U+FFFD."""
+    try:
+        return html.unescape(t)
+    except ValueError:
+        t = re.sub(r"&#0+(?=[0-9])", "&#", t)
+        return html.unescape(re.sub(r"&#[0-9]{8,};?", "�", t))
+
+
 def sichtbarer_text(t):
     t = re.sub(r"(?is)<(script|style|noscript|svg)[^>]*>.*?</\1>", " ", t)
     t = re.sub(r"(?s)<[^>]+>", " ", t)
-    return re.sub(r"\s+", " ", html.unescape(t)).strip()
+    return re.sub(r"\s+", " ", zeichen_aufloesen(t)).strip()
 
 
 def _angebot_nutzbar(text, quelle, sku):

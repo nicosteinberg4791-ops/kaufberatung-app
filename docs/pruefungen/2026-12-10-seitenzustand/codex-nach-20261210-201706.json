@@ -1,0 +1,34 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "SZ-01 bis SZ-03 sind am Commit 95f71183f3840e4f907b40c0451039697a39624f nach Codeprüfung geschlossen. In den korrigierten Nachweisregeln ergab sich kein neuer Blocker. Die Klassen von SZ-01 und SZ-02 sind in der vorgelagerten Sperrseitenerkennung weiterhin vertreten. Die CDATA-Korrektur erfasst beide SVG-Integrationspunkte, die die Positivliste zulässt.",
+  "befunde": [
+    {
+      "id": "SZ-N01",
+      "schwere": "mittel",
+      "titel": "Sperrseitenerkennung wertet inerte Skripte als aktiv",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1120,
+      "beleg": "Die Aktivprüfung entfernt weiterhin Rand-Leerraum. Daher gelangt der Inhalt eines Skripts mit `type=\" module \"` oder `type=\" \"` in `p.skripte`. `ist_challenge` wertet darin eine Zuweisung an `_cf_chl_opt` als Sperrmerkmal aus (Zeilen 1193–1199). Beide Typwerte bezeichnen im Browser Datenblöcke. [WHATWG – Prepare the script element](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element)",
+      "auswirkung": "Eine ansonsten nutzbare Antwort kann wegen eines inerten Datenblocks als Bot-Prüfung abgelehnt werden. Die korrigierte MMS-Nachweisregel selbst weist beide Typwerte ab.",
+      "vorschlag": "Die Typauswertung für klassische und Modulskripte gemeinsam nutzen und die übrigen Attributbedingungen abhängig vom jeweiligen Verbraucher prüfen. Beide Typwerte in der Sperrseitenerkennung als Gegenproben ergänzen.",
+      "im_pruefumfang": false
+    },
+    {
+      "id": "SZ-N02",
+      "schwere": "mittel",
+      "titel": "Überlange Zeichenreferenz kann die Sperrseitenerkennung vorzeitig beenden",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1174,
+      "beleg": "Steht eine dezimale Zeichenreferenz mit 4301 Ziffern in einem Attribut vor einem sichtbaren „Access Denied“, kann die Attributdekodierung in CPython 3.13 bei Standardgrenze einen `ValueError` auslösen. `seitenzerlegung` fängt ihn ab und gibt den bis dahin erfassten Stand zurück. `ist_challenge` prüft diesen Stand auf Sperrmerkmale (Zeilen 1193–1203). Der später folgende Text fehlt darin. [CPython – Attributdekodierung](https://raw.githubusercontent.com/python/cpython/3.13/Lib/html/parser.py#L87) · [CPython – numerische Zeichenreferenzen](https://github.com/python/cpython/blob/3.13/Lib/html/__init__.py#L105)",
+      "auswirkung": "Shopabfrage und Datenpflege können eine Sperrseite zunächst als abrufbar einstufen. Der korrigierte Seitenzustandsnachweis für MMS und Galaxus bleibt bei dieser Zeichenreferenz gesperrt.",
+      "vorschlag": "Einen Dekodierabbruch an die Sperrseitenerkennung melden und die Antwort als unsicher behandeln. Einen Test mit einem Sperrmerkmal hinter dem betroffenen Attribut ergänzen.",
+      "im_pruefumfang": false
+    }
+  ],
+  "geschlossen": [
+    "SZ-01",
+    "SZ-02",
+    "SZ-03"
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung der drei Korrekturen und der ausdrücklich benannten Fehlerklassen. Der gezielte Unittest konnte nicht starten, weil der Zugriff auf die vorhandene Python-Installation verweigert wurde. Der Gesamtlauf blieb unbestätigt, da der Runner Dateien verändert und ein Laufprotokoll schreibt. Die Browsersemantik wurde anhand der Norm und des früheren Chromium-Quelltexts geprüft. Eine erneute Vollprüfung und eigene Browserläufe waren nicht Teil der Prüfung."
+}
