@@ -206,9 +206,18 @@
       if (mq && mq.addEventListener) mq.addEventListener("change", wechsel);
       else if (mq && mq.addListener) mq.addListener(wechsel);
     } catch (e) { /* ohne matchMedia */ }
-    window.addEventListener("popstate", () => { S.zustand = ausAdresse(); zeichne(); });
-    window.addEventListener("hashchange", () => { const z = ausAdresse(); if (alsAdresse(z) !== alsAdresse(S.zustand)) { S.zustand = z; zeichne(); } });
+    window.addEventListener("popstate", () => { if (istSprungmarke()) { adresseSchreiben(false); return; } S.zustand = ausAdresse(); zeichne(); });
+    window.addEventListener("hashchange", () => {
+      if (istSprungmarke()) { adresseSchreiben(false); return; }
+      const z = ausAdresse(); if (alsAdresse(z) !== alsAdresse(S.zustand)) { S.zustand = z; zeichne(); }
+    });
+    // Codex V-02: Der Sprunglink springt ohne Adresswechsel (kein Verlaufseintrag, Zustand bleibt in der Adresse)
+    const sprung = document.getElementById("sprung");
+    if (sprung) sprung.addEventListener("click", e => { e.preventDefault(); wurzel.focus(); if (wurzel.scrollIntoView) wurzel.scrollIntoView(); });
   }
+  /* Codex V-02: #inhalt ist die Sprungmarke „Zum Inhalt springen“, keine Router-Adresse. Kommt sie trotzdem an
+     (Link ohne Skript-Abfang, Zurück auf einen alten Eintrag), bleibt der Schirm und die Adresse trägt wieder den Zustand. */
+  function istSprungmarke() { return String(location.hash || "") === "#inhalt"; }
 
   Object.assign(F, { adresseSchreiben, alsAdresse, setze, zeichne });
 

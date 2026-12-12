@@ -52,7 +52,7 @@ function neuesDokument() {
   dok.createTextNode = t => new Text(String(t));
   dok.body = new Element("body", dok);
   dok.getElementById = id => alle(dok.body).find(e => e.id === id) || null;
-  for (const id of ["inhalt", "datenstand", "ablage", "m-kappung", "leiste-methodik"]) { const e = dok.createElement(id === "inhalt" ? "main" : "div"); e.setAttribute("id", id); dok.body.appendChild(e); }
+  for (const id of ["inhalt", "datenstand", "ablage", "m-kappung", "leiste-methodik", "sprung"]) { const e = dok.createElement(id === "inhalt" ? "main" : id === "sprung" ? "a" : "div"); e.setAttribute("id", id); dok.body.appendChild(e); }
   return dok;
 }
 function alle(k, l = []) { for (const c of k.childNodes) if (c.nodeType === 1) { l.push(c); alle(c, l); } return l; }
@@ -2012,4 +2012,40 @@ test("Große Schrift: kein waagrechter Seitenüberlauf (Kopf kürzt, einspaltige
   assert.match(css, /\.frage legend \{[^}]*hyphens: auto; overflow-wrap: anywhere;/);
   assert.match(css, /\.segment \{ flex-wrap: wrap; \}/);
   assert.match(html, /<html lang="de">/, "Silbentrennung braucht die Sprache");
+});
+
+/* Codex V-02 (Veröffentlichungsprüfung P0+P2b r1): Die Sprungmarke #inhalt („Zum Inhalt springen“) ist keine Router-Adresse.
+   Kommt sie über hashchange oder popstate an, bleibt der Schirm samt Zustand, und die Adresse trägt wieder den Zustand. */
+test("Codex V-02: #inhalt über hashchange/popstate lässt Schirm und Zustand stehen", async () => {
+  const h1 = dok => text(alle(dok.body).find(e => e.tagName === "H1") || { textContent: "" });
+  for (const [start, schirm] of [["#k=fernseher&s=methodik", "So bewerten wir"], ["#s=methodik", "So bewerten wir"],
+    ["#k=fernseher&s=ergebnis&b=900", null], ["", null]]) {
+    for (const weg of ["hashWechsel", "zurueck"]) {
+      const t = await starte(start);
+      const vorher = h1(t.dok), adresse = t.ort.hash;
+      if (schirm) assert.equal(vorher, schirm, start);
+      await t[weg]("#inhalt");
+      assert.equal(h1(t.dok), vorher, `${weg} ${start || "(Start)"}: Schirm gewechselt`);
+      assert.equal(t.ort.hash, adresse, `${weg} ${start || "(Start)"}: Adresse ohne Zustand`);
+      // der Zustand gilt weiter: ein echter Wechsel danach wirkt wie gewohnt
+      await t.hashWechsel("#k=fernseher&s=budget");
+      assert.notEqual(h1(t.dok), "So bewerten wir");
+    }
+  }
+});
+
+test("Codex V-02: Klick auf den Sprunglink fokussiert #inhalt ohne Adresswechsel und Verlaufseintrag", async () => {
+  // index.html: der Sprunglink trägt die id, an der finder.js den Klick abfängt
+  assert.match(fs.readFileSync(path.join(ORDNER, "index.html"), "utf8"), /<a class="sprung" id="sprung" href="#inhalt">/);
+  for (const start of ["#k=fernseher&s=methodik", "#k=fernseher&s=ergebnis&b=900", ""]) {
+    const { dok, ort, geschichte } = await starte(start);
+    const adresse = ort.hash, eintraege = geschichte.eintraege;
+    const link = dok.getElementById("sprung");
+    const ereignis = { target: link, verhindert: false, preventDefault() { this.verhindert = true; } };
+    for (const f of link.hoerer.click || []) f(ereignis);
+    assert.equal(ereignis.verhindert, true, `${start || "(Start)"}: Standardsprung nicht verhindert`);
+    assert.equal(dok.activeElement, dok.getElementById("inhalt"), `${start || "(Start)"}: Fokus nicht auf #inhalt`);
+    assert.equal(ort.hash, adresse);
+    assert.equal(geschichte.eintraege, eintraege);
+  }
 });
