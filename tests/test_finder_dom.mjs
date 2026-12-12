@@ -1992,6 +1992,8 @@ test("Große Schrift: kein waagrechter Seitenüberlauf (Kopf kürzt, einspaltige
   assert.match(css, /\.note-zahl \{[^}]*min-width: 0; max-width: 100%;/);
   assert.match(css, /\.regler-wert \{[^}]*min-width: 0; \}/);
   assert.equal(/\.regler-wert \{[^}]*nowrap/.test(css), false, "Reglerwert darf umbrechen");
+  // Rebase P2b auf das Überlauf-Paket (12.12.2026): Gewichteliste der Methodik bricht bei großer Schrift um (Anteil nowrap)
+  assert.match(css, /\.gewichte-liste li \{[^}]*flex-wrap: wrap;/);
   // Ablage (fest unten): Knöpfe rücken in eine zweite Zeile, der Text zählt beim Umbruch nicht mit (Grundbreite 0)
   assert.match(css, /\.ablage \{ flex-wrap: wrap; row-gap: 6px; \}/);
   assert.match(css, /\.ablage-text \{ flex: 1 1 0; min-width: 0;/);

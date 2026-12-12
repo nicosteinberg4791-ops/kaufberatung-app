@@ -362,9 +362,9 @@ button { cursor: pointer; }
 .hz-erklaerung { max-width: 36rem; }
 .hz-quelle { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
 .hz-quelle .textlink { min-height: 32px; display: inline; font-size: inherit; }
-.anders { display: grid; gap: .4rem; margin-top: .4rem; }
+.anders { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; margin-top: .4rem; }
 .anders-titel { font-size: .9rem; font-weight: 600; color: var(--muted); }
-.anders-liste { list-style: none; padding: 0; display: grid; gap: .45rem; font-size: .9rem; }
+.anders-liste { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; font-size: .9rem; }
 .anders-frage { color: var(--muted); }
 .anders-frage::after { content: ":"; }
 .hz-methodik { color: var(--muted); font-size: .84rem; }
@@ -648,7 +648,7 @@ button { cursor: pointer; }
 .app-hinweis .knopf { min-height: 44px; width: auto; flex: 1 1 0; }
 
 /* ---------- P2b Methodikseite (s=methodik, D30) ---------- */
-.methodik-teil { display: grid; gap: .6rem; margin-top: 14px; }
+.methodik-teil { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 14px; }
 .methodik-titel { font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
 .methodik-teil p { max-width: 38rem; }
 .formel { font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
@@ -656,8 +656,8 @@ button { cursor: pointer; }
 .gewichte-mehr summary { display: flex; align-items: center; flex-wrap: wrap; min-height: 44px; font-weight: 600; cursor: pointer; }
 .gewichte-fassung { color: var(--muted); font-weight: 500; font-size: .84rem; }
 .gewichte-mehr[open] { padding-bottom: .5rem; }
-.gewichte-liste { list-style: none; padding: 0; display: grid; gap: .2rem; margin: .3rem 0 .4rem; font-size: .9rem; }
-.gewichte-liste li { display: flex; justify-content: space-between; gap: 12px; }
+.gewichte-liste { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; margin: .3rem 0 .4rem; font-size: .9rem; }
+.gewichte-liste li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
 .gewichte-anteil { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .leiste-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
 
