@@ -1,0 +1,44 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "V-02 und V-03 sind für die beanstandeten Abläufe geschlossen. Alle 87 Finder-DOM-Tests bestanden. Der Abgleich mit beiden Rebase-Ständen ergab keinen fehlenden Testnamen oder Kopf-Link. Die Quellcodeprüfung ergab keinen Konflikt zwischen P2b und der Verarbeitung von Preisentfall, Preisdatum und Lesedatum. Die Überlaufkorrektur deckt die vier Raster ab. Bei langen Methodiktexten und vor der Ausführung der Finder-Skripte bleiben Randfälle offen.",
+  "befunde": [
+    {
+      "id": "R3-01",
+      "schwere": "mittel",
+      "titel": "Lange Methodiktexte können weiterhin horizontal überlaufen",
+      "datei": "app/finder/finder.css",
+      "zeile": 660,
+      "beleg": "Die Gewichteliste und die Kategorieüberschrift dürfen ihre Flex-Elemente auf mehrere Zeilen verteilen. Ihre Namens-Spans haben jedoch eine automatische Mindestbreite. Das geerbte overflow-wrap: break-word verringert diese Mindestbreite nicht. Ein zugelassener Feld- oder Kategoriename aus 80 zusammenhängenden Buchstaben bleibt deshalb bei 375 px und 32 px Schrift breiter als der verfügbare Platz. Das gleiche Problem betrifft den als inline-flex dargestellten Link einer Testquelle mit einem solchen Namen.",
+      "auswirkung": "Bei gültigen langen Namen kann die Methodikseite seitlich überlaufen. Ein Zeilenumbruch zwischen den Flex-Elementen reicht dafür nicht aus.",
+      "vorschlag": "Die Mindestbreite der betroffenen Flex-Kinder begrenzen und lange Namen mit overflow-wrap: anywhere umbrechen lassen. Gewichteliste, Kategorieüberschrift und Testquellenlink mit langen gültigen Namen bei 375 px und 32 px prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R3-02",
+      "schwere": "mittel",
+      "titel": "Sprunglink kann vor Ausführung des Routers den Hash ersetzen",
+      "datei": "app/finder/index.html",
+      "zeile": 18,
+      "beleg": "Der native Link auf #inhalt steht vor den Finder-Skripten im Dokument. Sein Klickabfang wird erst in finder.js:225 registriert. Ist der Link bereits bedienbar, während ein vorangehendes Skript noch lädt, kann Enter auf einer Methodikadresse nativ zu #inhalt navigieren. finder.js:228 behandelt den neuen Hash anschließend als Direkteinstieg und ersetzt ihn durch die Startseitenadresse. Die vorhandene Ladeprobe hält den Preisabruf erst nach Ausführung von finder.js offen.",
+      "auswirkung": "Bei verzögertem Skriptladen kann der Sprunglink weiterhin die Finder-Adresse mit Kategorie, Budget und Antworten aus dem aktuellen Verlaufseintrag verdrängen. Nach dem Laden erscheint die Startseite.",
+      "vorschlag": "Den Klickabfang vor die übrigen Finder-Skripte ziehen und eine Browserprobe mit verzögertem Skriptabruf ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R3-03",
+      "schwere": "gering",
+      "titel": "Zwei Standzeilen nennen unterschiedliche Prüfurteile",
+      "datei": "STATUS.md",
+      "zeile": 47,
+      "beleg": "Die unmittelbar aufeinanderfolgenden Zeilen 47 und 48 nennen dasselbe Datum, denselben Branch und denselben Commit. Die erste endet bei der nicht bestandenen Runde r3. Die zweite dokumentiert die bestandene Runde r4.",
+      "auswirkung": "Der historische Prüfstand erscheint doppelt und lässt sich beim Überfliegen missverstehen.",
+      "vorschlag": "Die Zeilen zu einem Stand zusammenführen und die Abfolge von r3 und r4 dort festhalten.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "V-02 (Rest) – Der Klickabfang greift vor den Datenabrufen. Die Regression mit offengehaltenem Preisabruf bestätigt Fokus, Adresse und Verlauf für drei Startadressen.",
+    "V-03 – Der direkte Einstieg über #inhalt wird vor dem Laden normalisiert. Die Regression bestätigt die Rückkehr zur Startseite nach der Kategorienwahl."
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung von 4b24f5ddbd3b31a36d332a94a77a4699932302f4 gegen origin/main. V-01 war bereits in r2 geschlossen. Zurückgestellte und bewusst belassene Altfälle wurden nicht erneut geprüft. Für beide erneut geprüften Altbefunde liegt eine Fehlerklasse vor. Die Kopf-Schwellen und das Zusammenspiel mit den Preisdaten wurden im Quellcode geprüft. Einen eigenen Browserlauf an den Schwellen, einen kombinierten Browserlauf mit Entfallspreisen sowie Tests auf Android und mit Bildschirmleser gab es nicht. Fünf Bewertungstests konnten wegen EPERM beim Anlegen temporärer Verzeichnisse nicht bis zu ihren fachlichen Assertions laufen."
+}
