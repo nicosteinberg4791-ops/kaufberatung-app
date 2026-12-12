@@ -581,30 +581,53 @@ class NachpruefungR3(unittest.TestCase):
                          {"al": "Alternate", "sa": "Saturn", "mm": "MediaMarkt", "gx": "Galaxus"})
 
     def test_seitenzustand_shop_im_lauf(self):
-        # Saturn über kandidaten → lauf → ausgabe: Nachweis nur aus dem Zustand, den der Browser ausführt
-        shops = {"www.saturn.de": "Saturn"}
-        daten = [{"kategorie": "x", "modelle": [{"id": "m", "hersteller": "Ninja", "name": "m", "varianten": [
-            {"id": "sa", "name": "sa", "ean": [NINJA], "preis": {"eur": 200, "haendler": "Saturn",
-                                                                 "url": SA + "9.html", "stand": "2026-11-21"}}]}]}]
-        jobs, _ = pe.kandidaten(daten, shops, QUELLEN)
-        echt = vorlage("saturn_ninja.html")
-        erg, *_ = laufen(jobs, {SA + "9.html": echt})
-        self.assertEqual((erg["sa"]["status"], erg["sa"].get("eur")), ("erneuert", 219.99))
-        self.assertEqual(pe.ausgabe(erg, jobs, "2026-12-12")["preise"]["sa"]["eur"], 219.99)
-        # Gegenproben: derselbe Zustand in einem Skript, das der Browser nicht ausführt, oder im Kommentar
-        # (Typ mit Rand-Leerraum um einen JS-Typ führt der Browser aus, s. test_seitenzustand.py SZ-01)
-        for name, alt, neu in (("Datenblock", "<script>window.__PRELOADED_STATE__",
-                                '<script type="text/plain">window.__PRELOADED_STATE__'),
-                               ("Typ nur Leerraum", "<script>window.__PRELOADED_STATE__",
-                                '<script type=" ">window.__PRELOADED_STATE__'),   # Datenblock (SZ-01)
-                               ("Kommentar", "<script>window.__PRELOADED_STATE__",
-                                "<!--<script>window.__PRELOADED_STATE__")):
-            with self.subTest(name=name):
-                t = echt.replace(alt, neu, 1)
-                self.assertNotEqual(t, echt)
-                erg, *_ = laufen(jobs, {SA + "9.html": t})
-                self.assertNotIn(erg["sa"]["status"], ("erneuert", "bestaetigt"))
-                self.assertNotIn("sa", pe.ausgabe(erg, jobs, "2026-12-12")["preise"])
+        # Codex EA-01: je Shop kandidaten → lauf → ausgabe → Schranke; Nachweis nur aus dem Zustand, den der Browser
+        # ausführt (Saturn/MediaMarkt) bzw. per getElementById liest (Galaxus)
+        sat = vorlage("saturn_ninja.html")
+        gx = vorlage("galaxus_ninja.html")
+        mms_skript = ("<script>window.__PRELOADED_STATE__", None)
+        faelle = {
+            "Saturn": ("www.saturn.de", SA + "9.html", NINJA, 200, sat, 219.99, mms_skript),
+            "MediaMarkt": ("www.mediamarkt.de", "https://www.mediamarkt.de/de/product/_x-9.html", NINJA, 200,
+                           sat.replace("Saturn:de:", "Media:de:"), 219.99, mms_skript),
+            "Galaxus": ("www.galaxus.de", "https://www.galaxus.de/de/s2/product/x-37855289", "0622356270366", 200,
+                        gx, 202.54, ('<script id="__NEXT_DATA__"', None)),
+        }
+        for shop, (host, url, ean, basis, echt, preis, (marke, _)) in faelle.items():
+            shops = {host: shop}
+            daten = [{"kategorie": "x", "modelle": [{"id": "m", "hersteller": "Ninja", "name": "m", "varianten": [
+                {"id": "v", "name": "v", "ean": [ean], "preis": {"eur": basis, "haendler": shop, "url": url,
+                                                                "stand": "2026-11-21"}}]}]}]
+            jobs, uebrige = pe.kandidaten(daten, shops, QUELLEN)
+            with self.subTest(shop=shop, fall="gültig"):
+                self.assertEqual(([j["id"] for j in jobs], uebrige), (["v"], {}))
+                if shop == "MediaMarkt":
+                    self.assertNotEqual(echt, sat)
+                erg, *_ = laufen(jobs, {url: echt})
+                self.assertEqual((erg["v"]["status"], erg["v"].get("eur")), ("erneuert", preis))
+                aus = pe.ausgabe(erg, jobs, "2026-12-12")
+                self.assertEqual(aus["preise"], {"v": {"eur": preis, "haendler": shop, "url": url, "stand": "2026-12-12"}})
+                self.assertEqual(db.preise_datei_fehler(json.dumps(aus, ensure_ascii=False), daten, shops), [])
+            # Gegenproben: Zustand im Kommentar, im Datenblock (Typ nur Leerraum, SZ-01) bzw. unter anderer id
+            if shop == "Galaxus":
+                ohne = {"Kommentar": echt.replace(marke, "<!--" + marke, 1),
+                        "andere id": echt.replace(marke, '<script id="__NEXT_DATA_X"', 1)}
+            else:
+                ohne = {"Kommentar": echt.replace(marke, "<!--" + marke, 1),
+                        "Typ nur Leerraum": echt.replace(marke, '<script type=" ">window.__PRELOADED_STATE__', 1),
+                        "text/plain": echt.replace(marke, '<script type="text/plain">window.__PRELOADED_STATE__', 1)}
+            for name, t in ohne.items():
+                for lieferbar in (True, False):
+                    seite = t if lieferbar else t.replace("InStock", "OutOfStock")
+                    with self.subTest(shop=shop, fall=name, lieferbar=lieferbar):
+                        self.assertNotEqual(t, echt)
+                        if not lieferbar:
+                            self.assertNotEqual(seite, t)
+                        erg, *_ = laufen(jobs, {url: seite})
+                        self.assertNotIn(erg["v"]["status"], ("erneuert", "bestaetigt", "entfaellt"))
+                        aus = pe.ausgabe(erg, jobs, "2026-12-12")
+                        self.assertEqual(aus["preise"], {})
+                        self.assertEqual(db.preise_datei_fehler(json.dumps(aus, ensure_ascii=False), daten, shops), [])
 
     def test_n3_03a_datenpflege_ean_ohne_sku(self):
         import abruf
