@@ -1,0 +1,45 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Die drei konkreten Fälle aus der Vorrunde sind nach Codeverfolgung geschlossen. Die Korrektur für `/>` deckt die Fehlerklasse jedoch nicht vollständig ab. Sie blendet sichtbare Sperrtexte aus und übersieht weiterhin eine Variante mit ausgeführtem Sperrskript.",
+  "befunde": [
+    {
+      "id": "SZ-NACH-01",
+      "schwere": "schwer",
+      "titel": "Selbstschließender SVG-Stil blendet nachfolgenden Sperrtext aus",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1150,
+      "beleg": "Der Auftrag verlangt, dass „`ist_challenge` keine Seite als abrufbar einstuft, deren Sperrmerkmal der Browser zeigt oder ausführt“. Bei `<svg><style/></svg><p>Access Denied</p>` schließt der Browser `style` beim Schrägstrich und zeigt den Absatz. Zeilen 1150–1153 behandeln `style` als offenen HTML-Rohtext und warten auf `</style>`. Nach Codeverfolgung erreicht `Access Denied` die Prüfung in Zeile 1228 nicht. Ist `False`, Soll `True`. In `8ed38f6` blieb der Absatz für die Prüfung erhalten. [WHATWG – Verarbeitung von SVG und anderem Fremdinhalt](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inforeign)",
+      "auswirkung": "Eine Sperrantwort mit sichtbarem Hinweis kann als abrufbar gelten.",
+      "vorschlag": "Den Schrägstrich nur in dem Namensraum ignorieren, in dem der Browser ihn ignoriert. Einen Regressionstest mit sichtbarem Sperrtext unmittelbar nach einem selbstschließenden SVG-Stil ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-02",
+      "schwere": "schwer",
+      "titel": "Scheinbare Vorlagen in Titel und noscript verdecken den folgenden Absatz",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1151,
+      "beleg": "Bei `<title/><template/></title><p>Access Denied</p>` und `<body><noscript/><template></noscript><p>Access Denied</p>` behandelt ein Browser mit aktiviertem JavaScript die jeweilige `<template…>`-Zeichenfolge als Text und zeigt den Absatz. Der neue Pfad in Zeilen 1150–1153 aktiviert für `title` und `noscript` keinen passenden Textmodus. Zeilen 1118–1122 zählen die scheinbare Vorlage als unsichtbares Element. Beim Absatz ist `_unsichtbar` noch positiv und Zeilen 1181–1183 verwerfen seinen Text. Nach Codeverfolgung liefert `ist_challenge` in beiden Fällen `False` statt `True`. In `8ed38f6` blieb der Absatz in beiden Proben sichtbar für die Prüfung. [WHATWG – HTML-Titel](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead) und [WHATWG – noscript im Dokumentkörper](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inbody)",
+      "auswirkung": "Die Korrektur kann nach einem abgeschlossenen Titel oder noscript-Block sämtliche folgenden Sperrmerkmale aus der Auswertung entfernen.",
+      "vorschlag": "Für `title` und `noscript` die zum Browserkontext passenden Textmodi verwenden und in beiden Regressionstests den Sperrhinweis hinter das jeweilige Endtag setzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-03",
+      "schwere": "schwer",
+      "titel": "Rohtextmodus beendet ein Skript mit `/>` zu früh",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1153,
+      "beleg": "Bei `<script /><!--<script></script>\\nwindow._cf_chl_opt = {};</script>` mit echtem Zeilenumbruch beendet das erste `</script>` im Browser nur den doppelt maskierten Skriptdatenzustand. Die Zuweisung auf der Folgezeile gehört zum Skript und wird ausgeführt. Die Ausführung des so ermittelten Skriptinhalts wurde in Node bestätigt. Der in Zeile 1153 gesetzte CPython-Rohtextmodus beendet das Skript bereits beim ersten `</script>`. Die Zuweisung fehlt dann in `p.skripte` und `ist_challenge` liefert nach Codeverfolgung `False` statt `True`. [WHATWG – Ende des doppelt maskierten Skriptdatenzustands](https://html.spec.whatwg.org/multipage/parsing.html#script-data-double-escape-end-state) und [CPython – Rohtextmodus](https://raw.githubusercontent.com/python/cpython/3.13/Lib/html/parser.py#L197)",
+      "auswirkung": "Der ursprüngliche einfache Skriptfall ist geschlossen. Eine Variante derselben Fehlerklasse lässt weiterhin eine ausgeführte Sperrzuweisung durch.",
+      "vorschlag": "Das Skriptende anhand der HTML-Skriptdatenzustände bestimmen. Die vorhandene Logik in `_skriptdaten` ab Zeile 550 auf Wiederverwendung prüfen und die Variante als Regressionstest aufnehmen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "SZ-N01-01",
+    "SZ-N02-01",
+    "SZ-ALT-01"
+  ],
+  "pruefgrenzen": "Nachprüfung von Commit e09e3805812cdcab29a9ff2e5d39e9ed5bf2aa88. Für alle drei früheren Befunde lag eine Klassenangabe vor. Der Galaxus-Nachweis bleibt bei kodiertem CR im Typattribut wie in der Bewertung beschrieben aus, weil die zweite Zerlegung den rohen Attributwert liefert. Die Python-Befunde beruhen auf Codeverfolgung. Der gezielte Unittest war mangels verfügbarer Python-Installation nicht ausführbar. Der Gesamtlauf blieb wegen des ausschließlich lesenden Auftrags offen, da der Runner Dateien löscht und ein Laufprotokoll schreibt."
+}

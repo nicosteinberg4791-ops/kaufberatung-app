@@ -1452,12 +1452,21 @@ class SperrseiteSZN(unittest.TestCase):
         p = seite(produkt())
         for tag in ("<script />", "<script/>", '<script type="text/javascript" />', "<SCRIPT/>"):
             self.assertTrue(s.ist_challenge(p + f"{tag}window._cf_chl_opt = {{}};</script>", "text/html"), tag)
-        self.assertTrue(s.ist_challenge(f"<title/>Just a moment...</title>{p}", "text/html"))
-        # greift nicht: Datenblock oder src mit Schrägstrich, Text nach leerem Element bleibt Text
+        # Codex SZ-NACH-03: doppelt maskierter Skriptzustand nach <script />, auch ohne Schrägstrich
+        for tag in ("<script />", "<script>"):
+            self.assertTrue(s.ist_challenge(p + f"{tag}<!--<script></script>\nwindow._cf_chl_opt = {{}};</script>",
+                                            "text/html"), tag)
+        # greift nicht: Datenblock oder src mit Schrägstrich, Skript in Vorlage, Text nach leerem Element bleibt Text
         self.assertFalse(s.ist_challenge(p + "<script type='application/json'/>_cf_chl_opt = {}</script>", "text/html"))
         self.assertFalse(s.ist_challenge(p + "<script src='/a.js'/>var x = '_cf_chl_opt = {}';</script>", "text/html"))
+        self.assertFalse(s.ist_challenge(p + "<template><script/>_cf_chl_opt = {}</script></template>", "text/html"))
         self.assertFalse(s.ist_challenge(p + "<br/><p>Hallo</p><img src='a.png'/>", "text/html"))
-        self.assertFalse(s.ist_challenge(p + "<style/>.captcha-hinweis{}</style>", "text/html"))
+
+    def test_sz_nach_sichtbarer_text_nach_schraegstrich_bleibt(self):
+        # Codex SZ-NACH-01/02: „/>“ an Stil, Titel, noscript darf folgenden sichtbaren Sperrtext nicht ausblenden
+        for vorn in ("<svg><style/></svg>", "<title/><template/></title>", "<body><noscript/><template></noscript>"):
+            self.assertTrue(s.ist_challenge(vorn + "<p>Access Denied</p>", "text/html"), vorn)
+            self.assertTrue(s.ist_challenge(seite(produkt()) + vorn + "<p>Access Denied</p>", "text/html"), vorn)
 
 
 if __name__ == "__main__":

@@ -1100,9 +1100,6 @@ class _Seitenteile(html.parser.HTMLParser):
     UNSICHTBAR = {"template", "noscript"}
     INLINE = {"a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "font", "i", "kbd", "mark", "q", "s",
               "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr"}
-    # Leere HTML-Elemente (WHATWG „void elements“ und ältere, die der Parser ebenso behandelt)
-    LEER_ELEMENTE = {"area", "base", "basefont", "bgsound", "br", "col", "embed", "frame", "hr", "img", "input",
-                     "keygen", "link", "meta", "param", "source", "track", "wbr"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -1145,13 +1142,6 @@ class _Seitenteile(html.parser.HTMLParser):
             self.text.append(" ")
 
     def handle_startendtag(self, tag, attrs):
-        # Codex SZ-ALT-01: Bei HTML-Elementen, die nicht leer sind, ignoriert der Browser „/>“ (z. B. <script />);
-        # html.parser schaltet dann nicht in den Skriptmodus. Wie ein normales Starttag behandeln.
-        if tag not in self.LEER_ELEMENTE:
-            self.handle_starttag(tag, attrs)
-            if tag in self.CDATA_CONTENT_ELEMENTS:
-                self.set_cdata_mode(tag)
-            return
         if not self._unsichtbar:
             self.attribute.extend(v for _, v in attrs if v)
             if tag not in self.INLINE:
@@ -1211,6 +1201,19 @@ def seitenteile(text):
     return re.sub(r"\s+", " ", "".join(p.text)), "\n".join(p.attribute), "\n".join(p.skripte)
 
 
+def _sperrskript_browser(text):
+    """Codex SZ-ALT-01/SZ-NACH-03: html.parser liest <script /> als leeres Element und beendet Skripte am ersten
+    </script>, auch im doppelt maskierten Zustand; der Browser nicht. Zusätzlich die Skripte der browsergetreuen Zerlegung
+    prüfen (nur ergänzend: jedes gefundene Merkmal sperrt, die Sichtbarkeitslogik von _Seitenteile bleibt unberührt).
+    Verlässt die Seite die Positivliste (_Unsicher), bleibt es bei _Seitenteile."""
+    try:
+        skripte = browser_skripte(text)
+    except _Unsicher:
+        return False
+    return any(not x["vorlage"] and _js_typ(x["attribute"].get("type")) and "src" not in x["attribute"]
+               and SPERRE_SKRIPT.search(js_maskiert(x["inhalt"])) for x in skripte)
+
+
 def ist_challenge(text, inhaltstyp):
     """Sperr-/Challenge-Seite? Eine echte robots.txt nie (gleiche Prüfung wie robots_gueltig, D7-R6-03; Kommentare und
     passive Pfade zählen nicht, D7-11/D7-17). Sonst sperren sichtbare Aufforderungen (auch Titel) und technische
@@ -1226,7 +1229,7 @@ def ist_challenge(text, inhaltstyp):
     attribute = "\n".join(p.attribute)
     code = "\n".join(js_maskiert(x) for x in p.skripte)
     if (SPERRE_TEXT.search(sichtbar) or any(SPERRE_TITEL.search(x) for x in p.titel)
-            or SPERRE_ATTRIBUT.search(attribute) or SPERRE_SKRIPT.search(code)):
+            or SPERRE_ATTRIBUT.search(attribute) or SPERRE_SKRIPT.search(code) or _sperrskript_browser(text)):
         return True
     if "html" not in (inhaltstyp or "").lower():
         return False
