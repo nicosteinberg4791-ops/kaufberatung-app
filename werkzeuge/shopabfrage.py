@@ -84,7 +84,12 @@ SPERRE_ATTRIBUT = re.compile(r"challenge-platform/h/[a-z]/orchestrate|chl_page|c
 # gesucht wird im Skript ohne Zeichenketten und Kommentare (js_maskiert, D7-17)
 SPERRE_SKRIPT = re.compile(r"\b_cf_chl_opt\s*=\s*\{")
 # Ausführbare Inline-Skripte: ohne type oder mit JavaScript-Typ, ohne src (sonst ignoriert der Browser den Inhalt)
-JS_TYPEN = {"", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript", "module"}
+# JavaScript-MIME-Typen der Norm (WHATWG MIME Sniffing, „JavaScript MIME type“); Vorprüfung SZ-N01: alle im Browser
+# (Chromium 156, 12.12.2026) ausgeführt, „text/javascript1.6“ und Typen mit Parametern nicht
+JS_TYPEN = {"", "module", "text/javascript", "application/javascript", "text/ecmascript", "application/ecmascript",
+            "application/x-ecmascript", "application/x-javascript", "text/javascript1.0", "text/javascript1.1",
+            "text/javascript1.2", "text/javascript1.3", "text/javascript1.4", "text/javascript1.5", "text/jscript",
+            "text/livescript", "text/x-ecmascript", "text/x-javascript"}
 # Content-Length nur aus ASCII-Ziffern (D7-R6-04: isdigit() ließe z. B. „²“ durch)
 LAENGE = re.compile(r"[0-9]{1,15}")
 # Schwache Merkmale: auch normale Produktseiten verweisen passiv darauf (Cloudflare-Skript, Captcha im Formular);
@@ -769,7 +774,14 @@ def _ausfuehrbar(attrs):
     die Norm nur für den Vergleich mit JavaScript-Typen; „module“ gilt nur ohne Rand (sonst Datenblock)."""
     if not set(attrs) <= {"nonce", "type"}:
         return False
-    typ = attrs.get("type")
+    return _js_typ(attrs.get("type"))
+
+
+def _js_typ(typ):
+    """Typauswertung für klassische und Modulskripte (Codex SZ-01, gemeinsam genutzt seit SZ-N01): type fehlt oder ist
+    exakt leer → klassisch; JavaScript-Typ nach Entfernen von ASCII-Rand-Leerraum → klassisch; exakt „module“ (ASCII-
+    Großschreibung egal, ohne Rand) → Modul; alles andere ist ein Datenblock. Die übrigen Attributbedingungen (src,
+    nonce, language) prüft der jeweilige Verbraucher."""
     if typ is None or typ == "":
         return True
     klassisch = typ.strip(_LEER).translate(_KLEIN)
@@ -789,7 +801,7 @@ def mms_zustand(text):
     erkennt das nicht; dafür müsste die Saturn-Seite gezielt manipuliert sein, und EAN, Preis gleich JSON-LD, Korridor
     und Lieferbarkeit müssen trotzdem stimmen."""
     seite = seitenzerlegung(text)
-    if seite.mehrdeutig:
+    if seite.mehrdeutig or seite.abgebrochen:
         return None
     funde, andere = [], 0
     for skript in seite.skripte:
@@ -883,7 +895,7 @@ def next_zustand(text):
     doppelte Schlüssel. Ein Skript-Tag, das „__NEXT_DATA__“ anders trägt (data-id, anderer type), oder ein Skript-Tag
     mit mehrfach gesetztem Attribut (D7-R8-01) verwirft den Nachweis (R2, D34-01). Sonst None (kein Nachweis)."""
     seite = seitenzerlegung(text)
-    if seite.mehrdeutig or seite.next_fremd or len(seite.next_daten) != 1:
+    if seite.mehrdeutig or seite.abgebrochen or seite.next_fremd or len(seite.next_daten) != 1:
         return None
     # Browserzerlegung und Parser müssen dasselbe Datenskript liefern (ersetzt R3-02 Rohtext)
     zb = zustand_browser(text, "__NEXT_DATA__")
@@ -1092,6 +1104,7 @@ class _Seitenteile(html.parser.HTMLParser):
         self.text, self.attribute, self.skripte, self.titel = [], [], [], []
         self.jsonld = False  # echter JSON-LD-Skriptblock (nicht in Kommentar/<template>/<noscript>, D7-R7-05)
         self.mehrdeutig = False  # Skript-Tag mit mehrfach gesetztem Attribut (D7-R8-01)
+        self.abgebrochen = False  # SZ-N02: Zerlegung vorzeitig abgebrochen, Rest der Seite ungelesen
         self._unsichtbar = 0
         self._in = None  # "skript" (ausführbares Inline-Skript) oder "stumm" (Stil, Daten-Skript, Skript mit src)
         self._skript = self._titel = None
@@ -1109,15 +1122,16 @@ class _Seitenteile(html.parser.HTMLParser):
                 if k in a and tag == "script":
                     self.mehrdeutig = True
                 a.setdefault(k, v)
-            # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring
-            if tag == "script" and (a.get("type") or "").strip().lower() == "application/ld+json":
+            # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring; Vorprüfung SZ-N01: Rand nur ASCII-Leerraum
+            if tag == "script" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/ld+json":
                 self.jsonld = True
             if tag == "script" and any("__NEXT_DATA__" in (v or "") for _, v in attrs):
-                if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip().lower() == "application/json":
+                if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/json":
                     self._next = []
                 else:
                     self.next_fremd = True
-            aktiv = tag == "script" and (a.get("type") or "").strip().lower() in JS_TYPEN and "src" not in a
+            # SZ-N01: dieselbe Typauswertung wie die Seitenzustand-Zerlegung („ module “, „ “ sind Datenblöcke)
+            aktiv = tag == "script" and _js_typ(a.get("type")) and "src" not in a
             self._in = "skript" if aktiv else "stumm"
             self._skript = [] if aktiv else None
         elif tag == "title":
@@ -1171,8 +1185,10 @@ def seitenzerlegung(text):
     try:
         p.feed(re.sub(r"\r\n?", "\n", text))  # D7-R8-04: CR/CRLF wie in der HTML-Vorverarbeitung des Browsers
         p.close()
-    except Exception:  # html.parser ist tolerant; im Zweifel mit dem bis dahin Gelesenen weiter
-        pass
+    except Exception:  # html.parser ist tolerant; im Zweifel mit dem bis dahin Gelesenen weiter, aber vermerkt
+        # SZ-N02: z. B. ValueError aus int() bei einer Zahl-Zeichenreferenz über der Ziffernsgrenze; der Rest der Seite
+        # fehlt dann, die Verbraucher müssen die Antwort als unsicher behandeln
+        p.abgebrochen = True
     p._skript_ende()  # nicht geschlossenes letztes Skript (Antwort endet im Skript)
     return p
 
@@ -1187,10 +1203,13 @@ def ist_challenge(text, inhaltstyp):
     """Sperr-/Challenge-Seite? Eine echte robots.txt nie (gleiche Prüfung wie robots_gueltig, D7-R6-03; Kommentare und
     passive Pfade zählen nicht, D7-11/D7-17). Sonst sperren sichtbare Aufforderungen (auch Titel) und technische
     Merkmale aktiver Elemente immer, unabhängig von Inhaltstyp, Position und Auszeichnung; schwache Merkmale nur bei
-    HTML ohne JSON-LD, und auch dann nur in denselben gefilterten Seitenteilen (D7-17)."""
+    HTML ohne JSON-LD, und auch dann nur in denselben gefilterten Seitenteilen (D7-17). SZ-N02: Bricht die Zerlegung
+    vorzeitig ab, bleibt der Rest ungeprüft; die Antwort gilt dann als gesperrt (unsicher, kein Angebot)."""
     if robots_gueltig(text):
         return False
     p = seitenzerlegung(text)
+    if p.abgebrochen:
+        return True
     sichtbar = re.sub(r"\s+", " ", "".join(p.text))
     attribute = "\n".join(p.attribute)
     code = "\n".join(js_maskiert(x) for x in p.skripte)

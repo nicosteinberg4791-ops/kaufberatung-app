@@ -1344,5 +1344,84 @@ class D36Abruf(unittest.TestCase):
             self.assertFalse(s.url_erlaubt(url, q, rp)[0], url)
 
 
+class SperrseiteSZN(unittest.TestCase):
+    """Folgeaufgabe SZ-N01/SZ-N02 (12.12.2026): Sperrseitenerkennung so streng wie die Seitenzustand-Zerlegung."""
+
+    MERKMAL = "_cf_chl_opt = {}"
+
+    def skript(self, typ):
+        return seite(produkt()) + f'<script type="{typ}">{self.MERKMAL}</script>'
+
+    def test_sz_n01_inerte_skripttypen_kein_sperrmerkmal(self):
+        # Gegenbeispiel: „ module “ mit Rand ist im Browser ein Datenblock, kein Modulskript
+        self.assertFalse(s.ist_challenge(self.skript(" module "), "text/html"))
+        # Nachbarn: nur Leerraum, Tab vor module, geschütztes Leerzeichen (kein ASCII-Leerraum der Norm)
+        for typ in (" ", "\tmodule", "module ", "\xa0text/javascript", "text/javascript\xa0", "Kodule"):
+            self.assertFalse(s.ist_challenge(self.skript(typ), "text/html"), repr(typ))
+        # greift weiterhin: ausführbare Typen bleiben Sperrmerkmale
+        for typ in ("", "text/javascript", " text/javascript ", "TEXT/JavaScript", "\tapplication/ecmascript\n",
+                    "module", "MODULE"):
+            self.assertTrue(s.ist_challenge(self.skript(typ), "text/html"), repr(typ))
+        self.assertTrue(s.ist_challenge(seite(produkt()) + f"<script>{self.MERKMAL}</script>", "text/html"))
+
+    def test_sz_n01_alle_javascript_typen_der_norm(self):
+        # Vorprüfung: diese Typen führt der Browser aus (Chromium 156, 12.12.2026); Sperrmerkmal darin zählt
+        for typ in ("text/x-javascript", "application/x-javascript", "text/javascript1.0", "text/javascript1.5",
+                    "text/jscript", "text/livescript", "text/x-ecmascript", "application/x-ecmascript",
+                    " TEXT/X-JAVASCRIPT "):
+            self.assertTrue(s.ist_challenge(self.skript(typ), "text/html"), repr(typ))
+        # greift nicht: nicht in der Liste der Norm bzw. mit Parameter (im Browser nicht ausgeführt)
+        for typ in ("text/javascript1.6", "text/javascript; charset=utf-8", "text/vbscript"):
+            self.assertFalse(s.ist_challenge(self.skript(typ), "text/html"), repr(typ))
+
+    def test_sz_n01_jsonld_typ_nur_ascii_rand(self):
+        # Vorprüfung: Python-strip() entfernte auch NBSP/Geviertleerzeichen; dann galt die Seite als Produktseite
+        # mit JSON-LD und schwache Sperrmerkmale fielen weg
+        captcha = "<div class='g-recaptcha'></div>"
+        for typ in ("\xa0application/ld+json", "application/ld+json\xa0", " application/ld+json"):
+            self.assertTrue(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), repr(typ))
+        # greift nicht: ASCII-Rand und Großschreibung bleiben JSON-LD
+        for typ in (" application/ld+json\t", "Application/LD+JSON"):
+            self.assertFalse(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), repr(typ))
+
+    def test_sz_n01_gemeinsame_typauswertung(self):
+        # Shopabfrage-Zerlegung und MMS-Nachweisregel werten den Typ gleich aus
+        for typ in (None, "", " ", " module ", "module", "Module", " text/javascript ", "\xa0text/javascript",
+                    "application/json", "text/javascript\xa0"):
+            attrs = {} if typ is None else {"type": typ}
+            self.assertEqual(s._js_typ(typ), s._ausfuehrbar(attrs), repr(typ))
+
+    def test_sz_n02_riesige_zeichenreferenz_vor_sperrtext(self):
+        riesig = "&#" + "1" * 5000 + ";"
+        # Gegenbeispiel: im Attribut vor sichtbarem „Access Denied“
+        self.assertTrue(s.ist_challenge(f'<p title="{riesig}">x</p><h1>Access Denied</h1>', "text/html"))
+        # Nachbarn: im Text, ohne Semikolon, nach echter Produktseite, im Titel, als text/plain
+        self.assertTrue(s.ist_challenge(f"<p>{riesig}</p><h1>Access Denied</h1>", "text/html"))
+        self.assertTrue(s.ist_challenge(f'<a href="/{riesig[:-1]}">x</a><h1>Access Denied</h1>', "text/html"))
+        self.assertTrue(s.ist_challenge(seite(produkt()) + f'<img alt="{riesig}"><p>Access Denied</p>', "text/html"))
+        self.assertTrue(s.ist_challenge(f"<title>{riesig}</title><h1>Access Denied</h1>", "text/html"))
+        self.assertTrue(s.ist_challenge(f"{riesig} Access Denied", "text/plain"))
+        # Abbruch selbst gilt als unsicher, auch ohne erkennbares Merkmal dahinter
+        self.assertTrue(s.ist_challenge(seite(produkt()) + f'<p title="{riesig}">x</p>', "text/html"))
+        self.assertTrue(s.seitenzerlegung(f"<p>{riesig}</p>").abgebrochen)
+
+    def test_sz_n02_greift_nicht(self):
+        p = seite(produkt())
+        # 4300 Ziffern liest int() noch (Ersatzzeichen), hexadezimal kennt keine Ziffernsgrenze
+        for ref in ("&#" + "1" * 4300 + ";", "&#x" + "f" * 5000 + ";", "&#1114112;", "&#65;"):
+            self.assertFalse(s.ist_challenge(p + f'<p title="{ref}">{ref}</p>', "text/html"), ref[:12])
+            self.assertFalse(s.seitenzerlegung(p + f"<p>{ref}</p>").abgebrochen, ref[:12])
+        self.assertFalse(s.ist_challenge(vorlage("galaxus_ninja.html"), "text/html"))
+        robots = "User-agent: *\nDisallow: /checkout\n"
+        self.assertFalse(s.ist_challenge(robots, "text/plain"))
+
+    def test_sz_n02_nachweise_bei_abbruch_gesperrt(self):
+        # Seitenzustand-Nachweise lesen keine abgebrochene Zerlegung (zweite Sicherung neben zustand_browser)
+        riesig = "&#" + "1" * 5000 + ";"
+        self.assertIsNone(s.mms_zustand(f'<p title="{riesig}">x</p><script>window.__PRELOADED_STATE__ = {{}};</script>'))
+        self.assertIsNone(s.next_zustand(f'<p title="{riesig}">x</p><script id="__NEXT_DATA__" '
+                                         'type="application/json">{}</script>'))
+
+
 if __name__ == "__main__":
     unittest.main()
