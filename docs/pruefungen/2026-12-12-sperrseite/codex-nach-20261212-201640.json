@@ -1,0 +1,21 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "SZ-NACH-R3-02 ist für kodierte Wagenrückläufe am Rand des JSON-LD-Typs geschlossen. Die Klassenprüfung zeigt einen verbleibenden Fall im selben Typvergleich. Für Commit 7beb661664195ccc771b00312599830cc2064dbc bleiben beide geforderten Testläufe unbestätigt.",
+  "befunde": [
+    {
+      "id": "SZ-NACH-R4-01",
+      "schwere": "mittel",
+      "titel": "Die Attributdekodierung kann einen ungültigen JSON-LD-Typ zum Treffer machen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1130,
+      "beleg": "Statisch nachvollziehbar mit `<h1>CAPTCHA</h1><script type=\"application/ld+json&#1;\">{}</script>`. `HTMLParser` dekodiert den Attributwert mit `html.unescape`, das U+0001 entfernt. Dadurch setzt der Vergleich in Zeile 1130 `p.jsonld`, und Zeile 1248 unterdrückt den CAPTCHA-Treffer. Der HTML-Tokenizer erhält U+0001 im Attribut. Nach der für JSON-LD vorgesehenen strengen Typprüfung müsste das Sperrmerkmal daher wirksam bleiben.",
+      "auswirkung": "Ein JSON-LD-Typ mit kodiertem Steuerzeichen kann weiterhin ein schwaches Sperrmerkmal unterdrücken. Der Fall bestand bereits vor der CR-Korrektur und gehört zur ausdrücklich geprüften Fehlerklasse.",
+      "vorschlag": "Den Typwert für die JSON-LD-Erkennung mit einer HTML-konformen Attributdekodierung prüfen, die U+0001 erhält. Die Probe als Regressionstest ergänzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "SZ-NACH-R3-02"
+  ],
+  "pruefgrenzen": "SZ-NACH-R2-01 und SZ-NACH-R2-03 wurden gemäß Besitzerentscheidung O32 ausgeklammert. SZ-NACH-R3-01 wurde als bewusste Entscheidung nicht nachgeprüft. `python` war nicht verfügbar und der Python-Launcher fand keine Installation. `tests/alle-tests.ps1` wurde wegen seiner Schreibzugriffe auf das Laufprotokoll und seiner möglichen Löschung von `tests/kennzahlen.json` nicht ausgeführt. Der Befund beruht auf statischer Prüfung."
+}

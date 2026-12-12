@@ -1453,6 +1453,18 @@ class SperrseiteSZN(unittest.TestCase):
         for typ in ("module&#13;", "text/java&#13;script"):
             self.assertFalse(s.ist_challenge(self.skript(typ), "text/html"), typ)
 
+    def test_sz_nach_r4_01_verschluckte_zeichenreferenz_im_jsonld_typ(self):
+        # Codex SZ-NACH-R4-01: html.unescape entfernt „&#1;“, der Browser behält es → kein JSON-LD
+        captcha = "<h1>CAPTCHA</h1>"
+        for typ in ("application/ld+json&#1;", "&#x7f;application/ld+json", "application/&#xFDD0;ld+json",
+                    "application/ld+json&#8"):
+            self.assertTrue(s.ist_challenge(f'<script type="{typ}">{{}}</script>' + captcha, "text/html"), typ)
+        # greift nicht: kodierter ASCII-Leerraum, kodierte Buchstaben und Referenzen ohne Verlust bleiben JSON-LD
+        for typ in ("application/ld+json&#32;", "&#97;pplication/ld+json", "application&#47;ld+json"):
+            self.assertFalse(s.ist_challenge(f'<script type="{typ}">{{}}</script>' + captcha, "text/html"), typ)
+        self.assertTrue(s._ref_verschluckt('<script type="a&#1;">'))
+        self.assertFalse(s._ref_verschluckt('<script type="a&#x41;&#13;">'))
+
     def test_sz_alt_01_skript_mit_schraegstrich(self):
         # Codex SZ-ALT-01: Der Browser ignoriert „/>“ an <script>; das Skript läuft
         p = seite(produkt())

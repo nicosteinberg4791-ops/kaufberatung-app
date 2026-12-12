@@ -367,6 +367,16 @@ class _Unsicher(Exception):
 _LEER = " \t\n\f"   # ASCII-Leerraum der Norm (CR ist nach der Vorverarbeitung schon LF)
 # Codex SZ-N01-01: in dekodierten Attributwerten kann CR über „&#13;“ wieder stehen; der Browser entfernt ihn am Rand
 _ATTR_LEER = _LEER + "\r"
+# SZ-NACH-R4-01: html.unescape verschluckt manche Zeichenreferenzen (z. B. „&#1;“), der Browser behält das Zeichen
+_ZEICHENREF = re.compile(r"&#(?:[xX][0-9a-fA-F]+|[0-9]+);?")
+
+
+def _ref_verschluckt(roh):
+    """True, wenn der rohe Starttag eine Zeichenreferenz enthält, die html.unescape ersatzlos entfernt."""
+    try:
+        return any(html.unescape(m.group()) == "" for m in _ZEICHENREF.finditer(roh or ""))
+    except ValueError:   # SZ-N02: riesige Dezimalreferenz – strengere Lesart
+        return True
 _KLEIN = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")   # nur ASCII, wie die Norm
 _BUCHSTABEN = re.compile(r"[A-Za-z]*")
 _TAGNAME = re.compile(r"[^\t\n\f />]*")
@@ -1127,7 +1137,8 @@ class _Seitenteile(html.parser.HTMLParser):
                 a.setdefault(k, v)
             # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring; Vorprüfung SZ-N01: Rand nur ASCII-Leerraum.
             # SZ-NACH-R3-02: ohne CR (aus „&#13;“) – JSON-LD unterdrückt schwache Sperrmerkmale, also hier die strengere Lesart
-            if tag == "script" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/ld+json":
+            if (tag == "script" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/ld+json"
+                    and not _ref_verschluckt(self.get_starttag_text())):
                 self.jsonld = True
             if tag == "script" and any("__NEXT_DATA__" in (v or "") for _, v in attrs):
                 if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip(_ATTR_LEER).translate(_KLEIN) == "application/json":
