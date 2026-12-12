@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-12T00:46:28+01:00",
+ "zeit": "2026-12-12T02:40:42+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -1491,7 +1491,7 @@
     "haendler": "technikkenner-wolfen-bobbau",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 3-8 Werktage",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -1618,6 +1618,11 @@
      "d": "2026-12-11",
      "g": 1438.94,
      "h": "technikkenner-wolfen-bobbau"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 1438.94,
+     "h": "technikkenner-wolfen-bobbau"
     }
    ]
   },
@@ -1629,9 +1634,9 @@
     "artikel": 1999.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
-    "sterne": "2,4 (3.093)",
+    "sterne": "2,3 (3.092)",
     "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -1753,6 +1758,11 @@
      "d": "2026-12-11",
      "g": 1999.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 1999.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -1766,13 +1776,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "roh": {
-    "artikel": 829.0,
+    "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -1894,6 +1904,11 @@
      "d": "2026-12-11",
      "g": 949.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 949.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1907,13 +1922,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "roh": {
-    "artikel": 1199.0,
-    "haendler": "Mediamarkt.de",
-    "sterne": "2,4 (1.015)",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "artikel": 1129.0,
+    "haendler": "Gamingoase.de",
+    "sterne": "4,5 (454)",
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -2035,6 +2050,11 @@
      "d": "2026-12-11",
      "g": 1389.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 1389.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2048,13 +2068,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "2-5 Werktage",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "roh": {
     "artikel": 1499.0,
     "haendler": "Mediamarkt.de",
-    "sterne": "2,4 (1.015)",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "sterne": "2,4 (1.016)",
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -2176,6 +2196,11 @@
      "d": "2026-12-11",
      "g": 1899.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 1899.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2187,9 +2212,9 @@
     "artikel": 222.0,
     "versand": 0.0,
     "haendler": "Mediamarkt.de",
-    "sterne": "2,4 (1.015)",
-    "lieferung": "Lieferung in 1-3 Werktagen",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "sterne": "2,4 (1.016)",
+    "lieferung": "Lieferung in 2-3 Werktagen",
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 199.0,
@@ -2336,6 +2361,11 @@
      "d": "2026-12-11",
      "g": 222.0,
      "h": "Mediamarkt.de"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 222.0,
+     "h": "Mediamarkt.de"
     }
    ]
   },
@@ -2349,7 +2379,7 @@
     "haendler": "medionshop-deutschland",
     "sterne": "2,5 (9)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
     "gesamt": 71.39,
@@ -2496,6 +2526,11 @@
      "d": "2026-12-11",
      "g": 74.9,
      "h": "medionshop-deutschland"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 74.9,
+     "h": "medionshop-deutschland"
     }
    ]
   },
@@ -2503,18 +2538,18 @@
    "name": "Cosori Dual Basket R901",
    "heiseUrl": "https://preisvergleich.heise.de/cosori-doppel-heissluftfritteuse-schwarz-caf-r901-aeu-a3146998.html",
    "aktuell": {
-    "gesamt": 103.99,
-    "artikel": 103.99,
+    "gesamt": 99.0,
+    "artikel": 99.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
-    "sterne": "2,4 (3.093)",
+    "sterne": "2,3 (3.092)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-11T02:42:18+01:00"
+    "zeit": "2026-12-12T02:40:42+01:00"
    },
    "tief": {
-    "gesamt": 101.39,
-    "datum": "2026-11-29",
-    "haendler": "expert_ecommerce"
+    "gesamt": 99.0,
+    "datum": "2026-12-12",
+    "haendler": "Amazon.de"
    },
    "verlauf": [
     {
@@ -2655,6 +2690,11 @@
     {
      "d": "2026-12-11",
      "g": 103.99,
+     "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-12",
+     "g": 99.0,
      "h": "Amazon.de"
     }
    ]
@@ -3840,9 +3880,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-12T00:46:28+01:00",
-  "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901.",
+  "letzter": "2026-12-12T02:40:42+01:00",
+  "status": "ok",
+  "meldung": "Alle 24 Preise gelesen. Treffer: Cosori R901 99 € neuer Tiefstpreis.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-12T00:46:28+01:00",
@@ -3860,14 +3900,14 @@
    "lg_c6elb_65": "2026-12-12T00:46:28+01:00",
    "lg_c6elb_77": "2026-12-12T00:46:28+01:00",
    "sam_s90h_55": "2026-12-12T00:46:28+01:00",
-   "sam_s90h_65": "2026-12-11T02:42:18+01:00",
-   "sam_s90h_77": "2026-12-11T02:42:18+01:00",
-   "tcl_c8l_55": "2026-12-11T02:42:18+01:00",
-   "tcl_c8l_65": "2026-12-11T02:42:18+01:00",
-   "tcl_c8l_77": "2026-12-11T02:42:18+01:00",
-   "af_cosori_tt": "2026-12-11T02:42:18+01:00",
-   "af_medion_p20": "2026-12-11T02:42:18+01:00",
-   "af_cosori_r901": "2026-12-11T02:42:18+01:00",
+   "sam_s90h_65": "2026-12-12T02:40:42+01:00",
+   "sam_s90h_77": "2026-12-12T02:40:42+01:00",
+   "tcl_c8l_55": "2026-12-12T02:40:42+01:00",
+   "tcl_c8l_65": "2026-12-12T02:40:42+01:00",
+   "tcl_c8l_77": "2026-12-12T02:40:42+01:00",
+   "af_cosori_tt": "2026-12-12T02:40:42+01:00",
+   "af_medion_p20": "2026-12-12T02:40:42+01:00",
+   "af_cosori_r901": "2026-12-12T02:40:42+01:00",
    "af_caso_3186": "2026-12-12T00:46:28+01:00"
   }
  }
