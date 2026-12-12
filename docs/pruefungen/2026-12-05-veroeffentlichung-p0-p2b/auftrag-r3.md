@@ -1,0 +1,16 @@
+# Prüfauftrag Veröffentlichung Finder P0 + P2b – nach R2 (Rebase auf origin/main)
+
+**Umfang:** nach KERN §3 (Nachprüfungen), eng. Vorrunde r2 (Prüfstand f9ebb27, Bewertung `docs/pruefungen/2026-12-05-veroeffentlichung-p0-p2b/bewertung-r2.md`) bestanden mit Hinweisen; V-02-Rest und V-03 danach behoben. Seitdem lag origin/main 32 Commits voraus (Überlauf-Paket bei großer Schrift, Vergleichsachse, Preis-Erneuerer, Seitenzustand). Der Branch ist auf origin/main rebased. Prüfgegenstand: Diff `origin/main..HEAD`, Schwerpunkt Konfliktlösungen und Zusammenspiel von P2b mit Überlauf-Paket und Preisdaten.
+
+**Konfliktlösungen und Korrekturen:**
+- `app/finder/index.html` (Kopf): Überlauf-Paket (`.leiste-name`, `.leiste-text`/`.leiste-lang`) gegen P2b (`nav.leiste-nav` mit `#leiste-methodik`). Gelöst: beides; der Ratgeberlink steht mit Überlauf-Markup in der `nav`.
+- `tests/test_finder_dom.mjs`: beide Seiten hängten Tests am Ende an; beide Blöcke behalten. Abgleich der Testnamen von origin/main und fbdc40e gegen HEAD: keiner fehlt (87 Tests).
+- `STATUS.md`: origin-Stand als Basis, P2b-Block oben ergänzt.
+- Automatisch zusammengeführt, gesichtet: `app/finder/bewertung.js` (origin: `datumOk`, `entfaellt`-Preise; P2b: `ABDECKUNG_PUNKTE`, `methodik()`), `app/finder/finder.css`, `tests/test_bewertung.mjs`.
+- Zusammenspiel (selbst gefunden, Commit 6ef332b), Klasse: P2b-Regeln verletzen Überlauf-Regeln. (a) Vier P2b-Raster ohne `grid-template-columns: minmax(0, 1fr)` (`.anders`, `.anders-liste`, `.methodik-teil`, `.gewichte-liste`), vom Überlauf-Test gefunden. (b) Methodik 375 px/32 px lief über (`.gewichte-liste li` Flex ohne Umbruch, `.gewichte-anteil` nowrap) → `flex-wrap: wrap`. Probe: Testzeile im Test „Große Schrift“; Mutanten (ohne `flex-wrap`; `.methodik-teil` ohne minmax) je rot, mit Korrektur 87/87.
+
+**Selbstprüfung:** Commit-Hook 6ef332b (ganze Suite): Fehler 0 · Warnungen 0. Finder-DOM 87/87, `test_bewertung.mjs` 71/71, `python -I werkzeuge/app_bauen.py` Exit 0. Browser lokal (dist aus diesem Stand, Service Worker abgemeldet), 375 px: Sprunglink per Enter → Fokus `main#inhalt`, Adresse, Schirm und `history.length` unverändert; Direkteinstieg `/#inhalt` → `/`, Kachel → Zurück zeigt Startseite; Kopfknopf „Kategorien“ → Startseite; Leistenlink → „So bewerten wir“, Zurück richtig; 42 Ansichten (Start, Methodik ohne/mit Kategorie, Budget, Ergebnis für 4 Kategorien, alle `details` offen) × 16/20/32 px ohne Seitenüberlauf und ohne über den Rand ragende Elemente; Konsole ohne Fehler.
+
+**Bekannte Grenzen:** Kein Android-Gerät, kein Bildschirmleser. Kopf bei 375 px zweizeilig (110 px, wie in P2b vor dem Rebase); `--leiste-h` bleibt 52 px (im Überlauf-Paket als Grenze vermerkt). Die Schwellen von `@container leiste` sind für Marke + einen Link gerechnet; die zweite Zeile der `nav` nimmt den Methodiklink auf.
+
+**Klassenfrage:** Deckt die Korrektur alle P2b-Stellen ab, die gegen die Regeln des Überlauf-Pakets verstoßen (Raster, nowrap, feste Breiten, Kopf-Schwellen mit zwei Links)? Verträgt sich P2b (Notenblatt, Methodik, Quelle mit Lesedatum) mit Preiseinträgen `{entfaellt: true, stand}` und `datumOk`? Hat die Konfliktlösung im Kopf oder in den Tests etwas von einer Seite verloren?
