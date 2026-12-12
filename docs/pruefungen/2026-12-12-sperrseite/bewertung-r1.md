@@ -1,0 +1,11 @@
+# Bewertung Codex erst (Runde 1) – Sperrseitenerkennung (SZ-N01, SZ-N02)
+
+Bericht: `codex-erst-20261212-112052.json` · Prüfstand `8ed38f6` (Basis `d7a7059`) · Codex gpt-6.2-sol medium · Urteil: nicht bestanden. Geschlossen: SZ-N02.
+
+| ID | Schwere | Einordnung | Klasse | Suche | Probe |
+|---|---|---|---|---|---|
+| SZ-N01-01 | schwer | bestätigt: `&#13;` wird in html.parser-Attributen zu CR, `_LEER` enthielt CR nicht (nach der Vorverarbeitung im Rohtext richtig, in dekodierten Werten nicht). Korrektur: `_ATTR_LEER` (mit CR) für alle Typvergleiche dekodierter Attribute. | Rand-Leerraum in dekodierten Attributwerten | `grep -n "strip(_LEER)" werkzeuge/` → `_js_typ`, `next_zustand`, `_Seitenteile` (JSON-LD, `__NEXT_DATA__`); alle umgestellt. Tokenizer-Stellen (`c in _LEER`) lesen Rohtext ohne CR, bleiben. | `test_sz_n01_01_codierter_wagenruecklauf_am_typrand` (3 JS-Typen, 2 JSON-LD rot ohne Korrektur; greift nicht: `module&#13;`, CR mitten im Typ) |
+| SZ-N02-01 | mittel | bestätigt: Proben setzten den Abbruch vor den Nachweis, `zustand_browser` verdeckte eine fehlende Prüfung. Test neu: Nachweis zuerst, Abbruch danach, `zustand_browser` ersetzt. | Testlücke | `grep -n "abgebrochen" tests/` → nur diese Probe | `test_sz_n02_nachweise_bei_abbruch_gesperrt` (Mutante ohne Abbruchprüfung: 6 von 6 rot; greift nicht: ohne Abbruch Nachweis `{}`) |
+| SZ-ALT-01 | mittel (außerhalb) | bestätigt, mitbehoben (gleiche Klasse wie der Auftrag, unsichere Richtung): html.parser liest `<script />` als leeres Element, der Browser ignoriert den Schrägstrich. `handle_startendtag` behandelt alle nicht leeren HTML-Elemente wie ein Starttag, Skript und Stil im Rohtextmodus. | Starttag mit „/>“ | `grep -n "handle_startendtag" werkzeuge/` → nur `_Seitenteile`; `browser_skripte` liest Skripte unabhängig von „/>“ | `test_sz_alt_01_skript_mit_schraegstrich` (4 Schreibweisen und `<title/>` rot ohne Korrektur; greift nicht: Datenblock, src, `<br/>`, `<img/>`, `<style/>`) |
+
+Selbst geprüft: `python -X utf8 -m unittest test_shopabfrage test_seitenzustand` → 126 OK; Gesamtlauf siehe Commit. Nicht übernommen: Der Galaxus-Nachweis bleibt bei `type="application/json&#13;"` aus, weil `zustand_browser` Attribute roh liest (sichere Richtung, kein Befund).

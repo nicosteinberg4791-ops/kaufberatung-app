@@ -1416,11 +1416,48 @@ class SperrseiteSZN(unittest.TestCase):
         self.assertFalse(s.ist_challenge(robots, "text/plain"))
 
     def test_sz_n02_nachweise_bei_abbruch_gesperrt(self):
-        # Seitenzustand-Nachweise lesen keine abgebrochene Zerlegung (zweite Sicherung neben zustand_browser)
+        # Codex SZ-N02-01: Nachweis vollständig gelesen, Abbruch erst danach; die Nachweisfunktionen müssen vor
+        # zustand_browser zurückkehren (dessen eigene Sperre darf eine fehlende Abbruchprüfung nicht verdecken)
+        from unittest import mock
         riesig = "&#" + "1" * 5000 + ";"
-        self.assertIsNone(s.mms_zustand(f'<p title="{riesig}">x</p><script>window.__PRELOADED_STATE__ = {{}};</script>'))
-        self.assertIsNone(s.next_zustand(f'<p title="{riesig}">x</p><script id="__NEXT_DATA__" '
-                                         'type="application/json">{}</script>'))
+        mms = "<script>window.__PRELOADED_STATE__ = {};</script>"
+        nxt = '<script id="__NEXT_DATA__" type="application/json">{}</script>'
+        zb_mms = ({}, "window.__PRELOADED_STATE__ = {};")
+        zb_next = ({"id": "__NEXT_DATA__", "type": "application/json"}, "{}")
+        danach = (f'<p title="{riesig}">x</p>', f"<p>{riesig}</p>", f'<img alt="{riesig[:-1]}">')
+        for rest in danach:
+            with mock.patch.object(s, "zustand_browser", return_value=zb_mms):
+                self.assertIsNone(s.mms_zustand(mms + rest), rest[:12])
+            with mock.patch.object(s, "zustand_browser", return_value=zb_next):
+                self.assertIsNone(s.next_zustand(nxt + rest), rest[:12])
+        # greift nicht: ohne Abbruch liefern dieselben Seiten den Nachweis
+        with mock.patch.object(s, "zustand_browser", return_value=zb_mms):
+            self.assertEqual(s.mms_zustand(mms + "<p>x</p>"), {})
+        with mock.patch.object(s, "zustand_browser", return_value=zb_next):
+            self.assertEqual(s.next_zustand(nxt + "<p>x</p>"), {})
+
+    def test_sz_n01_01_codierter_wagenruecklauf_am_typrand(self):
+        # Codex SZ-N01-01: „&#13;“ wird im Attribut zu CR; der Browser entfernt ihn als ASCII-Leerraum am Rand
+        for typ in ("text/javascript&#13;", "&#13;text/javascript", "&#x0d; application/x-javascript &#13;"):
+            self.assertTrue(s.ist_challenge(self.skript(typ), "text/html"), typ)
+        captcha = "<div class='g-recaptcha'></div>"
+        for typ in ("application/ld+json&#13;", "&#13;application/ld+json"):   # bleibt JSON-LD
+            self.assertFalse(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), typ)
+        # greift nicht: „module“ bleibt ohne Rand, CR mitten im Typ bleibt ein Datenblock
+        for typ in ("module&#13;", "text/java&#13;script"):
+            self.assertFalse(s.ist_challenge(self.skript(typ), "text/html"), typ)
+
+    def test_sz_alt_01_skript_mit_schraegstrich(self):
+        # Codex SZ-ALT-01: Der Browser ignoriert „/>“ an <script>; das Skript läuft
+        p = seite(produkt())
+        for tag in ("<script />", "<script/>", '<script type="text/javascript" />', "<SCRIPT/>"):
+            self.assertTrue(s.ist_challenge(p + f"{tag}window._cf_chl_opt = {{}};</script>", "text/html"), tag)
+        self.assertTrue(s.ist_challenge(f"<title/>Just a moment...</title>{p}", "text/html"))
+        # greift nicht: Datenblock oder src mit Schrägstrich, Text nach leerem Element bleibt Text
+        self.assertFalse(s.ist_challenge(p + "<script type='application/json'/>_cf_chl_opt = {}</script>", "text/html"))
+        self.assertFalse(s.ist_challenge(p + "<script src='/a.js'/>var x = '_cf_chl_opt = {}';</script>", "text/html"))
+        self.assertFalse(s.ist_challenge(p + "<br/><p>Hallo</p><img src='a.png'/>", "text/html"))
+        self.assertFalse(s.ist_challenge(p + "<style/>.captcha-hinweis{}</style>", "text/html"))
 
 
 if __name__ == "__main__":

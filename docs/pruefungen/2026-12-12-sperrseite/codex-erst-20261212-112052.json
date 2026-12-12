@@ -1,0 +1,43 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Commit 8ed38f644ff34b652ddcb850be313e92dd7753f3 lässt eine Sperrseite durch, wenn der Typ eines klassischen Skripts am Rand einen als Zeichenreferenz codierten Wagenrücklauf enthält.",
+  "befunde": [
+    {
+      "id": "SZ-N01-01",
+      "schwere": "schwer",
+      "titel": "Codierter Wagenrücklauf lässt ein aktives Sperrskript durch",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 787,
+      "beleg": "Fertigkriterium 3 fordert, dass „Typvergleiche für JSON-LD und `__NEXT_DATA__` […] nur ASCII-Rand-Leerraum“ entfernen. `_LEER` lässt CR aus (Zeile 367). Die Referenz `&#13;` erzeugt CR erst nach der Vorverarbeitung (Zeile 1186). Für `<script type=\"text/javascript&#13;\">window._cf_chl_opt = {};</script>` ergibt die Codeverfolgung `ist_challenge(..., \"text/html\") == False`. Nach WHATWG entfernt der Browser den CR am Rand, führt das klassische Skript aus und die Erkennung müsste `True` liefern. Die bisherige `.strip()`-Prüfung erkannte diesen Fall. Derselbe Zeichensatz lässt CR auch in den JSON-LD- und `__NEXT_DATA__`-Vergleichen stehen (Zeilen 903, 1126 und 1129). [WHATWG – Skriptvorbereitung](https://html.spec.whatwg.org/multipage/scripting.html#prepare-the-script-element), [WHATWG – ASCII-Leerraum](https://infra.spec.whatwg.org/#ascii-whitespace), [CPython – Dekodierung](https://raw.githubusercontent.com/python/cpython/3.13/Lib/html/__init__.py#L25)",
+      "auswirkung": "Shopabfrage und Datenpflege können eine Sperrantwort als abrufbar einstufen. JSON-LD mit einem codierten CR am Typrand unterdrückt schwache Sperrmerkmale nicht mehr.",
+      "vorschlag": "Für bereits dekodierte Typattribute alle fünf ASCII-Leerraumzeichen berücksichtigen. `module` weiterhin ohne Abschneiden prüfen. Regressionstests mit `&#13;` am Typanfang und Typende ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-N02-01",
+      "schwere": "mittel",
+      "titel": "Abbruchtests erfassen keinen bereits gelesenen Nachweis",
+      "datei": "tests/test_shopabfrage.py",
+      "zeile": 1418,
+      "beleg": "Beide Proben setzen das überlange Attribut vor das Nachweisskript. Beim Abbruch ist `seite.skripte` beziehungsweise `seite.next_daten` leer. `mms_zustand` und `next_zustand` geben deshalb auch bei entfernten `abgebrochen`-Prüfungen `None` zurück (Zeilen 813–814 und 898–899 in `werkzeuge/shopabfrage.py`).",
+      "auswirkung": "Die Tests bleiben grün, wenn die neuen Abbruchprüfungen in beiden Nachweisfunktionen entfallen.",
+      "vorschlag": "Einen vollständig gelesenen Nachweis vor den Abbruch setzen und prüfen, dass die Nachweisfunktionen vor dem Aufruf von `zustand_browser` zurückkehren. So kann dessen eigene Prüfung eine fehlende Abbruchprüfung nicht verdecken.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-ALT-01",
+      "schwere": "mittel",
+      "titel": "HTML-Skript mit abschließendem Schrägstrich bleibt unerkannt",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1142,
+      "beleg": "Bei `<script />window._cf_chl_opt = {};</script>` ignoriert ein HTML-Browser den Schrägstrich im Starttag und führt das Skript aus. CPython ruft `handle_startendtag` auf. Dieser Zweig erfasst Attribute und setzt keinen Skriptzustand. `ist_challenge` prüft die Zuweisung daher nicht als Skriptmerkmal und liefert `False`, obwohl für das ausgeführte Sperrmerkmal `True` erwartet wird. Der Zweig ist seit `d7a7059` unverändert. [WHATWG – Schrägstrich an HTML-Starttags](https://html.spec.whatwg.org/multipage/parsing.html#parse-error-non-void-html-element-start-tag-with-trailing-solidus), [CPython – Starttag-Verarbeitung](https://raw.githubusercontent.com/python/cpython/3.13/Lib/html/parser.py#L465)",
+      "auswirkung": "Eine Sperrantwort mit diesem HTML-Starttag bleibt als abrufbar eingestuft, ohne dass ein Parserabbruch markiert wird.",
+      "vorschlag": "Den Fall mit einem HTML-Parser abdecken, der den Schrägstrich bei HTML-Skripten wie der Browser behandelt, und das Verhalten mit einem Regressionstest absichern.",
+      "im_pruefumfang": false
+    }
+  ],
+  "geschlossen": [
+    "SZ-N02 – Der ursprünglich gemeldete Dekodierabbruch wird in `seitenzerlegung` vermerkt und in allen drei betroffenen Entscheidungsfunktionen berücksichtigt."
+  ],
+  "pruefgrenzen": "Lesende Codeprüfung des angegebenen Commits und Abgleich mit WHATWG und CPython. Der gezielte Unittest und die Mutantenprobe blieben unbestätigt, weil kein Python-Interpreter zugänglich war. Der Gesamtlauf blieb unbestätigt, da der Runner Dateien und ein Laufprotokoll schreibt. Die Browsersemantik wurde anhand der Norm geprüft. Ein eigener Browserlauf fand nicht statt. Die 16 JavaScript-MIME-Typen in `JS_TYPEN` stimmen mit der [WHATWG-Liste](https://mimesniff.spec.whatwg.org/#javascript-mime-type) überein."
+}

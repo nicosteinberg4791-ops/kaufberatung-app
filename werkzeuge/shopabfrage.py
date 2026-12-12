@@ -365,6 +365,8 @@ class _Unsicher(Exception):
 
 
 _LEER = " \t\n\f"   # ASCII-Leerraum der Norm (CR ist nach der Vorverarbeitung schon LF)
+# Codex SZ-N01-01: in dekodierten Attributwerten kann CR über „&#13;“ wieder stehen; der Browser entfernt ihn am Rand
+_ATTR_LEER = _LEER + "\r"
 _KLEIN = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")   # nur ASCII, wie die Norm
 _BUCHSTABEN = re.compile(r"[A-Za-z]*")
 _TAGNAME = re.compile(r"[^\t\n\f />]*")
@@ -784,7 +786,7 @@ def _js_typ(typ):
     nonce, language) prüft der jeweilige Verbraucher."""
     if typ is None or typ == "":
         return True
-    klassisch = typ.strip(_LEER).translate(_KLEIN)
+    klassisch = typ.strip(_ATTR_LEER).translate(_KLEIN)
     return (klassisch != "" and klassisch != "module" and klassisch in JS_TYPEN) or typ.translate(_KLEIN) == "module"
 
 
@@ -900,7 +902,7 @@ def next_zustand(text):
     # Browserzerlegung und Parser müssen dasselbe Datenskript liefern (ersetzt R3-02 Rohtext)
     zb = zustand_browser(text, "__NEXT_DATA__")
     if (zb is None or zb[1] != seite.next_daten[0] or zb[0].get("id") != "__NEXT_DATA__"
-            or zb[0].get("type", "").strip(_LEER).translate(_KLEIN) != "application/json"):
+            or zb[0].get("type", "").strip(_ATTR_LEER).translate(_KLEIN) != "application/json"):
         return None
     try:
         zustand = json.loads(seite.next_daten[0], object_pairs_hook=_ohne_doppelte)
@@ -1098,6 +1100,9 @@ class _Seitenteile(html.parser.HTMLParser):
     UNSICHTBAR = {"template", "noscript"}
     INLINE = {"a", "abbr", "b", "bdi", "bdo", "cite", "code", "data", "dfn", "em", "font", "i", "kbd", "mark", "q", "s",
               "samp", "small", "span", "strong", "sub", "sup", "time", "u", "var", "wbr"}
+    # Leere HTML-Elemente (WHATWG „void elements“ und ältere, die der Parser ebenso behandelt)
+    LEER_ELEMENTE = {"area", "base", "basefont", "bgsound", "br", "col", "embed", "frame", "hr", "img", "input",
+                     "keygen", "link", "meta", "param", "source", "track", "wbr"}
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -1123,10 +1128,10 @@ class _Seitenteile(html.parser.HTMLParser):
                     self.mehrdeutig = True
                 a.setdefault(k, v)
             # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring; Vorprüfung SZ-N01: Rand nur ASCII-Leerraum
-            if tag == "script" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/ld+json":
+            if tag == "script" and (a.get("type") or "").strip(_ATTR_LEER).translate(_KLEIN) == "application/ld+json":
                 self.jsonld = True
             if tag == "script" and any("__NEXT_DATA__" in (v or "") for _, v in attrs):
-                if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/json":
+                if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip(_ATTR_LEER).translate(_KLEIN) == "application/json":
                     self._next = []
                 else:
                     self.next_fremd = True
@@ -1140,6 +1145,13 @@ class _Seitenteile(html.parser.HTMLParser):
             self.text.append(" ")
 
     def handle_startendtag(self, tag, attrs):
+        # Codex SZ-ALT-01: Bei HTML-Elementen, die nicht leer sind, ignoriert der Browser „/>“ (z. B. <script />);
+        # html.parser schaltet dann nicht in den Skriptmodus. Wie ein normales Starttag behandeln.
+        if tag not in self.LEER_ELEMENTE:
+            self.handle_starttag(tag, attrs)
+            if tag in self.CDATA_CONTENT_ELEMENTS:
+                self.set_cdata_mode(tag)
+            return
         if not self._unsichtbar:
             self.attribute.extend(v for _, v in attrs if v)
             if tag not in self.INLINE:
