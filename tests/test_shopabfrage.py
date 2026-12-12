@@ -1441,8 +1441,14 @@ class SperrseiteSZN(unittest.TestCase):
         for typ in ("text/javascript&#13;", "&#13;text/javascript", "&#x0d; application/x-javascript &#13;"):
             self.assertTrue(s.ist_challenge(self.skript(typ), "text/html"), typ)
         captcha = "<div class='g-recaptcha'></div>"
-        for typ in ("application/ld+json&#13;", "&#13;application/ld+json"):   # bleibt JSON-LD
-            self.assertFalse(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), typ)
+        # SZ-NACH-R3-02: CR am Rand zählt nicht als JSON-LD, schwache Sperrmerkmale bleiben wirksam
+        for typ in ("application/ld+json&#13;", "&#13;application/ld+json", "&#x0d; application/ld+json",
+                    "&#13;&#13;application/ld+json&#13;"):
+            self.assertTrue(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), repr(typ))
+        # greift nicht: übriger ASCII-Leerraum am Rand bleibt JSON-LD; ein wörtliches CR wird wie im Browser
+        # schon beim Einlesen zu LF
+        for typ in ("\napplication/ld+json", "application/ld+json\r", "application/ld+json&#9;", "&#12;application/ld+json "):
+            self.assertFalse(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), repr(typ))
         # greift nicht: „module“ bleibt ohne Rand, CR mitten im Typ bleibt ein Datenblock
         for typ in ("module&#13;", "text/java&#13;script"):
             self.assertFalse(s.ist_challenge(self.skript(typ), "text/html"), typ)

@@ -1125,8 +1125,9 @@ class _Seitenteile(html.parser.HTMLParser):
                 if k in a and tag == "script":
                     self.mehrdeutig = True
                 a.setdefault(k, v)
-            # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring; Vorprüfung SZ-N01: Rand nur ASCII-Leerraum
-            if tag == "script" and (a.get("type") or "").strip(_ATTR_LEER).translate(_KLEIN) == "application/ld+json":
+            # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring; Vorprüfung SZ-N01: Rand nur ASCII-Leerraum.
+            # SZ-NACH-R3-02: ohne CR (aus „&#13;“) – JSON-LD unterdrückt schwache Sperrmerkmale, also hier die strengere Lesart
+            if tag == "script" and (a.get("type") or "").strip(_LEER).translate(_KLEIN) == "application/ld+json":
                 self.jsonld = True
             if tag == "script" and any("__NEXT_DATA__" in (v or "") for _, v in attrs):
                 if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip(_ATTR_LEER).translate(_KLEIN) == "application/json":
