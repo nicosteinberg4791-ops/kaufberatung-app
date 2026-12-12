@@ -1462,6 +1462,23 @@ class SperrseiteSZN(unittest.TestCase):
         self.assertFalse(s.ist_challenge(p + "<template><script/>_cf_chl_opt = {}</script></template>", "text/html"))
         self.assertFalse(s.ist_challenge(p + "<br/><p>Hallo</p><img src='a.png'/>", "text/html"))
 
+    def test_sz_nach_r2(self):
+        p = seite(produkt())
+        nl = "\n"
+        # R2-01: Titel nach <title/>
+        for titel in ("<title/>Just a moment...</title>", "<title />Just a moment</title>", "<TITLE/> Just a moment</title>"):
+            self.assertTrue(s.ist_challenge(titel + p, "text/html"), titel)
+        # R2-02: kodierter Typ an <script />
+        for typ in ("text&#47;javascript", "text/javascript&#13;", "&#116;ext/javascript", "text&sol;javascript"):
+            self.assertTrue(s.ist_challenge(p + f'<script type="{typ}" />window._cf_chl_opt = {{}};</script>', "text/html"), typ)
+        # R2-03: Abbruch der Browserzerlegung erst nach dem Sperrskript
+        for rest in ("<template><span>Menü</span></template>", "<select><option>a</option></select>", "<math></math>"):
+            self.assertTrue(s.ist_challenge(p + f"<script /><!--<script></script>{nl}window._cf_chl_opt = {{}};</script>"
+                                            + rest, "text/html"), rest)
+        # greift nicht: kodierter Datentyp, Titel ohne Merkmal
+        self.assertFalse(s.ist_challenge(p + '<script type="application&#47;json" />_cf_chl_opt = {}</script>', "text/html"))
+        self.assertFalse(s.ist_challenge("<title/>Fernseher</title>" + p, "text/html"))
+
     def test_sz_nach_sichtbarer_text_nach_schraegstrich_bleibt(self):
         # Codex SZ-NACH-01/02: „/>“ an Stil, Titel, noscript darf folgenden sichtbaren Sperrtext nicht ausblenden
         for vorn in ("<svg><style/></svg>", "<title/><template/></title>", "<body><noscript/><template></noscript>"):

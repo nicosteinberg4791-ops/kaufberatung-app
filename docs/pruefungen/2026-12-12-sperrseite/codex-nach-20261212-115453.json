@@ -1,0 +1,56 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Die drei ursprünglich gemeldeten Auslöser sind nach Codeverfolgung behoben. Beide Fehlerklassen bleiben offen. Die Rücknahme der `/>`-Behandlung lässt einen sichtbaren Sperrtitel wieder durch. Die ergänzende Skriptprüfung erkennt ausführbare Sperrskripte mit kodiertem Typ oder bei einem Abbruch der Browserzerlegung weiterhin nicht.",
+  "befunde": [
+    {
+      "id": "SZ-NACH-R2-01",
+      "schwere": "schwer",
+      "titel": "Die Rücknahme der `/>`-Behandlung verliert einen sichtbaren Sperrtitel",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1144,
+      "beleg": "Der Auftrag verlangt, dass „`ist_challenge` keine Seite als abrufbar einstuft, deren Sperrmerkmal der Browser zeigt oder ausführt“. Bei `<title/>Just a moment...</title>` mit anschließendem Produkt-JSON-LD zeigt der Browser den Dokumenttitel. Zeile 1144 eröffnet keine Titelerfassung und der nur für Titel geltende Ausdruck in Zeile 1231 greift daher nicht. Nach Codeverfolgung ist das Ergebnis `False`, erwartet ist `True`. In `e09e380` sperrte diese Eingabe und hatte einen eigenen Test. Auch `<title/><template></title><p>Access Denied</p>` liefert nach Codeverfolgung `False` statt `True`. Der Browser liest `<template>` hier als Titeltext, während `_Seitenteile` ab Zeile 1115 den folgenden Absatz als Vorlageninhalt verwirft. [WHATWG – Verarbeitung von HTML-Titeln](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead)",
+      "auswirkung": "Ein im Browser erkennbarer Sperrhinweis verhindert die weitere Angebotsauswertung nicht.",
+      "vorschlag": "HTML-Titel auch nach `<title/>` im RCDATA-Zustand erfassen und beide Varianten mit Produkt-JSON-LD testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-R2-02",
+      "schwere": "schwer",
+      "titel": "Kodierte JavaScript-Typen umgehen die ergänzende Skriptprüfung",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1213,
+      "beleg": "Bei `<script type=\"text&#47;javascript\" />window._cf_chl_opt = {};</script>` dekodiert der Browser den Typ zu `text/javascript` und führt das Skript aus. `_Seitenteile` erfasst nach der Rücknahme kein Skript. `_tag` liefert den Attributwert roh und Zeile 1213 reicht ihn unverändert an `_js_typ` weiter. Nach Codeverfolgung liefert `ist_challenge` auch mit Produkt-JSON-LD `False` statt `True`. In `e09e380` erkannte der damalige `/>`-Pfad diese Variante über den bereits dekodierten Attributwert. [WHATWG – Zeichenreferenzen in Attributwerten](https://html.spec.whatwg.org/multipage/parsing.html#attribute-value-(double-quoted)-state)",
+      "auswirkung": "Eine ausführbare Challenge-Konfiguration kann seit der Korrektur wieder als abrufbar gelten.",
+      "vorschlag": "Den Typwert für die ergänzende Prüfung nach den HTML-Regeln für Attributwerte dekodieren. Als Regression sowohl den kodierten MIME-Typ als auch einen kodierten Wagenrücklauf am Rand mit `<script />` testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-R2-03",
+      "schwere": "schwer",
+      "titel": "Ein späteres Template verwirft ein bereits erkanntes Sperrskript",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1211,
+      "beleg": "Bei `<script /><!--<script></script>\\nwindow._cf_chl_opt = {};</script><template><span>Menü</span></template>` mit echtem Zeilenumbruch führt der Browser die Zuweisung aus. `browser_skripte` erfasst das vollständige Skript in Zeile 736, wirft aber beim späteren `span` in Zeile 721 `_Unsicher`. Zeile 1212 verwirft dadurch den bereits erfassten Treffer. Der alte Parserpfad erfasst die Zuweisung in dieser Skriptvariante ebenfalls nicht. Nach Codeverfolgung ist das Ergebnis `False`, erwartet ist `True`. Die Ausführung des Skriptinhalts wurde mit Node bestätigt. [WHATWG – Ende des doppelt maskierten Skriptdatenzustands](https://html.spec.whatwg.org/multipage/parsing.html#script-data-double-escape-end-state)",
+      "auswirkung": "Ein inaktives Seitenelement hinter dem Skript kann eine bereits erkannte Challenge-Konfiguration wirkungslos machen.",
+      "vorschlag": "Für die Sperrprüfung bereits eindeutig erkannte Skripte vor einem späteren Abbruch auswerten. Zusätzlich testen, wie die Sperrprüfung mit einem Abbruch vor dem relevanten Skript umgeht.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "SZ-NACH-R2-04",
+      "schwere": "mittel",
+      "titel": "CSS-Rohtext nach `<style/>` löst eine Fehlsperre aus",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 1144,
+      "beleg": "Bei Produkt-JSON-LD gefolgt von `<style/>/* Access Denied */</style>` bleibt der Kommentar im Browser Teil des CSS-Rohtexts. Nach der Rücknahme gelangt er über `handle_data` in den sichtbaren Text und Zeile 1231 sperrt. Nach Codeverfolgung ist das Ergebnis `True` statt `False`. `e09e380` unterdrückte den Inhalt über den Stil-Rohtextmodus. [WHATWG – Verarbeitung von HTML-Stilen](https://html.spec.whatwg.org/multipage/parsing.html#parsing-main-inhead)",
+      "auswirkung": "Eine Produktseite kann wegen eines im Browser unsichtbaren CSS-Kommentars von der Preisabfrage ausgeschlossen werden.",
+      "vorschlag": "Beim Stil-Starttag zwischen HTML- und SVG-Kontext unterscheiden und die Gegenprobe zur sichtbaren Meldung nach `<svg><style/></svg>` aufnehmen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "SZ-NACH-01",
+    "SZ-NACH-02",
+    "SZ-NACH-03"
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit `046f18e5eebadf2473d0f1fc7a29776f68201e64` anhand des Diffs, gezielter Codeverfolgung und einer Node-Probe zur JavaScript-Ausführung. Die Skriptergänzung kann über die Oder-Verknüpfung keine bestehende Sperrentscheidung aufheben. Im Gesamtvergleich mit `8ed38f6` gibt es eine gezielte Abweichung aus SZ-N01-01. JSON-LD mit einem als `&#13;` kodierten Wagenrücklauf am Typrand unterdrückt jetzt schwache Captcha-Merkmale. Das erwartete Verhalten steht in `tests/test_shopabfrage.py` Zeile 1445. Der gezielte Unittest war ohne verfügbare Python-Installation nicht ausführbar. Der PowerShell-Gesamtlauf blieb wegen seiner Schreibzugriffe unausgeführt und beim separat gestarteten Node-Teillauf verweigerte die Sandbox das Anlegen temporärer Verzeichnisse. Die Fertigkriterien sind damit unabhängig unbestätigt."
+}

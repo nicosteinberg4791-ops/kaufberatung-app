@@ -637,14 +637,15 @@ def _bis_ende(t, i, name):
         i = k + 2
 
 
-def browser_skripte(text):
+def browser_skripte(text, funde=None):
     """Alle Skript-Elemente (HTML-Namensraum), wie der Browser sie aus dem Dokument baut: Liste von Dicts mit
     attribute (erste Werte), doppelt, starttag (Rohtext), inhalt, vorlage (in template, also inert; zweite Sicherung,
-    denn ein Element in einer Vorlage ist schon unsicher). Wirft _Unsicher, wenn die Seite die Positivliste verlässt."""
+    denn ein Element in einer Vorlage ist schon unsicher). Wirft _Unsicher, wenn die Seite die Positivliste verlässt;
+    eine übergebene Liste funde enthält dann die bis dahin vollständig gelesenen Skripte (Codex SZ-NACH-R2-03)."""
     t = re.sub(r"\r\n?", "\n", text)   # Vorverarbeitung des Eingabestroms wie seitenzerlegung
     if "\x00" in t:
         raise _Unsicher("NUL")
-    n, i, stapel, skripte = len(t), 0, [], []   # stapel: offene template (False) und SVG-Elemente (Name, True)
+    n, i, stapel, skripte = len(t), 0, [], ([] if funde is None else funde)   # stapel: offene template (False) und SVG-Elemente (Name, True)
 
     def fremd():
         return bool(stapel) and stapel[-1] is not False
@@ -1142,6 +1143,8 @@ class _Seitenteile(html.parser.HTMLParser):
             self.text.append(" ")
 
     def handle_startendtag(self, tag, attrs):
+        if tag == "title" and not self._unsichtbar and self._titel is None:
+            self._titel = []   # Codex SZ-NACH-R2-01: der Browser ignoriert „/>“ an <title>, der Titel beginnt
         if not self._unsichtbar:
             self.attribute.extend(v for _, v in attrs if v)
             if tag not in self.INLINE:
@@ -1206,11 +1209,18 @@ def _sperrskript_browser(text):
     </script>, auch im doppelt maskierten Zustand; der Browser nicht. Zusätzlich die Skripte der browsergetreuen Zerlegung
     prüfen (nur ergänzend: jedes gefundene Merkmal sperrt, die Sichtbarkeitslogik von _Seitenteile bleibt unberührt).
     Verlässt die Seite die Positivliste (_Unsicher), bleibt es bei _Seitenteile."""
+    skripte = []
     try:
-        skripte = browser_skripte(text)
+        browser_skripte(text, skripte)
     except _Unsicher:
-        return False
-    return any(not x["vorlage"] and _js_typ(x["attribute"].get("type")) and "src" not in x["attribute"]
+        pass   # Codex SZ-NACH-R2-03: vor dem Abbruch vollständig gelesene Skripte trotzdem prüfen
+
+    def typ(x):   # Codex SZ-NACH-R2-02: Attributwerte liest _tag roh; Zeichenreferenzen wie der Browser auflösen
+        try:
+            return html.unescape(x) if x is not None else None
+        except ValueError:
+            return "text/javascript"   # unlesbar: als ausführbar werten (sichere Richtung)
+    return any(not x["vorlage"] and _js_typ(typ(x["attribute"].get("type"))) and "src" not in x["attribute"]
                and SPERRE_SKRIPT.search(js_maskiert(x["inhalt"])) for x in skripte)
 
 
