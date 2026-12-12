@@ -1,0 +1,65 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "R3-04 ist geschlossen. Bei R3-01, R3-02, R3-03 und R3-05 bestehen Lücken in den geforderten Fehlerklassen. Die Datenbankprüfung meldete 0 Fehler und 83 Warnungen. 137 Tests liefen unter den angegebenen Prüfgrenzen erfolgreich.",
+  "befunde": [
+    {
+      "id": "N1-01",
+      "schwere": "schwer",
+      "titel": "Ein abgeschnittener HTTP-502-Kopf kann als Seitenfehler enden",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 946,
+      "beleg": "D36 fordert „ein Lesefehler nach Sperr- oder Serverstatus ist eine Sperre ohne Wiederholung“. In der lokalen Gegenprobe schloss der Server nach der HTTP-502-Statuszeile und einer Headerzeile die Verbindung vor der abschließenden Leerzeile. `begin` erkannte den fehlenden Abschluss nicht. `abrufen` wiederholte den Request, meldete dessen HTTP 404 und `nur_seite` ergab `True`. Erwartet waren ein Request und eine Sperre mit HTTP 502. Auch ein vollständig gelesener 502 führte über denselben Zweig zur Wiederholung. `einmal_abrufen` blieb in beiden Proben bei einem Request und meldete HTTP 502.",
+      "auswirkung": "Der Erneuerer kann nach einem abgeschnittenen Serverfehler weitere URLs derselben Domain abrufen.",
+      "vorschlag": "Den vollständigen Headerabschluss prüfen und einen vorzeitigen EOF nach Sperr- oder 5xx-Status als `UnklarerRahmen` mit Status weiterreichen. Die R3-01-Probe um 502 mit EOF vor der Leerzeile ergänzen und einen Request sowie die Domainsperre prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-02",
+      "schwere": "schwer",
+      "titel": "Ein Kommentar kann eine noch offene HTML-Vorlage scheinbar schließen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 368,
+      "beleg": "Die Besitzerentscheidung verlangt „kein offenes textarea/title/style/xmp/iframe/noembed/noframes/noscript/template/script“. In den Galaxus- und Saturn-Testvorlagen ergab das einzige Zustandsskript innerhalb von `<template/><!-- </template> -->` und dem späteren echten `</template>` weiterhin `erneuert` mit 202,54 € bzw. 219,99 €. Der Browser öffnet bei `<template/>` eine inaktive Vorlage. Die Schleife in Zeile 368 zählt das `</template>` im Kommentar bereits als Abschluss und lässt den Zustand passieren. Erwartet war `verworfen`.",
+      "auswirkung": "Der Preis-Erneuerer kann einen Preis mit Seitenzustand aus einer inaktiven Vorlage bestätigen. Die Datenpflege bewertete die Galaxus-Gegenprobe ebenfalls als preisnutzbar.",
+      "vorschlag": "Vorlagengrenzen anhand von HTML-Tokens bestimmen oder bei mehrdeutigen Vorlagenkonstruktionen den Nachweis verwerfen. Die Gegenprobe für Galaxus und MMS ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-03",
+      "schwere": "schwer",
+      "titel": "Die Positivliste lässt gemischte Angebotslisten und `offers: null` durch",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 186,
+      "beleg": "Die Besitzerentscheidung erlaubt „Offer (Typ genau `Offer` bzw. `http(s)://schema.org/Offer`, ohne `offers`) oder Liste davon“ sowie ein einzelnes zusammenfassendes `AggregateOffer`. Zeilen 186–200 ignorieren `offers: null` und akzeptieren `AggregateOffer` auch als Eintrag einer Außenliste. In der Galaxus-Testvorlage ergaben sowohl `[Offer, AggregateOffer]` als auch ein gültiges `Offer` neben einem zweiten `Product` derselben SKU und EAN mit `offers: null` den Status `erneuert` mit 202,54 €. Die Shopabfrage lieferte in beiden Fällen 202,54 € und die Datenpflege meldete jeweils `als_preis_nutzbar: true`. Erwartet war eine ungeklärte Angebotsform ohne Preisübernahme.",
+      "auswirkung": "Eine unzulässige Angebotsform verhindert die Aktualisierung nicht. Der bisherige Preis kann trotz eines ungeklärten Eintrags ersetzt werden.",
+      "vorschlag": "`offers` zuerst als Ganzes klassifizieren. Außenlisten nur aus `Offer` zulassen, einzelne Aggregate separat behandeln und explizites `null` als ungeklärt weitergeben. Beide Formen neben einem gültigen Angebot in den Aufrufern prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-04",
+      "schwere": "schwer",
+      "titel": "Eine Verkäuferreferenz bleibt vor dem Entfall unbeachtet",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 258,
+      "beleg": "Die Korrekturtabelle fordert „fremder Verkäufer verwirft bei allen Shops vor jedem Entfallmerkmal“. In einer Alternate-Gegenprobe mit `OutOfStock` enthielt `seller` zuerst `ALTERNATE` und danach die Referenz `{\"@id\":\"#haendler\"}`. Der Knoten `#haendler` im selben JSON-LD-Graphen hieß `Fremd`. Zeilen 258–261 übergehen die Referenz, weil sie keinen lokalen `name` trägt. `bewerten` meldete `entfaellt`. Erwartet war `verworfen`.",
+      "auswirkung": "Ein ausdrücklich referenzierter Fremdverkäufer kann neben einem erlaubten Verkäufer stehen, während der Erneuerer den bisherigen Preis ausblendet.",
+      "vorschlag": "Alle Verkäuferangaben prüfen und unverifizierte Referenzen als ungeklärt behandeln. Einen erlaubten Namen mit einer zusätzlichen fremden oder unauflösbaren Referenz als Negativprobe aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-05",
+      "schwere": "schwer",
+      "titel": "`REFURBISHED` setzt den Entfall ohne belegten Shop-Verkäufer",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 584,
+      "beleg": "Die Besitzerentscheidung fordert „„gebraucht“/„ausverkauft“ nur mit belegtem Shop-Verkäufer (Name erlaubt oder Seitenzustand)“. In der Galaxus-Testvorlage ohne `seller` ergab `shopOfferType: REFURBISHED` den Status `entfaellt`. Zeile 584 setzt `entfall = gebraucht`, obwohl der Zustand lediglich die Angebotsart belegt und nur der `RETAIL`-Zweig Galaxus als Verkäufer nachweist. Erwartet war `verworfen`. `MARKETPLACE` führt ebenfalls ohne belegten Shop-Verkäufer zu `entfaellt`, entsprechend der älteren Marktplatzregel in D36.",
+      "auswirkung": "Der Erneuerer kann einen Preis allein aufgrund eines Gebrauchtangebots ohne Verkäufernennung ausblenden.",
+      "vorschlag": "Auch für den Galaxus-Entfallgrund `gebraucht` einen belegten Shop-Verkäufer verlangen und `REFURBISHED` ohne Verkäufer als Gegenprobe aufnehmen. Die Marktplatzregel mit dem späteren D36-Nachtrag abgleichen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "R3-04"
+  ],
+  "pruefgrenzen": "Nachprüfung auf Commit 1ae76c7a96a5aa57d175d7d2b00b78c04bff2d12. Für alle fünf Altbefunde war eine Fehlerklasse angegeben. R3-05 war ausdrücklich als korrigiert eingeordnet und wurde mitgeprüft. Der reguläre Unittest-Aufruf scheiterte beim Import am fehlenden beschreibbaren Temp-Verzeichnis. Mit im Prozess gesetztem Temp-Pfad auf die vorhandenen Datenpflege-Verzeichnisse liefen 137 Tests erfolgreich. Der Test `test_leerer_produktordner` benötigt ein neues Temp-Verzeichnis und blieb deshalb im Wiederholungslauf ausgenommen. Die Mutantenprobe wurde nicht erneut ausgeführt."
+}

@@ -1,5 +1,5 @@
 {
- "hinweis": "Pilotmodelle Bestpreis-Mix (D7). EAN und Produkt-URLs am 21.11.2026 aus dem JSON-LD der jeweiligen Produktseite selbst geprüft (werkzeuge/shopabfrage.py). URLs gefunden über Websuche bzw. Proshop-Suche (?s=, laut robots.txt erlaubt); Saturn-Suche ist laut robots.txt gesperrt und wurde nicht genutzt. Welche Quelle automatisch abgefragt wird, steht in daten/quellen.json (automatisch: Saturn, Alternate, Proshop, heise; nur Link: idealo, MediaMarkt). Korridor = plausibler Artikelpreis in €, verwirft Zubehör und Fehlwerte. 22.11.2026: Saturn-URLs für AF500EU (alt 2925590) und Dreame Z30 (alt 2941591) auf die Ziele ihrer 302-Weiterleitung umgestellt, EAN und Eigenangebot dort mit --zeige geprüft (Messung Tag 1, Z2/Z3).",
+ "hinweis": "Pilotmodelle Bestpreis-Mix (D7). EAN und Produkt-URLs am 21.11.2026 aus dem JSON-LD der jeweiligen Produktseite selbst geprüft (werkzeuge/shopabfrage.py). URLs gefunden über Websuche bzw. Proshop-Suche (?s=, laut robots.txt erlaubt); Saturn-Suche ist laut robots.txt gesperrt und wurde nicht genutzt. Welche Quelle automatisch abgefragt wird, steht in daten/quellen.json (automatisch: Saturn, Alternate, Proshop, MediaMarkt, Galaxus, heise; nur Link: idealo u. a.). Korridor = plausibler Artikelpreis in €, verwirft Zubehör und Fehlwerte. 22.11.2026: Saturn-URLs für AF500EU (alt 2925590) und Dreame Z30 (alt 2941591) auf die Ziele ihrer 302-Weiterleitung umgestellt, EAN und Eigenangebot dort mit --zeige geprüft (Messung Tag 1, Z2/Z3). 03.12.2026 (D34): MediaMarkt-Suchlinks durch feste Produkt-URLs ersetzt (gleiche Artikelnummern wie Saturn), EAN und Eigenangebot mit --zeige live geprüft: S90H 65 1.399 €, AF500EU 224,99 €, Dreame Z30 339,99 € eigenes Angebot; S26 Ultra Marktplatz (verworfen).",
  "modelle": [
   {
    "id": "lg_c6elb_65",
@@ -11,10 +11,9 @@
    "urls": {
     "alternate": "https://www.alternate.de/LG/OLED65C6ELB-AEUD-OLED-Fernseher/html/product/100198061",
     "heise": "https://preisvergleich.heise.de/lg-oled-evo-ai-c6-oled65c6elb-a3774758.html",
-    "idealo": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=OLED65C6ELB",
-    "mediamarkt": "https://www.mediamarkt.de/de/search.html?query=OLED65C6ELB"
+    "idealo": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=OLED65C6ELB"
    },
-   "luecken": "Saturn führt laut Websuche nur OLED65C67LA (andere Artikelnummer), Proshop nur die 42″-Variante: nicht aufgenommen."
+   "luecken": "Saturn führt laut Websuche nur OLED65C67LA (andere Artikelnummer), Proshop nur die 42″-Variante: nicht aufgenommen. MediaMarkt (D34): feste Produkt-URL noch nicht ermittelt (Suche ist keine feste URL), daher nicht aufgenommen."
   },
   {
    "id": "sam_s90h_65",
@@ -27,7 +26,7 @@
     "saturn": "https://www.saturn.de/de/product/_samsung-gq65s90h-oled-4k-samsung-vision-ai-smart-tv-65-zoll-163-cm-uhd-4k-smart-tv-3047276.html",
     "heise": "https://preisvergleich.heise.de/samsung-gq6s90h-a3805608.html",
     "idealo": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=GQ65S90H",
-    "mediamarkt": "https://www.mediamarkt.de/de/search.html?query=GQ65S90H"
+    "mediamarkt": "https://www.mediamarkt.de/de/product/_samsung-gq65s90h-oled-4k-samsung-vision-ai-smart-tv-65-zoll-163-cm-uhd-4k-smart-tv-3047276.html"
    },
    "luecken": "Alternate und Proshop: keine Produktseite gefunden (Websuche, Proshop-Suche 404)."
   },
@@ -43,7 +42,7 @@
     "proshop": "https://www.proshop.de/Heissluftfritteusen/Ninja-AF500EU-Flex-Drawer/3243985",
     "heise": "https://preisvergleich.heise.de/ninja-af500eu-foodi-flexdrawer-a3337334.html",
     "idealo": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=AF500EU",
-    "mediamarkt": "https://www.mediamarkt.de/de/search.html?query=AF500EU"
+    "mediamarkt": "https://www.mediamarkt.de/de/product/_ninja-af500eu-fritteuse-2470-watt-schwarz-134709790.html"
    },
    "luecken": "Alternate-Produktseite 100034429 leitet auf die Startseite (Artikel nicht mehr geführt)."
   },
@@ -58,7 +57,7 @@
     "saturn": "https://www.saturn.de/de/product/_dreame-z30-stielsauger-akkubetrieb-142725586.html",
     "proshop": "https://www.proshop.de/Handstaubsauger/Dreame-2-in-1-Staubsauger-Z30/3292014",
     "idealo": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=Dreame+Z30",
-    "mediamarkt": "https://www.mediamarkt.de/de/search.html?query=Dreame%20Z30"
+    "mediamarkt": "https://www.mediamarkt.de/de/product/_dreame-z30-stielsauger-akkubetrieb-142725586.html"
    },
    "luecken": "Alternate: keine Produktseite gefunden. heise-Produktseite noch nicht ermittelt."
   },
@@ -74,7 +73,7 @@
     "proshop": "https://www.proshop.de/Handys-Smartphones/Samsung-Galaxy-S26-Ultra-256GB12GB-Black/3440395",
     "saturn": "https://www.saturn.de/de/product/_samsung-sm-s948bzkdeue-256-gb-schwarz-dual-sim-172305146.html",
     "idealo": "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=SM-S948BZKDEUB",
-    "mediamarkt": "https://www.mediamarkt.de/de/search.html?query=Galaxy%20S26%20Ultra%20256"
+    "mediamarkt": "https://www.mediamarkt.de/de/product/_samsung-sm-s948bzkdeue-256-gb-schwarz-dual-sim-172305146.html"
    },
    "luecken": "Zwei Handelsvarianten derselben Ausführung (EUB bei Alternate/Proshop, EUE bei Saturn). Saturn zeigte am 21.11.2026 nur ein Marktplatzangebot und zählt dann nicht."
   }

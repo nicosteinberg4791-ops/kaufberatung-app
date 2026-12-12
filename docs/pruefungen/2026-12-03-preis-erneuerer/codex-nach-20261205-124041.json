@@ -1,0 +1,55 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "N1-04 und N1-05 sind geschlossen. Bei N1-01, N1-02 und N1-03 bestehen blockierende Fälle derselben Fehlerklassen. Die Angebotsauswertung aller sieben unveränderten HTML-Vorlagen liefert dieselben Ergebnisse wie auf Basis 1ae76c7. Die Datenbankprüfung meldet 0 Fehler und 83 Warnungen.",
+  "befunde": [
+    {
+      "id": "N1-01",
+      "schwere": "schwer",
+      "titel": "Ein ungültiger HTTP-502-Rahmen kann weiterhin einen zweiten Abruf auslösen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 869,
+      "beleg": "D36 fordert „ein Lesefehler nach Sperr- oder Serverstatus ist eine Sperre ohne Wiederholung“. Der neue Code erkennt einen fehlenden Kopfabschluss, prüft Content-Length aber nur bei HTTP 200. In der lokalen Gegenprobe folgte auf einen 502-Kopf mit `Content-Length: nope` eine 404-Antwort. `abrufen` machte zwei Requests, meldete HTTP 404 und `nur_seite` ergab True. Dasselbe geschah bei widersprüchlichen Längenangaben. Erwartet waren ein Request und eine Domainsperre mit HTTP 502. `einmal_abrufen` blieb bei einem Request und meldete HTTP 502.",
+      "auswirkung": "Nach einer fehlerhaft gerahmten Serverantwort kann der Erneuerer dieselbe Seite erneut anfragen und die Domain nach einer 404-Antwort weiter abfragen.",
+      "vorschlag": "Vorhandene Längenangaben auch für Sperr- und Serverstatus validieren und Rahmenfehler mit dem gelesenen Status weiterreichen. Die Gegenprobe um ungültige und widersprüchliche Längenangaben ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-02",
+      "schwere": "schwer",
+      "titel": "Die Rohtextprüfung kann eine offene Vorlage hinter einem Kommentarende übersehen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 361,
+      "beleg": "Die Besitzerentscheidung verlangt „template vor dem Zustandsskript ergibt immer „kein Nachweis““. `_vorlauf_frei` sucht für einen Kommentar ausschließlich nach `-->`. Ein Browser beendet ihn auch bei `--!>`. In den Galaxus- und Saturn-Vorlagen übersprang die Rohtextprüfung dadurch einen für den Browser wirksamen `<template/>`-Starttag. Das einzige Zustandsskript lag im Browser innerhalb der offenen Vorlage. `bewerten` meldete trotzdem `erneuert` mit 202,54 € bzw. 219,99 €. Erwartet war `verworfen`.",
+      "auswirkung": "Ein inaktiver Seitenzustand kann weiterhin als Verkäufernächweis dienen und eine Preisübernahme auslösen.",
+      "vorschlag": "Den Vorlauf nach HTML-Tokenregeln auswerten oder bei mehrdeutigen Kommentargrenzen den Nachweis verwerfen. Beide Shop-Vorlagen als Regressionstest verwenden.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-03a",
+      "schwere": "schwer",
+      "titel": "Die Shopabfrage übernimmt einen Preis trotz ungeklärter Angebotsform derselben EAN",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 622,
+      "beleg": "Der Auftrag legt fest „Jede unklare Form ergibt keinen Preis (verworfen), nie einen falschen Preis oder ein falsches „entfällt“.“ In der Galaxus-Vorlage stand neben dem gültigen Produkt ein zweites Produkt mit derselben SKU und EAN und `offers: null`. `angebote_von` erzeugte dafür wie vorgesehen `[{}]`. Der Erneuerer verwarf die Seite und die Datenpflege meldete `als_preis_nutzbar: false`. `auswerten_seite` übersprang das ungeklärte Angebot und lieferte weiterhin 202,54 €. Erwartet war auch dort keine Preisübernahme.",
+      "auswirkung": "Die Shopabfrage kann einen Preis ausgeben, den der Erneuerer und die Datenpflege wegen derselben ungeklärten Angebotslage verwerfen.",
+      "vorschlag": "Ungeklärte Angebote passender EAN bei der Seitenauswertung berücksichtigen und die Gegenprobe mit zwei Produkten in allen drei Aufrufern absichern.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-03b",
+      "schwere": "schwer",
+      "titel": "Die Positivliste akzeptiert einen nicht exakt erlaubten Angebotstyp",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 166,
+      "beleg": "Die Positivliste verlangt „Typ genau `Offer` bzw. `http(s)://schema.org/Offer`“. `_genau_typ` benutzt `_schema_wert`, das Leerraum mit `.strip()` entfernt. Mit `\"@type\": \" Offer \"` in der Galaxus-Vorlage meldete der Erneuerer `erneuert` mit 202,54 €, die Shopabfrage lieferte denselben Preis und die Datenpflege meldete `als_preis_nutzbar: true`. Erwartet war eine ungeklärte Angebotsform.",
+      "auswirkung": "Ein Typwert außerhalb der beschlossenen Positivliste kann über alle drei Aufrufer zur Preisübernahme führen.",
+      "vorschlag": "Für Offer und AggregateOffer den ursprünglichen Typwert exakt mit den erlaubten Schreibweisen vergleichen. Typwerte mit führendem oder nachgestelltem Leerraum als Negativprobe aufnehmen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "N1-04",
+    "N1-05"
+  ],
+  "pruefgrenzen": "Nachprüfung am Commit ba51e5d5e9782d756942f201a87d15f875a22d20. Für alle fünf früheren Befunde war eine Fehlerklasse angegeben. Der unveränderte Unittest-Befehl scheiterte beim Import am fehlenden beschreibbaren Temp-Verzeichnis. Mit ausschließlich im Testprozess überbrückter Temp-Initialisierung liefen 141 Tests erfolgreich, darunter alle fünf neuen Regressionstests. Zwei Tests mit Temp-Verzeichnis blieben ausgelassen. Die Mutantenläufe wurden nicht wiederholt."
+}

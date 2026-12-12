@@ -55,7 +55,7 @@ class Daten(unittest.TestCase):
             self.assertEqual(q["automatisch"], p["ergebnis"] == "freigegeben", q["id"])
 
     def test_gesperrte_quellen_nur_link(self):
-        for qid in ("mediamarkt", "idealo"):
+        for qid in ("idealo", "medimax", "ep", "billiger", "coolblue"):   # MediaMarkt seit D34 freigegeben
             self.assertFalse(QUELLEN[qid]["automatisch"], qid)
 
     def test_heise_freigabe_mit_besitzerentscheid(self):
@@ -280,8 +280,10 @@ class Lauf(unittest.TestCase):
     ROBOTS = {"preisvergleich.heise.de": "User-agent: *\nDisallow: /redir/\n",
               "www.saturn.de": "User-Agent: *\nDisallow: /de/search\n",
               "www.alternate.de": "User-agent: *\nDisallow: /rest/\n",
-              "www.proshop.de": "User-agent: *\nDisallow: /Basket/\n"}
-    SEITEN = {"alternate": "alternate_lg65.html", "saturn": "saturn_s90h.html", "proshop": "proshop_ninja.html"}
+              "www.proshop.de": "User-agent: *\nDisallow: /Basket/\n",
+              "www.mediamarkt.de": "User-Agent: *\nDisallow: /de/search\n"}
+    SEITEN = {"alternate": "alternate_lg65.html", "saturn": "saturn_s90h.html", "proshop": "proshop_ninja.html",
+              "mediamarkt": "saturn_s90h.html"}   # D34: gleiche Plattform, Präfix im Seitenzustand angepasst
 
     def holen_fabrik(self, gesperrt=()):
         aufrufe = []
@@ -295,8 +297,10 @@ class Lauf(unittest.TestCase):
                 return self.ROBOTS[host]
             if host == "preisvergleich.heise.de":
                 return '<script>var x = {"offers": [{"raw_price": 9999.0, "merchant_name": "Teuer"}]};</script>'
-            qid = {"www.saturn.de": "saturn", "www.alternate.de": "alternate", "www.proshop.de": "proshop"}[host]
-            return vorlage(self.SEITEN[qid])
+            qid = {"www.saturn.de": "saturn", "www.alternate.de": "alternate", "www.proshop.de": "proshop",
+                   "www.mediamarkt.de": "mediamarkt"}[host]
+            text = vorlage(self.SEITEN[qid])
+            return text.replace("Saturn:de:", "Media:de:") if qid == "mediamarkt" else text
         return holen, aufrufe
 
     def modelle(self):
@@ -312,8 +316,9 @@ class Lauf(unittest.TestCase):
         self.assertEqual(m["lg_c6elb_65"]["quellen"]["idealo"]["status"], "nur Link")
         self.assertEqual(m["lg_c6elb_65"]["quellen"]["heise"]["status"], "kein gültiges Angebot")  # 9999 € > Korridor
         # keine nicht freigegebene Quelle abgerufen, robots.txt je Quelle einmal
-        self.assertFalse([u for u in aufrufe if "idealo" in u or "mediamarkt" in u])
-        self.assertEqual(sum(u.endswith("robots.txt") for u in aufrufe), 4)
+        self.assertFalse([u for u in aufrufe if "idealo" in u])
+        self.assertEqual(sum(u.endswith("robots.txt") for u in aufrufe), 5)   # D34: MediaMarkt dazu
+        self.assertEqual(m["sam_s90h_65"]["quellen"]["mediamarkt"]["angebote"][0]["haendler"], "MediaMarkt")
         self.assertEqual(erg["stand"], "2026-11-21T06:00:00+00:00")
 
     def test_sperre_gilt_fuer_ganzen_lauf(self):
@@ -518,9 +523,10 @@ class Runde2(unittest.TestCase):
                 q["automatisch"] = "false"
         self.assertTrue(any("true oder false" in f for f in s.pruefe_daten(quellen, list(MODELLE.values()))))
         aufrufe = []
-        erg = s.lauf(quellen, [MODELLE["lg_c6elb_65"]], holen=lambda u: aufrufe.append(u) or "User-agent: *\n", pause=0)
+        # D34: Modell mit fester MediaMarkt-URL (LG hat keine mehr)
+        erg = s.lauf(quellen, [MODELLE["sam_s90h_65"]], holen=lambda u: aufrufe.append(u) or "User-agent: *\n", pause=0)
         self.assertFalse([u for u in aufrufe if "mediamarkt" in u])
-        self.assertEqual(erg["modelle"]["lg_c6elb_65"]["quellen"]["mediamarkt"]["status"], "nur Link")
+        self.assertEqual(erg["modelle"]["sam_s90h_65"]["quellen"]["mediamarkt"]["status"], "nur Link")
 
     def test_d7_07_aehnliche_namen_ohne_alias_getrennt(self):
         a = lambda h, v: {"quelle": "heise", "haendler": h, "preis": 969, "versand": v, "gesamt": 969 + v}
@@ -1010,9 +1016,10 @@ class Runde8(unittest.TestCase):
         }
         for name, z in varianten.items():
             self.kein_nachweis(jsonld + zustand + z, name)
-        # Daten-Skripte und Kommentare zählen nicht als anderes Skript
-        self.nachweis(jsonld + zustand + '<script type="application/json">"__PRELOADED_STATE__"</script>'
-                      "<!-- <script>window.__PRELOADED_STATE__ = {}</script> -->", "passiv")
+        # R3-02 (Neuansatz): auch Daten-Skripte und Kommentare mit dem Merkmal verwerfen (Rohtext genau eine Fundstelle)
+        self.kein_nachweis(jsonld + zustand + '<script type="application/json">"__PRELOADED_STATE__"</script>', "daten")
+        self.kein_nachweis(jsonld + zustand + "<!-- <script>window.__PRELOADED_STATE__ = {}</script> -->", "kommentar")
+        self.nachweis(jsonld + zustand + '<script type="application/json">"anderes"</script><!-- x -->', "passiv")
 
     def test_d7_r8_04_einzelnes_cr_und_zeilentrenner(self):
         p = seite(produkt())
@@ -1032,6 +1039,309 @@ class Runde8(unittest.TestCase):
         for typ in ("text/not-ld+json", "application/ld+jsonx", "x-application/ld+json"):
             self.assertTrue(s.ist_challenge(f"<script type='{typ}'>{{}}</script>" + captcha, "text/html"), typ)
         self.assertFalse(s.ist_challenge("<script type=' Application/LD+JSON '>{}</script>" + captcha, "text/html"))
+
+
+class NeueQuellenD34(unittest.TestCase):
+    """D34 (03.12.2026): MediaMarkt über das MMS-Preisfeld (Präfix Media:de:), Galaxus über den Angebotstyp im
+    Seitenzustand (__NEXT_DATA__). Vorlage galaxus_ninja.html: gekürzte echte Seite vom 03.12.2026."""
+    # Galaxus führt die AF500 unter einer anderen EAN als das Pilotmodell; für die Auswertung ein Modell mit dieser EAN
+    m_gx = dict(MODELLE["af_ninja_af500"], eans=["0622356270366"])
+
+    def gx(self, text=None):
+        return s.auswerten_seite(text if text is not None else vorlage("galaxus_ninja.html"), self.m_gx,
+                                 QUELLEN["galaxus"], "L", "Z")
+
+    def test_freigaben(self):
+        for qid in ("mediamarkt", "galaxus"):
+            self.assertTrue(QUELLEN[qid]["automatisch"], qid)
+            self.assertEqual(QUELLEN[qid]["pruefung"]["datum"], "2026-12-03")
+        self.assertEqual(QUELLEN["mediamarkt"]["mms_praefix"], "Media:de:")
+        self.assertEqual(QUELLEN["galaxus"]["verkaeufer_nachweis"], "galaxus_angebotstyp")
+        for qid in ("medimax", "ep", "billiger", "coolblue"):
+            self.assertFalse(QUELLEN[qid]["automatisch"], qid)
+        self.assertIn("Scraping", QUELLEN["idealo"]["pruefung"]["agb"])
+
+    def test_mediamarkt_preisfeld_mit_eigenem_praefix(self):
+        text = vorlage("saturn_ninja.html").replace("Saturn:de:", "Media:de:")
+        g, _ = s.auswerten_seite(text, MODELLE["af_ninja_af500"], QUELLEN["mediamarkt"], "L", "Z")
+        self.assertEqual([(a["haendler"], a["gesamt"]) for a in g], [("MediaMarkt", 219.99)])
+        # Saturn-Präfix auf einer MediaMarkt-Quelle ist kein Nachweis
+        g, prot = s.auswerten_seite(vorlage("saturn_ninja.html"), MODELLE["af_ninja_af500"], QUELLEN["mediamarkt"], "L", "Z")
+        self.assertEqual(g, [])
+        self.assertIn("Verkäufer fehlt oder nicht belegt", [p["grund"] for p in prot])
+
+    def test_galaxus_eigenangebot(self):
+        g, _ = self.gx()
+        self.assertEqual([(a["haendler"], a["preis"], a["versand"], a["gesamt"]) for a in g], [("Galaxus", 202.54, None, None)])
+
+    def test_galaxus_ean_des_pilotmodells_passt_nicht(self):
+        g, prot = s.auswerten_seite(vorlage("galaxus_ninja.html"), MODELLE["af_ninja_af500"], QUELLEN["galaxus"], "L", "Z")
+        self.assertEqual(g, [])
+        self.assertTrue(prot[0]["grund"].startswith("EAN passt nicht"))
+
+    def test_galaxus_marktplatz_und_refurbished_verworfen(self):
+        for typ in ("MARKETPLACE", "REFURBISHED"):
+            g, prot = self.gx(vorlage("galaxus_ninja.html").replace('"shopOfferType":"RETAIL","id":"T2705624"',
+                                                                     f'"shopOfferType":"{typ}","id":"T2705624"'))
+            self.assertEqual(g, [], typ)
+            self.assertIn(f"Angebot nicht vom Shop ({typ}, Seitenzustand)", [p["grund"] for p in prot])
+
+    def test_galaxus_preis_abweichend(self):
+        g, prot = self.gx(vorlage("galaxus_ninja.html").replace('"amountInclusive":202.54', '"amountInclusive":182.28'))
+        self.assertEqual(g, [])
+        self.assertTrue(any("passt nicht zum JSON-LD" in p["grund"] for p in prot), prot)
+
+    def test_galaxus_kein_eindeutiger_nachweis(self):
+        t = vorlage("galaxus_ninja.html")
+        zustand = t[t.index('<script id="__NEXT_DATA__"'):t.index("</body>")]
+        varianten = {
+            "ohne_zustand": t.replace(zustand, ""),
+            "zwei_zustaende": t.replace(zustand, zustand + zustand),
+            # nur ein Objekt des Artikels widerspricht (Variante mit anderem Typ bzw. Preis)
+            "widerspruch_typ": t.replace('"shopOfferType":"RETAIL","id":"T2705624"}}}', '"shopOfferType":"MARKETPLACE","id":"T2705624"}}}', 1),
+            "widerspruch_preis": t.replace('"amountInclusive":202.54,"currency":"EUR","amountExclusive":170.2}', '"amountInclusive":199,"currency":"EUR","amountExclusive":170.2}', 1),
+            "doppelter_schluessel": t.replace('"databaseId":37855289,"gtin"', '"databaseId":37855289,"databaseId":37855289,"gtin"'),
+            "ohne_waehrung": t.replace('"currency":"EUR","amountExclusive":170.2,"__typename"', '"currency":"CHF","amountExclusive":170.2,"__typename"'),
+            "nur_angebot_ohne_preis": t.replace('"price":{"amountInclusive":202.54,"currency":"EUR","amountExclusive":170.2,"__typename":"VatMoney"},', ""),
+            "anderer_typ_attribut": t.replace('type="application/json"', 'type="text/javascript"'),
+            "attribut_doppelt": t.replace('<script id="__NEXT_DATA__"', '<script id="__NEXT_DATA__" id="x"'),
+            "unvollstaendig": t.replace("}}}}}}}}</script>", "}}}}}}}</script>"),
+        }
+        for name, text in varianten.items():
+            self.assertNotEqual(text, t, name)
+            self.assertIsNone(s.galaxus_angebot(text, "37855289"), name)
+            g, prot = self.gx(text)
+            self.assertEqual(g, [], name)
+
+    def test_galaxus_sku_und_databaseid_streng(self):
+        t = vorlage("galaxus_ninja.html")
+        for sku in (None, "", "37855289 ", "0x1", "１２", 37855289):
+            self.assertIsNone(s.galaxus_angebot(t, sku), repr(sku))
+        self.assertIsNone(s.galaxus_angebot(t.replace('"databaseId":37855289', '"databaseId":"37855289"'), "37855289"))
+        self.assertIsNone(s.galaxus_angebot(t.replace('"databaseId":37855289', '"databaseId":true'), "1"))
+        self.assertEqual(s.galaxus_angebot(t, "46702185"), ("RETAIL", 219.0))
+
+    def test_galaxus_vorlage_unverdaechtig(self):
+        self.assertFalse(s.ist_challenge(vorlage("galaxus_ninja.html"), "text/html"))
+
+
+class D36Abruf(unittest.TestCase):
+    """Codex r1 Preis-Erneuerer (03.12.2026): Budget je Request (D36-01), Sperrstatus bei unklarem Rahmen (D36-02),
+    leeres Query (D36-06). Lokaler Server, kein Netz."""
+
+    def setUp(self):
+        import http.server
+        import threading
+        self.treffer = []
+        treffer = self.treffer
+        self.stopp = stopp = threading.Event()
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                treffer.append(self.path)
+                if self.path == "/fuenfhundert":
+                    self.send_response(500)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                if self.path.startswith("/eof_"):   # N1-01: Status und eine Kopfzeile, dann Verbindungsende ohne Leerzeile
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    self.wfile.write(b"HTTP/1.1 %s X\r\nX-A: 1\r\n" % self.path[-3:].encode())
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return
+                if self.path in ("/kurz_502", "/chunk_502", "/kopfzeile_502"):   # Codex n3: Rahmenfehler nach 502
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    roh = {"/kurz_502": b"HTTP/1.1 502 X\r\nContent-Length: 9\r\n\r\nA",
+                           "/chunk_502": b"HTTP/1.1 502 X\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nAB",
+                           "/kopfzeile_502": b"HTTP/1.1 502 X\r\nContent-Length : nope\r\n\r\n"}[self.path]
+                    self.wfile.write(roh)
+                    self.wfile.flush()
+                    self.close_connection = True
+                    return
+                if self.path.startswith("/laenge_"):   # N1-01 (n2): ungültige oder widersprüchliche Längenangabe
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    art, status = self.path.split("_")[1:3]
+                    self.send_response(int(status))
+                    for wert in {"nope": ["nope"], "zwei": ["0", "7"], "gleich": ["0", "0"], "leer": [""]}[art]:
+                        self.send_header("Content-Length", wert)
+                    self.end_headers()
+                    self.close_connection = True
+                    return
+                if self.path.startswith("/stillstand_"):   # R3-01: Status gelesen, dann bleibt der Kopf stehen
+                    if len(treffer) > 1:   # eine Wiederholung bekäme eine harmlose 404
+                        self.send_response(404)
+                        self.send_header("Content-Length", "0")
+                        self.end_headers()
+                        return
+                    self.wfile.write(b"HTTP/1.1 %s X\r\nX-A: 1\r\n" % self.path[-3:].encode())
+                    self.wfile.flush()
+                    stopp.wait(2)
+                    self.close_connection = True
+                    return
+                if self.path in ("/429_kopf", "/404_kopf"):   # R2: Headerparser scheitert nach gelesenem Status
+                    self.send_response(int(self.path[1:4]))
+                    for i in range(101):
+                        self.send_header(f"X-K{i}", "1")
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                status = {"/429_gzip": 429, "/403_gzip": 403, "/404_gzip": 404, "/502_gzip": 502}[self.path]
+                self.send_response(status)
+                self.send_header("Transfer-Encoding", "gzip, chunked")   # unklarer Rahmen
+                self.end_headers()
+                self.wfile.write(b"0\r\n\r\n")
+                self.close_connection = True
+
+            def log_message(self, *a):
+                pass
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)   # R3-01: Wiederholung parallel bedienen
+        self.srv.daemon_threads = True
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.basis = "http://127.0.0.1:%d" % self.srv.server_address[1]
+        self.alt = (os.environ.get("no_proxy"), s.PAUSE, s.TIMEOUT)
+        os.environ["no_proxy"] = "127.0.0.1"
+        s.PAUSE = 0.01
+        s.TIMEOUT = 0.5
+
+    def tearDown(self):
+        self.stopp.set()
+        s.TIMEOUT = self.alt[2]
+        self.srv.shutdown()
+        self.srv.server_close()
+        if self.alt[0] is None:
+            os.environ.pop("no_proxy", None)
+        else:
+            os.environ["no_proxy"] = self.alt[0]
+        s.PAUSE = self.alt[1]
+
+    def test_d36_01_vor_versuch_je_request(self):
+        import preis_erneuern as pe
+        zaehler = []
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            s.abrufen(self.basis + "/fuenfhundert", vor_versuch=lambda: zaehler.append(1))
+        self.assertEqual((len(zaehler), len(self.treffer)), (1, 1))       # Codex n3: 5xx nie wiederholt …
+        self.assertFalse(pe.nur_seite(str(k.exception)), str(k.exception))  # … und sperrt die Domain
+        # Wiederholung gibt es nur noch bei Netzfehlern ohne gelesenen Status (geschlossener Port): beide gezählt
+        import socket
+        with socket.socket() as frei:
+            frei.bind(("127.0.0.1", 0))
+            zu = "http://127.0.0.1:%d/" % frei.getsockname()[1]
+        zaehler.clear()
+        with self.assertRaises(s.NichtAbrufbar):
+            s.abrufen(zu, vor_versuch=lambda: zaehler.append(1))
+        self.assertEqual(len(zaehler), 2)
+
+        class Halt(s.NichtAbrufbar):
+            pass
+        rest = [1]
+
+        def nur_einer():
+            if not rest:
+                raise Halt("Budget")
+            rest.pop()
+        with self.assertRaises(Halt):
+            s.abrufen(zu, vor_versuch=nur_einer)                           # Wiederholung ohne Budget: kein Request
+
+    def test_d36_02_sperrstatus_mit_unklarem_rahmen(self):
+        import preis_erneuern as pe
+        for pfad, sperrt in (("/429_gzip", True), ("/403_gzip", True), ("/502_gzip", True), ("/404_gzip", False),
+                             ("/429_kopf", True), ("/404_kopf", False)):
+            with self.subTest(pfad=pfad):
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + pfad)
+                self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+
+    def test_r3_01_stillstand_nach_sperrstatus(self):
+        import preis_erneuern as pe
+        for status, sperrt, anzahl in (("429", True, 1), ("503", True, 1), ("403", True, 1), ("404", False, 2)):
+            with self.subTest(status=status):
+                self.treffer.clear()
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + "/stillstand_" + status)
+                self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+                self.assertEqual(len(self.treffer), anzahl, self.treffer)   # Sperre: keine Wiederholung
+
+    def test_n1_01_kopf_ohne_abschluss(self):
+        import preis_erneuern as pe
+        for status, sperrt in (("502", True), ("500", True), ("429", True), ("503", True), ("404", False), ("200", False)):
+            with self.subTest(status=status):
+                self.treffer.clear()
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + "/eof_" + status)
+                self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+                self.assertEqual(len(self.treffer), 1, self.treffer)   # Rahmen unklar: keine Wiederholung
+        sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
+        import abruf
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            abruf.einmal_abrufen(self.basis + "/eof_502")
+        self.assertIn("HTTP 502", str(k.exception))
+
+    def test_n2_01_laenge_bei_jedem_status(self):
+        import preis_erneuern as pe
+        for art in ("nope", "zwei", "gleich", "leer"):
+            for status, sperrt in (("502", True), ("500", True), ("429", True), ("404", False), ("200", False)):
+                with self.subTest(art=art, status=status):
+                    self.treffer.clear()
+                    with self.assertRaises(s.NichtAbrufbar) as k:
+                        s.abrufen(self.basis + f"/laenge_{art}_{status}")
+                    self.assertEqual(pe.nur_seite(str(k.exception)), not sperrt, str(k.exception))
+                    if sperrt:
+                        self.assertIn("HTTP " + status, str(k.exception))
+                    self.assertEqual(len(self.treffer), 1, self.treffer)   # keine Wiederholung
+        sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
+        import abruf
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            abruf.einmal_abrufen(self.basis + "/laenge_nope_502")
+        self.assertIn("HTTP 502", str(k.exception))
+        # Codex n3: auch 500 mit gültiger Länge wird nicht mehr wiederholt und sperrt
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            s.abrufen(self.basis + "/fuenfhundert")
+        self.assertEqual(len(self.treffer), 1)
+        self.assertFalse(pe.nur_seite(str(k.exception)))
+
+    def test_n3_01_fuenfhundert_nie_wiederholt(self):
+        import preis_erneuern as pe
+        for pfad in ("/kurz_502", "/chunk_502", "/kopfzeile_502", "/fuenfhundert", "/laenge_nope_502"):
+            with self.subTest(pfad=pfad):
+                self.treffer.clear()
+                with self.assertRaises(s.NichtAbrufbar) as k:
+                    s.abrufen(self.basis + pfad)
+                self.assertFalse(pe.nur_seite(str(k.exception)), str(k.exception))   # Domain gesperrt
+                self.assertRegex(str(k.exception), r"^HTTP 50[02]")
+                self.assertEqual(len(self.treffer), 1, self.treffer)                 # keine Wiederholung
+
+    def test_r3_01_datenpflege_stillstand(self):
+        sys.path.insert(0, os.path.join(WURZEL, "werkzeuge", "datenpflege"))
+        import abruf
+        self.treffer.clear()
+        with self.assertRaises(s.NichtAbrufbar) as k:
+            abruf.einmal_abrufen(self.basis + "/stillstand_429")
+        self.assertIn("HTTP 429", str(k.exception))
+
+    def test_d36_06_leeres_query(self):
+        rp = s.urllib.robotparser.RobotFileParser()
+        rp.parse(["User-agent: *", "Allow: /"])
+        q = {"domain": "www.alternate.de"}
+        self.assertEqual(s.url_erlaubt("https://www.alternate.de/p/1", q, rp), (True, ""))
+        for url in ("https://www.alternate.de/p/1?", "https://www.alternate.de/p/1?a=1", "https://www.alternate.de/p?/1",
+                    "https://www.alternate.de/p/1#", "https://www.alternate.de/p/1#x", "https://www.alternate.de/p/1?#"):
+            self.assertFalse(s.url_erlaubt(url, q, rp)[0], url)
 
 
 if __name__ == "__main__":

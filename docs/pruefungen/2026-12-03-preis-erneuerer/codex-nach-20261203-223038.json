@@ -1,0 +1,99 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Am Commit f1ced378974d6455d7af791960767b6fe4b80d96 sind D36-01 und D36-07 geschlossen. Die Nachprüfung hat weiterhin blockierende Fehler bei der Domainsperre, der Angebotsbewertung, dem Galaxus-Seitenzustand und der Preisüberlagerung gefunden. Die Datenbankprüfung meldete Fehler 0.",
+  "befunde": [
+    {
+      "id": "D36-02",
+      "schwere": "schwer",
+      "titel": "Fehler beim Einlesen der Header verdecken einen gelesenen Sperrstatus",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 725,
+      "beleg": "Das Fertigkriterium lautet „401/403/429/503/Challenge sperren die Domain für den Lauf“. In der Gegenprobe mit HTTP 429 und 101 Headerzeilen war der Status bereits 429, als super().begin() eine HTTPException ohne Status auslöste. abrufen() meldete in Zeile 817 „Antwort unvollständig oder Rahmen unklar (HTTPException)“. nur_seite() stufte das als Seitenfehler ein.",
+      "auswirkung": "Der Erneuerungslauf kann nach einem bereits gelesenen HTTP 429 weitere Anfragen an dieselbe Domain senden.",
+      "vorschlag": "Den bereits gelesenen Status auch bei Headerfehlern aus super().begin() weiterreichen. Die vorhandene Rahmenprobe um eine Ausnahme aus dem Headerparser ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-03",
+      "schwere": "schwer",
+      "titel": "Fremder Zustandswert löst einen Entfall aus",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 452,
+      "beleg": "Das Fertigkriterium lautet „‚entfällt‘ nur bei eindeutig ausverkauft/Marktplatz/gebraucht“. In der Alternate-Testvorlage genügt itemCondition: https://example.org/UsedCondition für entfaellt. _endung() entfernt in Zeile 200 den Namensraum. Der verbleibende Text UsedCondition setzt in Zeile 495 das Entfallmerkmal.",
+      "auswirkung": "Ein unbekannter Zustandswert mit passendem URL-Ende kann einen gültigen Finder-Preis ausblenden.",
+      "vorschlag": "Für Entfallmerkmale nur die unterstützten Kurzwerte und vollständigen Schema.org-Werte anerkennen. Fremde Namensräume als ungeklärt behandeln und auch bei availability testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-04",
+      "schwere": "schwer",
+      "titel": "Unaufgelöste Alternative derselben EAN wird vor der Prüfung verworfen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 172,
+      "beleg": "Das Fertigkriterium lautet „alles Unklare → verworfen, alter Preis bleibt“. In der Alternate-Testvorlage enthielt das Product neben dem gültigen Angebot ein AggregateOffer mit einer unaufgelösten Angebotsreferenz in offers. angebote_von() filterte die Referenz aus. bewerten() zählte kein ungeklärtes Angebot und lieferte in der Gegenprobe erneuert mit 1599 €.",
+      "auswirkung": "Ein Preis kann trotz eines weiteren, ungeklärten Angebots zum selben Produkt veröffentlicht werden.",
+      "vorschlag": "Nicht auflösbare Einträge eines vorhandenen offers-Feldes an die Auswertung als ungeklärt weitergeben. Den Fall mit einem gültigen Angebot daneben testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D34-01",
+      "schwere": "schwer",
+      "titel": "Galaxus akzeptiert einen HTML-Kommentar als Seitenzustand",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 400,
+      "beleg": "daten/quellen.json:120 verlangt „Eigenes Angebot nur, wenn der Seitenzustand (__NEXT_DATA__) für den Artikel (databaseId = sku) shopOfferType RETAIL und denselben Preis zeigt.“ In der Gegenprobe wurde das einzige __NEXT_DATA__-Skript der Galaxus-Testvorlage in einen HTML-Kommentar verschoben. Die Suche im HTML-Rohtext erkannte es weiterhin. Ebenso genügte data-id statt id. Beide Varianten ergaben erneuert mit 202,54 €.",
+      "auswirkung": "Der Preis-Erneuerer und der Datenpflege-Hinweis akzeptieren ein Galaxus-Angebot ohne den vorgeschriebenen Seitenzustand.",
+      "vorschlag": "Nur tatsächliche Skriptelemente mit den exakten Attributen id und type als Nachweis auswerten. Kommentar und data-id als Negativproben ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "R2-01",
+      "schwere": "mittel",
+      "titel": "Galaxus übersieht einen widersprechenden zweiten Verkäufernamen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 218,
+      "beleg": "Die Korrektur zu D34-01 sieht vor, dass ein fremder JSON-LD-Verkäufer das Angebot verwirft. In der Galaxus-Testvorlage ergab seller mit den Namen Galaxus und Fremd in dieser Reihenfolge weiterhin erneuert mit 202,54 €. verkaeufer_von() gibt nur den ersten Listeneintrag an die neue Prüfung weiter.",
+      "auswirkung": "Preis-Erneuerer und Datenpflege-Hinweis akzeptieren das Angebot trotz widersprüchlicher Verkäuferangabe.",
+      "vorschlag": "Alle angegebenen Verkäufer prüfen und einen Namen außerhalb der Positivliste als Widerspruch behandeln.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-05",
+      "schwere": "schwer",
+      "titel": "Preisüberlagerung akzeptiert einen ungültigen Dateistand",
+      "datei": "app/finder/bewertung.js",
+      "zeile": 482,
+      "beleg": "Das Fertigkriterium lautet „ungültige Einträge ändern nichts“. Die Korrekturtabelle verlangt datumOk für alle Datumsfelder. Im Node-Gegencheck ergab eine Datei mit stand 2026-02-30 und einem gültig datierten Entfall-Eintrag den Rückgabewert 1 und löschte den Basispreis. Die Eingangsprüfung liest den Dateistand nicht. Ein regulärer Preiseintrag mit einem zusätzlichen unbekannten Schlüssel wurde ebenfalls angewendet.",
+      "auswirkung": "Eine fehlerhafte Preisdatei kann im Finder einen Preis ändern oder ausblenden.",
+      "vorschlag": "Den Dateistand vor der Überlagerung prüfen und die erlaubte Schlüsselliste für reguläre Preiseinträge erzwingen. Beide Fälle in die Node-Probe aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-06",
+      "schwere": "mittel",
+      "titel": "url_erlaubt akzeptiert weiterhin einen leeren Fragmenttrenner",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 864,
+      "beleg": "Die Klassenfrage umfasst leere Trenner in url_erlaubt und url_pruefen. In der Gegenprobe mit erlaubenden robots-Regeln lieferte url_erlaubt für eine Alternate-Produkt-URL mit abschließendem # den Wert (True, ''). url_pruefen weist dieselbe URL in Zeile 114 ab. Die Shopabfrage ruft url_erlaubt auch direkt auf, etwa in Zeile 944.",
+      "auswirkung": "Die beiden URL-Prüfpfade wenden die Vorgabe für Produkt-URLs mit leerem Fragment unterschiedlich an.",
+      "vorschlag": "Beide leeren Trenner in der gemeinsamen URL-Prüfung abweisen und die isolierten Fälle mit ? und # testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D34-02",
+      "schwere": "mittel",
+      "titel": "Datenpflege meldet einen Preis trotz ungeklärter Angebotsreferenz als nutzbar",
+      "datei": "werkzeuge/datenpflege/abruf.py",
+      "zeile": 460,
+      "beleg": "Laut Korrekturtabelle müssen alle Angebote des Artikels die Prüfung bestehen. In der Galaxus-Testvorlage blieb als_preis_nutzbar mit einer zusätzlichen unaufgelösten Referenz in AggregateOffer.offers auf true, und gruende blieb leer. _angebot_nutzbar() prüft nur die Einträge, die angebote_von() durchlässt.",
+      "auswirkung": "Die Datenpflege kann einen Preis als geprüft übernehmen, obwohl ein weiteres Angebot zur SKU ungeklärt ist.",
+      "vorschlag": "Die Kennzeichnung unaufgelöster Angebote aus D36-04 auch im Datenpflege-Hinweis auswerten und dort als Ablehnungsgrund ausgeben.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "D36-01 – robots.txt, Produktseite und Wiederholung verwenden dasselbe Budget je Domain. Der 250. Request ist zulässig, die anschließende Wiederholung wird vor dem Senden abgebrochen. --zeige mit Datei liest lokal, --zeige ohne Datei nutzt lauf().",
+    "D36-07 – Der fehlende Produktbestand erzeugt einen Fehler. Die Schranke lehnt einen leeren Export ohne Produktdaten ab und akzeptiert ihn bei gültiger Grundlage."
+  ],
+  "pruefgrenzen": "Alle neun beauftragten Befunde haben eine benannte Fehlerklasse. Die übrige Anwendung war außerhalb der Nachprüfung. 17 gezielte Python-Tests und die gezielte Node-Probe zu D36-05 waren grün. Für die Python-Teilprüfung wurden die temporären Verzeichniszugriffe beim Import im Prozess ersetzt. Die vollständige Python-Suite scheiterte beim Import am fehlenden beschreibbaren Temp-Verzeichnis. Der vollständige Node-Lauf ergab 65 bestandene Tests und fünf EPERM-Fehler beim Anlegen von Temp-Verzeichnissen. Die Mutantenprobe wurde anhand der angegebenen Tests eingeordnet und nicht erneut ausgeführt."
+}

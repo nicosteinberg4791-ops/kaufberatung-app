@@ -3,6 +3,7 @@
 
     python -I werkzeuge/datenbank.py pruefen [--gegen [<commit>]] [datei.json …]   # ohne Datei: alle daten/produkte/*.json
     python -I werkzeuge/datenbank.py bauen <ziel.json> [--herkunft <commit>]   # prüft alles, schreibt kompakte App-Daten
+    python -I werkzeuge/datenbank.py pruefen-preise <finder-preise.json>   # D36: Schranke für den Preis-Erneuerer
     (--herkunft: 40-stelliger Commit, aus dem gebaut wird; werkzeuge/herkunft.py entscheidet damit über das Ersetzen)
     (--gegen: Freigabeschranke der Gewichtsfassung, Entwurf §9.3. Mit Commit: Referenz ist dessen Schema. Ohne Wert:
      Referenz ist die herkunft der Online-finder-daten.json auf gh-pages (git ls-remote, nie ein vorhandener Ref).)
@@ -32,7 +33,8 @@ TEST_SCHLUESSEL = {"url", "titel"}   # F-01: Testberichte nur als Link, keine ü
 # F-07: Positivliste der Preisquellen. Shops: Domain muss in daten/quellen.json mit automatisch: true stehen (Händlername
 # = Name dort). Herstellershops: nur für Modelle genau dieses Herstellers. Neue Einträge nur hier im Code (Prüfung nötig);
 # die Datenpflege-Routine darf nur daten/produkte/*.json ändern und kann die Liste nicht erweitern.
-PREIS_SHOPS = ("www.saturn.de", "www.alternate.de", "www.proshop.de")
+PREIS_SHOPS = ("www.saturn.de", "www.alternate.de", "www.proshop.de",
+               "www.mediamarkt.de", "www.galaxus.de")   # D34 (03.12.2026): MediaMarkt, Galaxus nach Quellenprüfung
 HERSTELLERSHOPS = {
     "samsung": {"www.samsung.com"}, "lg": {"www.lg.com"}, "ecovacs": {"www.ecovacs.com"}, "sonos": {"www.sonos.com"},
     "bosch": {"www.bosch-home.com"}, "shark": {"www.sharkninja.de"}, "ninja": {"www.sharkninja.de"}, "bose": {"www.bose.de"},
@@ -41,6 +43,11 @@ HERSTELLERSHOPS = {
     "kitchenaid": {"www.kitchenaid.de"}, "ankarsrum": {"www.ankarsrum.com"},
 }
 PERSOENLICH = [re.compile(p, re.I) for p in (r"[\w.+-]+@[\w-]+\.[\w.]+", r"[a-z]:\\\\users\\\\", r"/users/[a-z]", r"github\.com/[a-z0-9-]+/")]
+# D36: finder-preise.json des Preis-Erneuerers (werkzeuge/preis_erneuern.py). Korridor bezogen auf den Datenpflege-Preis
+# der Variante (nie auf einen früheren Erneuerer-Preis, sonst wandert er); „entfaellt“ blendet den Preis in der App aus.
+PREISDATEI_SCHLUESSEL = {"stand", "preise"}
+ENTFAELLT_SCHLUESSEL = {"entfaellt", "stand"}
+KORRIDOR = (0.5, 1.5)
 
 
 KATEGORIE_SCHLUESSEL = {"id", "name", "felder", "fragen", "gewichte_version", "testquelle"}   # §2.2: Positivliste
@@ -668,6 +675,8 @@ def alle_pruefen(dateien=None):
     if fehler:   # ein ungültiges Schema (P2a-1): keine Produktprüfung auf unsicherer Grundlage
         return [], fehler, []
     pfade = [Path(p) for p in dateien] if dateien else sorted(PRODUKTE.glob("*.json"))
+    if not pfade:   # D36-07: leere Grundlage ist kein gültiger Stand
+        return [], [f"keine Produktdateien in {PRODUKTE.name}/"], []
     gesperrt = frozenset(nur_link_domains())
     shops = preis_shops()
     for p in pfade:
@@ -675,6 +684,72 @@ def alle_pruefen(dateien=None):
         if d:
             daten.append(d)
     return daten, fehler, warnungen
+
+
+def im_korridor(eur, basis):
+    """D36: neuer Preis höchstens 50 % unter und 50 % über dem Datenpflege-Preis (schützt vor Zubehör-/Bundle-Preisen)."""
+    return KORRIDOR[0] * basis <= eur <= KORRIDOR[1] * basis
+
+
+def preise_datei_fehler(text, daten, shops):
+    """D36, Plan §2.5: Fehlerliste für finder-preise.json (leer = ok). daten = geprüfte Produktdaten (alle_pruefen),
+    shops = preis_shops(). Jeder Eintrag gehört zu einer vorhandenen Variante, deren Datenpflege-Preis auf einem
+    freigegebenen Shop liegt (Stufe 1, keine Herstellershops); ein Preis behält genau deren URL und Händler und liegt im
+    Korridor; „entfaellt“ hat genau {entfaellt: true, stand}."""
+    fehler = []
+    if not daten:   # D36-07: ohne geprüfte Produktdaten ist nichts belegt
+        fehler.append("keine geprüften Produktdaten (daten/produkte leer oder fehlerhaft)")
+    for m in PERSOENLICH:
+        if m.search(text):
+            fehler.append(f"mögliche persönliche Angabe/Pfad ({m.pattern})")
+    try:
+        d = json_streng(text)
+    except ValueError as e:
+        return fehler + [f"kein strenges JSON ({e})"]
+    if not isinstance(d, dict) or set(d) != PREISDATEI_SCHLUESSEL:
+        return fehler + ["Datei braucht genau die Schlüssel stand und preise"]
+    preise = d["preise"]
+    if not isinstance(preise, dict):
+        return fehler + ["preise muss ein Objekt sein"]
+    if not (ist_datum(d["stand"]) or (d["stand"] is None and not preise)):
+        fehler.append("stand fehlt oder ungültig (Datum, nicht in der Zukunft)")
+    varianten = {v.get("id"): (m, v) for dat in daten for m in dat.get("modelle", []) for v in m.get("varianten", [])}
+    for vid, e in preise.items():
+        wo = f"preise/{vid}"
+        if vid not in varianten:
+            fehler.append(f"{wo}: Variante gibt es in daten/produkte nicht")
+            continue
+        m, v = varianten[vid]
+        basis = v.get("preis")
+        if not isinstance(e, dict):
+            fehler.append(f"{wo}: Eintrag muss ein Objekt sein")
+            continue
+        if not isinstance(basis, dict) or kanon_host(basis.get("url", "")) not in shops:
+            fehler.append(f"{wo}: Variante ohne Datenpflege-Preis auf einem freigegebenen Shop (Stufe 1)")
+            continue
+        if "entfaellt" in e:
+            if set(e) != ENTFAELLT_SCHLUESSEL or e["entfaellt"] is not True or not ist_datum(e["stand"]):
+                fehler.append(f"{wo}: entfällt-Eintrag braucht genau entfaellt: true und stand")
+            continue
+        for s in sorted(set(e) ^ PREIS_SCHLUESSEL):
+            fehler.append(f"{wo}: Schlüssel {s!r} {'fehlt' if s in PREIS_SCHLUESSEL else 'unbekannt'}")
+        eur = e.get("eur")
+        eur_ok = isinstance(eur, (int, float)) and not isinstance(eur, bool) and math.isfinite(eur) and 1 <= eur <= 100000
+        if not eur_ok:
+            fehler.append(f"{wo}: eur muss eine Zahl 1–100000 sein")
+        if not isinstance(e.get("haendler"), str):
+            fehler.append(f"{wo}: haendler fehlt")
+        if not ist_datum(e.get("stand")):
+            fehler.append(f"{wo}: stand fehlt oder ungültig (Datum, nicht in der Zukunft)")
+        if e.get("url") != basis.get("url"):
+            fehler.append(f"{wo}: url weicht von der preis.url der Datenpflege ab (keine neuen Adressen)")
+        elif isinstance(e.get("haendler"), str):
+            grund = preisquelle_fehler(e, m.get("hersteller"), shops)
+            if grund:
+                fehler.append(f"{wo}: {grund}")
+        if eur_ok and isinstance(basis.get("eur"), (int, float)) and not im_korridor(eur, basis["eur"]):
+            fehler.append(f"{wo}: {eur} € außerhalb Korridor {KORRIDOR[0]}–{KORRIDOR[1]} × {basis['eur']} €")
+    return fehler
 
 
 def bauen(ziel, herkunft=None):
@@ -730,9 +805,25 @@ def bauen(ziel, herkunft=None):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    if len(sys.argv) < 2 or sys.argv[1] not in ("pruefen", "bauen"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("pruefen", "bauen", "pruefen-preise"):
         print(__doc__)
         return 2
+    if sys.argv[1] == "pruefen-preise":   # D36: Schranke für finder-preise.json (Preis-Erneuerer)
+        if len(sys.argv) != 3:
+            print("Aufruf: pruefen-preise <finder-preise.json>")
+            return 2
+        daten, fehler, _ = alle_pruefen()
+        if not fehler:
+            try:
+                text = Path(sys.argv[2]).read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError) as e:
+                fehler = [f"{Path(sys.argv[2]).name}: nicht lesbar ({e})"]
+            else:
+                fehler = preise_datei_fehler(text, daten, preis_shops())
+        for f in fehler:
+            print("FEHLER ", f)
+        print(f"finder-preise · Fehler {len(fehler)}")
+        return 1 if fehler else 0
     if sys.argv[1] == "bauen":
         a = sys.argv[2:]
         if len(a) not in (1, 3) or (len(a) == 3 and a[1] != "--herkunft"):

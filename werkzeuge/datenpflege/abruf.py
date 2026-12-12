@@ -277,6 +277,11 @@ def einmal_abrufen(url):
         if 300 <= e.code < 400:
             raise sa.Weitergeleitet(f"Weiterleitung (HTTP {e.code}) auf {str(e.headers.get('Location') or '?')[:120]}")
         raise sa.NichtAbrufbar(f"HTTP {e.code}")
+    except sa.http.client.HTTPException as e:   # R3-01: unklarer Rahmen; gelesener Sperrstatus bleibt eine Sperre
+        st = getattr(e, "status", None)
+        if isinstance(st, int) and (st in sa.SPERR_STATUS or st >= 500):
+            raise sa.NichtAbrufbar(f"HTTP {st} (Rahmen unklar)")
+        raise sa.NichtAbrufbar(f"Antwort unvollständig oder Rahmen unklar ({type(e).__name__})")
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise sa.NichtAbrufbar(f"Netzfehler: {getattr(e, 'reason', e)}")
     if sa.ist_challenge(text, typ):
@@ -450,6 +455,53 @@ def sichtbarer_text(t):
     return re.sub(r"\s+", " ", html.unescape(t)).strip()
 
 
+def _angebot_nutzbar(text, quelle, sku):
+    """D34-02: Hinweis „als_preis_nutzbar“ nur aus vollständig geprüften Angeboten (shopabfrage.pruefe_angebot: Neuware,
+    InStock, EUR, Verkäufernachweis über den Seitenzustand), ohne Korridor (die Datenpflege setzt den Preis erst).
+    Rückgabe (nutzbar, gruende): nutzbar nur, wenn es zum Artikel (sku) Angebote gibt, alle gültig sind und genau ein
+    Preis bleibt."""
+    alle = [p for b in sa.jsonld_bloecke(text) for p in sa.produkte(b)]
+    # Codex n3 (N1-03a): auch Produkte ohne bzw. mit anderer SKU, deren EAN zum SKU-Artikel passt (wie Erneuerer und
+    # Shopabfrage, die nach EAN zuordnen); ein ungeklärtes Angebot dort macht den Preis nicht nutzbar
+    ziel = set().union(*(sa.eans(p) for p in alle if str(p.get("sku")) == sku))
+    # Codex n4 (N1-03a): jedes Angebot mit der SKU seines eigenen Produkts prüfen (der Verkäufernachweis über den
+    # Seitenzustand hängt an der SKU); ein Produkt ohne SKU hat keinen Nachweis und ist damit nicht nutzbar
+    erg = [sa.pruefe_angebot(o, {"korridor": [0, math.inf]}, quelle, text, str(p.get("sku") or ""))
+           for p in alle if str(p.get("sku")) == sku or sa.eans(p) & ziel
+           for o in sa.angebote_von(p)]
+    preise = {round(d["preis"], 2) for ok, _, d in erg if ok}
+    nutzbar = bool(erg) and all(ok for ok, _, _ in erg) and len(preise) == 1
+    return nutzbar, sorted({g for ok, g, _ in erg if not ok})
+
+
+def eigenes_angebot(text, url):
+    """Datenpflege-Hinweise zum eigenen Angebot von Saturn/MediaMarkt (Preisfeld) und Galaxus (Seitenzustand, D34).
+    Rückgabe: {"saturn_eigenes_angebot": …} bzw. {"galaxus_eigenes_angebot": …} oder {}."""
+    t = urllib.parse.urlsplit(url)
+    quellen = {q["domain"]: q for q in sa.lade(sa.QUELLEN)["quellen"]}
+    aus = {}
+    # Saturn/MediaMarkt-Produktseite: eigenes Angebot nur mit Nachweis im eingebetteten Preisfeld (sonst Marktplatz/unklar)
+    m = re.search(r"/de/product/[^/]*-(\d+)\.html$", t.path)
+    if m and t.hostname in ("www.saturn.de", "www.mediamarkt.de"):
+        q = quellen[t.hostname]
+        f = sa.mms_preisfeld(text, q["mms_praefix"], m.group(1))
+        nutzbar, gruende = _angebot_nutzbar(text, q, m.group(1))
+        aus["saturn_eigenes_angebot"] = (None if f is None else
+                                         {"marktplatz": f[0], "preis": f[1], "versand": f[2],
+                                          "als_preis_nutzbar": f[0] is False and f[1] is not None and nutzbar,
+                                          "gruende": gruende})
+    # Galaxus-Produktseite (D34): eigenes Angebot nur, wenn der Seitenzustand RETAIL und denselben Preis wie das
+    # JSON-LD zeigt und das Angebot lieferbare Neuware in EUR ist (sonst Marktplatz, Refurbished oder unklar)
+    m = re.search(r"/product/[^/?#]*-(\d+)$", t.path)
+    if m and t.hostname == "www.galaxus.de":
+        f = sa.galaxus_angebot(text, m.group(1))
+        nutzbar, gruende = _angebot_nutzbar(text, quellen["www.galaxus.de"], m.group(1))
+        aus["galaxus_eigenes_angebot"] = (None if f is None else
+                                          {"angebotstyp": f[0], "preis": f[1],
+                                           "als_preis_nutzbar": f[0] == "RETAIL" and nutzbar, "gruende": gruende})
+    return aus
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     if len(sys.argv) < 2 or not sys.argv[1].startswith("https://"):
@@ -474,14 +526,7 @@ def main():
                          "angebote": [{"preis": sa.preis_von(o), "verkaeufer": sa.verkaeufer_von(o),
                                        "verfuegbar": o.get("availability")} for o in angebote][:5]})
     aus = {"url": url, "status": status, "datei": str(datei), "bytes": len(text or ""), "produkte_jsonld": prod[:30]}
-    # Saturn/MediaMarkt-Produktseite: eigenes Angebot nur mit Nachweis im eingebetteten Preisfeld (sonst Marktplatz/unklar)
-    m = re.search(r"/de/product/[^/]*-(\d+)\.html", url)
-    if m and ("saturn.de" in url or "mediamarkt.de" in url):
-        praefix = "Saturn:de:" if "saturn.de" in url else "Media:de:"
-        f = sa.mms_preisfeld(text or "", praefix, m.group(1))
-        aus["saturn_eigenes_angebot"] = (None if f is None else
-                                         {"marktplatz": f[0], "preis": f[1], "versand": f[2],
-                                          "als_preis_nutzbar": (f[0] is False and f[1] is not None)})
+    aus.update(eigenes_angebot(text or "", url))
     if n_text:
         aus["text"] = sichtbarer_text(text or "")[:n_text]
     print(json.dumps(aus, ensure_ascii=False, indent=1, default=str))

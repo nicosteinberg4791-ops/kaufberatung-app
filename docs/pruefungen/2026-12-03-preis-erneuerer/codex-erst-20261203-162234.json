@@ -1,0 +1,107 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Die Abnahme scheitert an der Abrufobergrenze, der Behandlung von Sperrantworten und der Übernahme ungültiger Preisänderungen.",
+  "befunde": [
+    {
+      "id": "D36-01",
+      "schwere": "schwer",
+      "titel": "Wiederholungen zählen nicht zur Abrufgrenze",
+      "datei": "werkzeuge/preis_erneuern.py",
+      "zeile": 203,
+      "beleg": "Fertigkriterium „≤ 250 Abrufe je Domain (inkl. robots.txt)“. `lauf` zählt pro Aufruf von `holen` einmal. `shopabfrage.py:762–788` kann darin zwei HTTP-Requests senden. Nach 249 Requests genügt ein HTTP 500 beim nächsten Abruf mit anschließender Wiederholung, um 251 Requests zu senden und 250 zu melden.",
+      "auswirkung": "Der Lauf kann das Limit überschreiten. Der Laufbericht unterschätzt die tatsächliche Last.",
+      "vorschlag": "Das Budget unmittelbar vor jedem HTTP-Request prüfen und belasten, einschließlich robots.txt und Wiederholungen. Den letzten Budgetplatz mit einem Wiederholungsfall testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-02",
+      "schwere": "schwer",
+      "titel": "Fehlerhafter Antwortrahmen kann eine Domainsperre verdecken",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 694,
+      "beleg": "Fertigkriterium „401/403/429/503/Challenge sperren die Domain für den Lauf“. Bei einer Produktantwort mit HTTP 429 und gleichzeitig `Transfer-Encoding: chunked` und `Content-Length` wirft `_StrengeAntwort.begin` schon beim Öffnen `UnklarerRahmen`. `abrufen` meldet dann in Z. 779–780 einen unklaren Rahmen. `preis_erneuern.py:57–63,213–219` wertet diese Meldung als Seitenfehler und ruft weitere Seiten derselben Domain ab.",
+      "auswirkung": "Ein explizites Sperrsignal des Shops stoppt den Lauf für die Domain in diesem Fall nicht.",
+      "vorschlag": "Bereits gelesene Sperrstatus auch bei einem ungültigen Rahmen als Domainsperre weitergeben. Den Fehlerpfad mit einer Antwort testen, die Sperrstatus und Rahmenfehler kombiniert.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-03",
+      "schwere": "schwer",
+      "titel": "Unbekannter Angebotszustand kann den Finder-Preis ausblenden",
+      "datei": "werkzeuge/preis_erneuern.py",
+      "zeile": 140,
+      "beleg": "Fertigkriterium „‚entfällt‘ nur bei eindeutig ausverkauft/Marktplatz/gebraucht“. Bei passender EAN, gültigem Preis und `itemCondition: UnknownCondition` gibt `shopabfrage.py:474–475` den Grund `Zustand UnknownCondition` zurück. Das Präfix `Zustand ` zählt als eindeutiger Entfall. Ist dies das einzige Angebot, erzeugen Z. 151–152 einen Entfall. Ebenso gelten in Z. 52 `PreOrder`, `PreSale`, `BackOrder` und `InStoreOnly` pauschal als ausverkauft.",
+      "auswirkung": "Ein unbekannter Zustand oder eine abweichende Kaufmöglichkeit kann den bisherigen Preis ausblenden.",
+      "vorschlag": "Nur ausdrücklich belegte Entfallzustände zulassen. Strukturierte Angebotsmerkmale statt Präfixe aus Fehlermeldungen auswerten.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-04",
+      "schwere": "schwer",
+      "titel": "Ein gültiger Treffer überstimmt ein ungeklärtes Angebot derselben EAN",
+      "datei": "werkzeuge/preis_erneuern.py",
+      "zeile": 146,
+      "beleg": "Fertigkriterium „alles Unklare → verworfen, alter Preis bleibt“. Enthält ein Alternate-Produkt mit passender EAN bei 100 € Basispreis zwei lieferbare Eigenangebote zu 110 € und 999 €, zählt Z. 143 das zweite als ungeklärt, weil es außerhalb des Korridors liegt. Z. 146–148 übernimmt trotzdem 110 €, weil nur ein Preis die Prüfung bestanden hat.",
+      "auswirkung": "Der Finder kann einen Preis aus widersprüchlichen Angebotsdaten übernehmen.",
+      "vorschlag": "Ungeklärte Alternativen derselben EAN bei der Preisübernahme berücksichtigen. Einen Test mit einem gültigen und einem ungeklärten Angebot ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D34-01",
+      "schwere": "schwer",
+      "titel": "Galaxus-Verkäufername kann den vorgeschriebenen Seitenzustand ersetzen",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 459,
+      "beleg": "Für Galaxus gilt laut `daten/quellen.json:120` „Eigenes Angebot nur, wenn der Seitenzustand (__NEXT_DATA__) für den Artikel (databaseId = sku) shopOfferType RETAIL und denselben Preis zeigt.“ Enthält ein sonst gültiges JSON-LD-Angebot `seller.name: Galaxus`, überspringt `if not verk` den Seitenzustand. Die Namensliste in Z. 478–482 lässt das Angebot dann auch bei fehlendem oder widersprechendem Seitenzustand passieren.",
+      "auswirkung": "Pilot und Erneuerer können einen Galaxus-Preis ohne den festgelegten Eigenangebotsnachweis übernehmen.",
+      "vorschlag": "Bei Galaxus den RETAIL- und Preisnachweis immer verlangen. Einen vorhandenen JSON-LD-Verkäufer zusätzlich auf Widerspruch prüfen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-05",
+      "schwere": "schwer",
+      "titel": "Ungültige Einträge ändern oder löschen Preise im Finder",
+      "datei": "app/finder/bewertung.js",
+      "zeile": 482,
+      "beleg": "Fertigkriterium „ungültige Einträge ändern nichts“. Im Node-Gegencheck blendete `entfaellt: true` mit `stand: 2099-99-99` einen gültigen Basispreis aus. Ein Eintrag mit `entfaellt: true` und allen vier Preisfeldern fiel auf `preisOk` zurück und ersetzte einen Saturn-Preis von 100 € durch 1 € samt fremder Händler-URL. Derselbe Wechsel gelang mit einem gewöhnlichen Preiseintrag. Z. 486–489 prüfen weder die Bindung an den Basispreis noch den Korridor.",
+      "auswirkung": "Der Finder kann Preise ausblenden, die Rangfolge verändern oder auf einen anderen Händler verlinken. Das betrifft auch eine früher gültige Preisdatei, wenn die separat geladenen Basisdaten inzwischen die Preisquelle gewechselt haben.",
+      "vorschlag": "Die beiden Eintragsformen strikt prüfen und echte, zulässige Datumswerte verlangen. Reguläre Preise nur mit passendem Basispreis, identischer URL, identischem Händler und innerhalb des Korridors anwenden.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-06",
+      "schwere": "mittel",
+      "titel": "Eine URL mit leerer Query passiert die Abrufprüfung",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 827,
+      "beleg": "Plan §2.2 verlangt „URL ohne Query“. Bei einer URL mit abschließendem `?` ist `urlsplit(...).query` leer. `preis_erneuern.py:103–121` weist ein leeres Fragment ausdrücklich ab, lässt den leeren Query-Trenner aber stehen. `abruf.py:347–348` bestätigt, dass urllib diesen Trenner im Request-Target mitsendet.",
+      "auswirkung": "Eine Adresse außerhalb der zugelassenen URL-Form kann abgerufen werden, wenn die übrigen Prüfungen sie erlauben.",
+      "vorschlag": "Den Query-Trenner auch bei leerem Inhalt abweisen und den Fall in den URL-Test aufnehmen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D36-07",
+      "schwere": "mittel",
+      "titel": "Fehlender Produktdatenbestand kann eine grüne Schranke ergeben",
+      "datei": "werkzeuge/datenbank.py",
+      "zeile": 677,
+      "beleg": "Fehlt bei gültigem Schema und gültiger Quellenliste der Produktordner oder enthält er keine `*.json`, bleibt `pfade` leer und `alle_pruefen` liefert keine Fehler. Für `{\"stand\": null, \"preise\": {}}` akzeptieren Z. 706–712 anschließend auch die leere Überlagerung. Der Unterbefehl meldet damit `Fehler 0`.",
+      "auswirkung": "Ein unvollständiger Checkout oder ein fehlender Produktdatenbestand kann als erfolgreicher Prüflauf erscheinen.",
+      "vorschlag": "Bei der Standardprüfung ohne Produktdateien einen Fehler melden. Einen leeren Preisexport bei vorhandenem, gültigem Produktbestand weiterhin zulassen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "D34-02",
+      "schwere": "mittel",
+      "titel": "Galaxus-Datenpflege markiert auch nicht lieferbare Preise als nutzbar",
+      "datei": "werkzeuge/datenpflege/abruf.py",
+      "zeile": 490,
+      "beleg": "Der Datenpflege-Hinweis ermittelt nur die Menge der JSON-LD-Preisbeträge. Bei passender SKU, RETAIL im Seitenzustand und identischem Betrag bleibt `als_preis_nutzbar` in Z. 494 auch mit `availability: OutOfStock` oder `priceCurrency: USD` im JSON-LD wahr. `werkzeuge/datenpflege/ANLEITUNG.md` und `daten/produkte/FORMAT.md:44` verlangen lieferbare Neuware.",
+      "auswirkung": "Die Datenpflege kann anhand des positiven Hinweises einen ungeeigneten Basispreis übernehmen. Die Datenbankschranke überprüft die Shopseite anschließend nicht erneut.",
+      "vorschlag": "Den Hinweis aus dem geprüften Angebot ableiten und mindestens Zustand, Verfügbarkeit und JSON-LD-Währung einbeziehen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Geprüft wurde Commit `07bcbfa7797ddac911f0a04fa8ac51ecc4982d84`. Beide gezielten Node-Tests zur Preisüberlagerung liefen erfolgreich. Die beschriebenen App-Gegenbeispiele wurden separat mit Node bestätigt. Python war in der Prüfumgebung nicht verfügbar. `alle-tests.ps1` wurde wegen seiner Schreibzugriffe nicht gestartet. Workflow, übrige Abrufpfade und Python-Schranke wurden statisch geprüft. Es gab keinen Live-Shop-, Browser- oder Actions-Lauf. Die Suche im Änderungsumfang ergab keine persönlichen Daten, lokalen Benutzerpfade oder Konto-URLs."
+}

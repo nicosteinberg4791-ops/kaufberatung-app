@@ -1,0 +1,33 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "Zwei der vier früheren Befunde sind geschlossen. N1-03a und N1-03b bleiben wegen reproduzierbarer Fälle derselben Fehlerklassen blockierend.",
+  "befunde": [
+    {
+      "id": "N1-03a",
+      "schwere": "schwer",
+      "titel": "Datenpflege verwendet für EAN-Treffer den Verkäufernachweis einer anderen SKU",
+      "datei": "werkzeuge/datenpflege/abruf.py",
+      "zeile": 467,
+      "beleg": "In der Galaxus-Vorlage wurde das gültige Produkt mit derselben EAN und ohne SKU beziehungsweise mit SKU `123456` dupliziert. `eigenes_angebot` meldete weiterhin `als_preis_nutzbar: true` für 202,54 €. Die Shopabfrage gab kein Angebot frei und die isoliert aufgerufene Erneuerer-Auswertung meldete `verworfen`. Zeile 467 übergibt für jedes Angebot die SKU aus der URL, sodass auch das zweite Angebot den Verkäufernachweis des ersten erhält. Erwartet ist `als_preis_nutzbar: false`, solange der Verkäufer des zweiten Angebots ungeklärt bleibt.",
+      "auswirkung": "Die Datenpflege kann 202,54 € selbst dann als nutzbar melden, wenn das einzige preisführende Angebot keine SKU und damit keinen eigenen Verkäufernachweis hat. Auch dieser Fall war reproduzierbar.",
+      "vorschlag": "EAN-Treffer weiterhin einbeziehen und jedes Angebot mit der SKU seines eigenen Produkts prüfen. Die Gegenprobe um preisführende Angebote mit fehlender und abweichender SKU ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "N1-03b",
+      "schwere": "schwer",
+      "titel": "Unbekannte Lieferbarkeitswerte führen weiterhin zu „entfällt“",
+      "datei": "werkzeuge/shopabfrage.py",
+      "zeile": 568,
+      "beleg": "Ein gültiges Alternate-Angebot mit `itemCondition: \"UsedCondition\"` ergab sowohl mit `availability: \"InStok\"` als auch mit `availability: \"https://schema.org/NewCondition\"` den Status `entfaellt`. Die Prüfung in Zeile 568 akzeptiert beide Texte anhand ihrer Schreibform. Der Zustandszweig in Zeile 604 setzt anschließend den Entfall, bevor die Lieferbarkeit in Zeile 608 ausgewertet wird. Erwartet ist in beiden Fällen `verworfen`.",
+      "auswirkung": "Der Erneuerer kann den bisherigen Finder-Preis ausblenden, obwohl der Lieferbarkeitswert ungeklärt ist.",
+      "vorschlag": "Vor jedem Entfallzweig beide vorhandenen Werte anhand feldspezifischer Positivlisten prüfen. Je eine Gegenprobe für einen unbekannten Namen und einen Schema-Wert aus dem falschen Feld ergänzen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "N1-01 — Die fünf lokalen 5xx-Proben ergaben jeweils einen Request und eine Domainsperre.",
+    "N1-02 — Kandidaten mit Seitenzustand-Nachweis erhalten den Status „ausgesetzt“. Für Galaxus, Saturn und MediaMarkt entstehen im Erneuerer weder Abrufe noch Ausgabeeinträge."
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit c4ca1c2644e6d69acd8e7f882676b036936d34dd. `datenbank.py pruefen` meldete 0 Fehler und 83 Warnungen. Der reguläre Unittest-Lauf war durch das fehlende beschreibbare Temp-Verzeichnis blockiert. Mit im Prozess ersetzter Temp-Ordnerinitialisierung und ausgelassenem Test zum leeren Produktordner bestanden 150 Tests einschließlich der Schrankenproben für Preis und Entfall. Die Shopabfrage lieferte für alle sieben HTML-Vorlagen dieselben Ergebnisse wie auf a97dff6. Die Rohtextprüfung des Seitenzustands in Shopabfrage und Datenpflege liegt gemäß Besitzerentscheidung außerhalb dieser Nachprüfung. Für alle vier früheren Befunde waren Fehlerklassen angegeben. Die dokumentierten Mutantenläufe wurden nicht wiederholt."
+}

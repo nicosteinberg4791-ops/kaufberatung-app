@@ -18,13 +18,20 @@ Regeln (Abschnitt 6, Punkt 5): Ein Angebot zählt nur, wenn
   - der Verkäufer der Shop selbst ist (Name aus quellen.json „verkaeufer“), kein Marktplatzhändler. Saturn nennt im
     JSON-LD keinen Verkäufer; dort gilt ein Angebot nur, wenn das eingebettete Preisfeld des Artikels
     (CofrPriceFeature, id Saturn:de:<sku>) isProductOfTypeMarketplace=false und denselben Preis zeigt
-    („verkaeufer_nachweis“: „mms_preisfeld“). Fehlt der Nachweis, zählt das Angebot nicht.
+    („verkaeufer_nachweis“: „mms_preisfeld“). Fehlt der Nachweis, zählt das Angebot nicht. MediaMarkt gleich, mit
+    Präfix Media:de: (D34). Galaxus nennt im JSON-LD ebenfalls keinen Verkäufer; dort gilt ein Angebot nur, wenn
+    der eingebettete Seitenzustand (__NEXT_DATA__) für den Artikel (databaseId = sku) überall shopOfferType RETAIL
+    und denselben Preis zeigt („verkaeufer_nachweis“: „galaxus_angebotstyp“, D34); MARKETPLACE, REFURBISHED oder
+    widersprüchliche Angaben zählen nicht. Bei Quellen mit „verkaeufer_nachweis“ ist der Seitenzustand Pflicht, auch
+    wenn das JSON-LD einen Verkäufer nennt (D34-01); ein dort genannter fremder Verkäufer verwirft das Angebot.
+  Abgelehnte Angebote tragen in daten["entfall"] ein strukturiertes Merkmal, wenn sie eindeutig nicht beim Shop als
+  Neuware kaufbar sind („marktplatz“, „gebraucht“, „ausverkauft“; D36-03); alles andere bleibt unklar.
 Versand: aus dem JSON-LD (shippingDetails, Ziel DE oder ohne Ziel), sonst Versandregel der Quelle (mit Beleg),
 sonst unbekannt („zzgl. Versand“). Die Herkunft steht in versand_herkunft.
 
 Abruf: nur Quellen mit "automatisch": true; je Quelle robots.txt live gelesen (nicht lesbar = nicht abfragen),
 URL ohne Query und auf der Domain der Quelle, je Abruf 3 s Pause je Quelle, Timeout 25 s, höchstens eine
-Wiederholung nur bei Zeitüberschreitung/5xx-außer-503. 403, 429, 503, Captcha oder Challenge-Seite: Quelle für
+Wiederholung nur bei Netzfehler/Zeitüberschreitung ohne Status, nie bei 5xx (Codex n3). 403, 429, 503, Captcha oder Challenge-Seite: Quelle für
 diesen Lauf „nicht abrufbar“, nie umgangen. Nicht freigegebene Quellen erscheinen nur als Link.
 heise: bei Freigabe wird die heise-Produktseite mit werkzeuge/preiswecker.auswerten gelesen (nur importiert,
 nicht geändert); der Link führt auf die heise-Seite, nie auf /redir/.
@@ -54,6 +61,12 @@ UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Kaufberatung-Preispilot (privat,
 UA_TOKEN = "Kaufberatung-Preispilot"  # Name für robots.txt-Regeln (sonst gilt User-agent *)
 PAUSE = 3.0
 TIMEOUT = 25
+# D36-03: nur diese Werte belegen „nicht beim Shop als Neuware kaufbar“ (Preis-Erneuerer: entfällt). Vorbestellung und
+# Nachlieferung gehören dazu (Besitzer, 03.12.2026); unbekannte Werte (z. B. UnknownCondition) bleiben unklar.
+ENTFALL_LIEFERBAR = {"OutOfStock", "SoldOut", "Discontinued", "PreOrder", "PreSale", "BackOrder", "InStoreOnly"}
+ENTFALL_ZUSTAND = {"UsedCondition", "RefurbishedCondition", "DamagedCondition"}
+ENTFALL_GALAXUS = {"MARKETPLACE": "marktplatz", "REFURBISHED": "gebraucht"}
+VERKAEUFER_UNKLAR = "(Verkäufer ohne lesbaren Namen)"   # N1-04
 MAX_BYTES = 6_000_000
 # Sperrseitenerkennung (D7-03, D7-11, D7-17): HTML wird mit html.parser zerlegt in sichtbaren Text, Attributwerte
 # aktiver Elemente und Inhalt aktiver Inline-Skripte. Inhalte in <template>, <noscript>, Kommentaren und Skriptstrings
@@ -147,20 +160,46 @@ def eans(p):
     return out
 
 
+def _genau_typ(o, typ):
+    """@type ist genau ein Text „typ“ oder „http(s)://schema.org/typ“ (kein fremder Namensraum, keine Typliste)."""
+    t = o.get("@type") if isinstance(o, dict) else None
+    # N1-03b: exakter Vergleich ohne Leerraumangleichung (" Offer " ist kein Offer)
+    return isinstance(t, str) and t in (typ, "http://schema.org/" + typ, "https://schema.org/" + typ)
+
+
+# R3 (Neuansatz): Ein AggregateOffer ist nur eine Zusammenfassung seiner Unterangebote. Erlaubt sind allein diese
+# Schlüssel; eigener Preis, Verkäufer, Zustand oder Lieferbarkeit am Aggregat machen es ungeklärt (R3-03/R3-04).
+AGGREGAT_SCHLUESSEL = {"@type", "@id", "@context", "offers", "lowPrice", "highPrice", "offerCount", "priceCurrency",
+                       "url", "name"}
+
+
+def _einzelangebot(o):
+    return _genau_typ(o, "Offer") and "offers" not in o
+
+
 def angebote_von(p):
-    """offers normalisieren: Offer, Liste, AggregateOffer mit offers."""
-    roh = p.get("offers")
-    liste = roh if isinstance(roh, list) else [roh]
-    out = []
-    for o in liste:
-        if not isinstance(o, dict):
-            continue
-        if "AggregateOffer" in _typen(o) and o.get("offers"):
-            innen = o["offers"]
-            out += [x for x in (innen if isinstance(innen, list) else [innen]) if isinstance(x, dict)]
-        else:
-            out.append(o)
-    return out
+    """offers nach Positivliste (R3, Neuansatz statt Normalisieren beliebiger Formen):
+    - ein Offer (Objekt mit @type genau Offer, ohne eigene offers) oder eine Liste davon;
+    - ein AggregateOffer nur mit den Schlüsseln AGGREGAT_SCHLUESSEL, dessen offers ein Offer oder eine nicht leere
+      Liste von Offer ist.
+    Jeder andere vorhandene Eintrag (Verweis als Text, Zahl, false, Liste, verschachteltes oder preisführendes
+    Aggregat, fremder Typ) wird nie still verworfen, sondern als leeres Angebot {} weitergegeben; pruefe_angebot wertet
+    es als ungeklärt („kein Preis“). Nur ein fehlender Schlüssel offers heißt „keine Angebote“.
+    N1-03: offers wird als Ganzes eingeordnet. Passt es auf keine der Formen (auch null, leere Liste, eine Liste mit
+    einem Aggregat oder einem fremden Eintrag), ist das Ergebnis genau ein ungeklärtes Angebot [{}]."""
+    if "offers" not in p:
+        return []
+    roh = p["offers"]
+    if _einzelangebot(roh):
+        return [roh]
+    if isinstance(roh, list) and roh and all(_einzelangebot(x) for x in roh):
+        return list(roh)
+    if _genau_typ(roh, "AggregateOffer") and set(roh) <= AGGREGAT_SCHLUESSEL:
+        innen = roh.get("offers")
+        innen = [innen] if isinstance(innen, dict) else innen
+        if isinstance(innen, list) and innen and all(_einzelangebot(x) for x in innen):
+            return list(innen)
+    return [{}]
 
 
 def zahl(x):
@@ -188,6 +227,25 @@ def _endung(x):
     return str(x or "").rsplit("/", 1)[-1].strip()
 
 
+_SCHEMA_WERT = re.compile(r"(?:https?://schema\.org/)?([A-Za-z]+)")
+# Codex n4 (N1-03b): feldspezifische Positivlisten (schema.org OfferItemCondition bzw. ItemAvailability); ein vorhandener
+# Wert außerhalb seiner Liste – Tippfehler oder Wert aus dem anderen Feld – ist ungeklärt
+SCHEMA_FELDWERTE = {
+    "itemCondition": {"NewCondition", "UsedCondition", "RefurbishedCondition", "DamagedCondition"},
+    "availability": {"InStock", "OutOfStock", "SoldOut", "Discontinued", "PreOrder", "PreSale", "BackOrder",
+                     "InStoreOnly", "OnlineOnly", "LimitedAvailability", "MadeToOrder", "Reserved"},
+}
+
+
+def _schema_wert(x):
+    """R2 (D36-03): Kurzwert nur aus „Wert“ oder „http(s)://schema.org/Wert“; fremde Namensräume bleiben unverändert
+    (passen damit auf keine Positivliste und gelten als ungeklärt). N1-03b (Klasse): ohne Leerraumangleichung,
+    „ InStock “ ist kein bekannter Wert."""
+    s = str(x or "")
+    m = _SCHEMA_WERT.fullmatch(s)
+    return m.group(1) if m else s
+
+
 def preis_von(o):
     p = zahl(o.get("price"))
     if p is None and isinstance(o.get("priceSpecification"), (dict, list)):
@@ -198,6 +256,20 @@ def preis_von(o):
             if zahl(s.get("price")) is not None:
                 return zahl(s.get("price")), str(s.get("priceCurrency") or o.get("priceCurrency") or "")
     return p, str(o.get("priceCurrency") or "")
+
+
+def verkaeufer_alle(o):
+    """R2-01: alle im JSON-LD genannten Verkäufernamen. N1-04: Fehlt seller ganz (oder null), gibt es keine Namen.
+    Jede andere Angabe ohne lesbaren Namen (Referenz {"@id": …}, leerer Name, Zahl, leere Liste) wird zu
+    VERKAEUFER_UNKLAR; dieser Name ist nie erlaubt, das Angebot wird also als fremd verworfen (nie „entfällt“)."""
+    if o.get("seller") is None:
+        return []
+    s = o["seller"]
+    out = []
+    for x in (s if isinstance(s, list) and s else [s]):
+        n = x.get("name") if isinstance(x, dict) else x
+        out.append(n.strip() if isinstance(n, str) and n.strip() else VERKAEUFER_UNKLAR)
+    return out
 
 
 def verkaeufer_von(o):
@@ -276,6 +348,66 @@ def js_maskiert(skript):
     return _JS_PASSIV.sub(lambda m: " " * len(m.group(0)), skript)
 
 
+# R3-02: Rohtextprüfung unabhängig von html.parser (der bei selbstschließenden Nicht-Void-Elementen wie <textarea/>
+# oder <noscript/> anders liest als der Browser). Elemente, deren Inhalt der Browser als Text liest oder verbirgt:
+_ROH_OEFFNER = re.compile(r"<!--|<(textarea|title|style|xmp|iframe|noembed|noframes|noscript|template|script|plaintext)"
+                          r"(?=[\s/>])", re.I)
+_ROH_SKRIPT = re.compile(r"<script(?=[\s/>])[^<>]*>", re.I)
+_ROH_SKRIPT_ENDE = re.compile(r"</script(?=[\s/>])", re.I)
+
+
+def _vorlauf_frei(vorne):
+    """R3-02: Ist im Rohtext vor dem Zustandsskript jedes Element, dessen Inhalt der Browser als Text liest oder
+    verbirgt (Kommentar, textarea, title, style, xmp, iframe, noembed, noframes, noscript, template, script), wieder
+    geschlossen? plaintext, ein offenes Element oder ein Skript mit „<!--“ (Escape-Zustände des Browsers nicht
+    nachgebaut) → False (kein Nachweis, sichere Richtung)."""
+    pos = 0
+    while True:
+        m = _ROH_OEFFNER.search(vorne, pos)
+        if not m:
+            return True
+        if m.group(0) == "<!--":
+            ende = vorne.find("-->", m.end())
+            if ende < 0:
+                return False
+            inhalt = vorne[m.end():ende]
+            # N1-02: Kommentar nur überspringen, wenn seine Grenzen eindeutig sind: nicht „<!-->“ oder „<!--->“
+            # (Browser beendet sofort), kein „--!“ (Browser beendet auch bei „--!>“) und kein Element-Öffner im
+            # Inhalt (sonst könnte ein anders gelesener Kommentar, z. B. im Attributwert, ihn verdecken)
+            if vorne.startswith((">", "->"), m.end()) or "--!" in inhalt or _ROH_OEFFNER.search(inhalt):
+                return False
+            pos = ende + 3
+            continue
+        name = m.group(1).lower()
+        if name == "plaintext":
+            return False
+        if name == "template":   # N1-02: Vorlagengrenzen sind im Rohtext nicht sicher zu bestimmen → kein Nachweis
+            return False
+        schluss = re.compile(rf"</{name}(?=[\s/>])", re.I).search(vorne, m.end())
+        if not schluss or (name == "script" and "<!--" in vorne[m.end():schluss.start()]):
+            return False
+        pos = schluss.end()
+
+
+def zustand_roh(text, merkmal):
+    """R3-02: Inhalt des Zustandsskripts laut Rohtext oder None. Bedingungen: „merkmal“ steht im ganzen Rohtext genau
+    einmal, und zwar im Starttag oder Inhalt eines Skripts (zwischen Starttag und merkmal kein „<“), das Skript ist mit
+    </script> geschlossen, und der Vorlauf ist frei (_vorlauf_frei). Der Aufrufer verlangt, dass html.parser genau
+    diesen Inhalt als Zustand gelesen hat."""
+    t = re.sub(r"\r\n?", "\n", text)   # wie seitenzerlegung
+    if t.count(merkmal) != 1:
+        return None
+    i = t.index(merkmal)
+    a = t.rfind("<", 0, i)
+    m = _ROH_SKRIPT.match(t, a) if a >= 0 else None
+    if not m:
+        return None
+    schluss = _ROH_SKRIPT_ENDE.search(t, m.end())
+    if not schluss or schluss.start() < i or not _vorlauf_frei(t[:a]):
+        return None
+    return t[m.end():schluss.start()]
+
+
 def mms_zustand(text):
     """D7-15/D7-18/D7-R6-01/D7-R7-02: eingebetteten Seitenzustand der MMS-Plattform vollständig lesen. Enge
     Positivliste nach der echten Seite: genau ein ausführbares Inline-Skript (nicht in HTML-Kommentaren, <template>,
@@ -301,6 +433,8 @@ def mms_zustand(text):
     if len(funde) != 1 or andere:
         return None
     skript, anfang = funde[0]
+    if zustand_roh(text, "__PRELOADED_STATE__") != skript:   # R3-02: Rohtext und Parser müssen übereinstimmen
+        return None
     teile, pos, tiefe = [], anfang, 0
     for m in _JS_TOKEN.finditer(skript, anfang):
         tok = m.group(0)
@@ -372,19 +506,87 @@ def mms_preisfeld(text, praefix, sku):
     return funde.pop() if len(funde) == 1 else None
 
 
+def next_zustand(text):
+    """D34: eingebetteten Seitenzustand von Galaxus (Next.js) lesen. Enge Positivliste nach der echten Seite vom
+    03.12.2026: genau ein echtes Skript-Element (laut HTML-Parser, nicht in Kommentar/<template>/<noscript>) mit
+    id genau "__NEXT_DATA__" und type "application/json", vollständig geschlossen, Inhalt ist ein JSON-Objekt ohne
+    doppelte Schlüssel. Ein Skript-Tag, das „__NEXT_DATA__“ anders trägt (data-id, anderer type), oder ein Skript-Tag
+    mit mehrfach gesetztem Attribut (D7-R8-01) verwirft den Nachweis (R2, D34-01). Sonst None (kein Nachweis)."""
+    seite = seitenzerlegung(text)
+    if seite.mehrdeutig or seite.next_fremd or len(seite.next_daten) != 1:
+        return None
+    if zustand_roh(text, "__NEXT_DATA__") != seite.next_daten[0]:   # R3-02: Rohtext und Parser müssen übereinstimmen
+        return None
+    try:
+        zustand = json.loads(seite.next_daten[0], object_pairs_hook=_ohne_doppelte)
+    except ValueError:  # auch DoppelterSchluessel
+        return None
+    return zustand if isinstance(zustand, dict) else None
+
+
+def galaxus_angebot(text, sku):
+    """Galaxus (D34): JSON-LD nennt keinen Verkäufer. Im Seitenzustand trägt jedes Produktobjekt des Artikels
+    (databaseId = sku) das Hauptangebot (offer.shopOfferType: RETAIL = Galaxus selbst, MARKETPLACE = Händler,
+    REFURBISHED) und dessen Preis (price.amountInclusive, currency EUR). Rückgabe (angebotstyp, betrag) oder None,
+    falls nicht eindeutig belegt: Alle Objekte des Artikels mit offer oder price müssen beides vollständig tragen und
+    übereinstimmen."""
+    # Codex n5: nur kanonische SKU (keine führende Null, kein Leerzeichen, kein Vorzeichen) und databaseId nur als
+    # echte Ganzzahl; so stimmen Text der SKU und Zahl im Seitenzustand eins zu eins überein.
+    if not isinstance(sku, str) or not re.fullmatch(r"[1-9][0-9]{0,11}", sku):
+        return None
+    zustand = next_zustand(text)
+    if zustand is None:
+        return None
+    ziel = int(sku)
+    funde = set()
+    for o in _alle_objekte(zustand):
+        did = o.get("databaseId")
+        if isinstance(did, bool) or did != ziel or not ("offer" in o or "price" in o):
+            continue
+        if type(did) is not int:
+            return None  # gleicher Zahlenwert, aber keine Ganzzahl (z. B. 37855289.0): mehrdeutig, kein Nachweis
+        offer, preis = o.get("offer"), o.get("price")
+        if not (isinstance(offer, dict) and isinstance(offer.get("shopOfferType"), str)
+                and isinstance(preis, dict) and preis.get("currency") == "EUR"):
+            return None  # unvollständig: kein Nachweis
+        betrag = zahl(preis.get("amountInclusive"))
+        if not betrag_ok(betrag):
+            return None
+        funde.add((offer["shopOfferType"], betrag))
+    return funde.pop() if len(funde) == 1 else None
+
+
 def pruefe_angebot(o, modell, quelle, text="", sku=None):
-    """(gueltig, grund, daten) für ein einzelnes Offer."""
+    """(gueltig, grund, daten) für ein einzelnes Offer. daten["entfall"] nur bei eindeutig nicht beim Shop als
+    Neuware kaufbar (D36-03): „marktplatz“ (Seitenzustand), „gebraucht“ (ENTFALL_ZUSTAND), „ausverkauft“
+    (ENTFALL_LIEFERBAR). R3-05: Der Verkäufer wird vor jedem Entfallmerkmal geprüft; „gebraucht“ und „ausverkauft“
+    gelten nur für ein Angebot, dessen Verkäufer belegt der Shop selbst ist."""
     preis, cur = preis_von(o)
-    zustand = _endung(o.get("itemCondition"))
-    lieferbar = _endung(o.get("availability"))
+    zustand = _schema_wert(o.get("itemCondition"))
+    lieferbar = _schema_wert(o.get("availability"))
     verk = verkaeufer_von(o)
+    alle_verk = verkaeufer_alle(o)
     daten = {"preis": preis, "waehrung": cur, "zustand": zustand or None, "lieferbar": lieferbar or None,
              "verkaeufer": verk or None}
-    if not verk and quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
+    erlaubt = {_name_norm(n) for n in quelle.get("verkaeufer", [])}
+    fremd = [n for n in alle_verk if _name_norm(n) not in erlaubt]   # R2-01: jeder genannte Verkäufer zählt
+    if fremd:   # R3-05: vor jedem Entfallmerkmal, bei allen Shops: ein fremder Verkäufer verwirft (nie „entfällt“)
+        return False, f"Verkäufer {fremd[0]} (Marktplatz?)", daten
+    # Codex n3 (N1-03b): ein vorhandener Zustand bzw. eine vorhandene Lieferbarkeit muss genau ein Schema-Text sein
+    # („Wert“ oder „http(s)://schema.org/Wert“); false, null, 0, [], "" oder Leerraum sind ungeklärt – vor jedem
+    # Entfallmerkmal und vor jeder Preisfreigabe. Ein fehlender Zustand bleibt wie bisher Neuware.
+    for k in ("itemCondition", "availability"):
+        if k in o and not (isinstance(o[k], str) and _SCHEMA_WERT.fullmatch(o[k])
+                           and _schema_wert(o[k]) in SCHEMA_FELDWERTE[k]):   # Codex n4: Liste je Feld
+            return False, f"{k} ungeklärt ({str(o[k])[:40]!r})", daten
+    if quelle.get("verkaeufer_nachweis"):
+        verk = ""   # D34-01: Seitenzustand ist Pflicht; ein Name im JSON-LD ersetzt ihn nie
+    if quelle.get("verkaeufer_nachweis") == "mms_preisfeld" and preis is not None:
         f = mms_preisfeld(text, quelle["mms_praefix"], sku)
         if f is None:
             daten["verkaeufer"] = None
         elif f[0]:
+            daten["entfall"] = "marktplatz"
             return False, "Marktplatzangebot (Seitenzustand)", daten
         elif f[1] is None or not betrag_ok(preis) or abs(f[1] - preis) > 0.005:
             return False, f"Preis im Seitenzustand ({f[1]}) passt nicht zum JSON-LD", daten
@@ -392,19 +594,35 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
             verk = quelle["name"]
             daten["verkaeufer"] = verk + " (Seitenzustand: kein Marktplatz)"
             daten["versand_seite"] = f[2]
+    if quelle.get("verkaeufer_nachweis") == "galaxus_angebotstyp" and preis is not None:
+        f = galaxus_angebot(text, sku)
+        if f is None:
+            daten["verkaeufer"] = None
+        elif f[0] != "RETAIL":
+            # N1-05: „gebraucht“ nur mit belegtem Shop-Verkäufer (alle Namen erlaubt, da fremd leer); Marktplatz nach D36 E5b
+            if f[0] in ENTFALL_GALAXUS and (ENTFALL_GALAXUS[f[0]] != "gebraucht" or alle_verk):
+                daten["entfall"] = ENTFALL_GALAXUS[f[0]]
+            return False, f"Angebot nicht vom Shop ({f[0]}, Seitenzustand)", daten
+        elif not betrag_ok(preis) or abs(f[1] - preis) > 0.005:
+            return False, f"Preis im Seitenzustand ({f[1]}) passt nicht zum JSON-LD", daten
+        else:
+            verk = quelle["name"]
+            daten["verkaeufer"] = verk + " (Seitenzustand: Eigenangebot)"
     if not betrag_ok(preis):
         return False, "kein Preis", daten
     if cur != "EUR":
         return False, f"Währung {cur or 'fehlt'}", daten
+    # Ab hier ist verk entweder ein erlaubter Name (fremd ist leer) oder der Seitenzustand-Nachweis, sonst leer
     if zustand and zustand != "NewCondition":
+        if zustand in ENTFALL_ZUSTAND and verk:   # R3-05: Entfall nur mit belegtem Shop-Verkäufer
+            daten["entfall"] = "gebraucht"
         return False, f"Zustand {zustand}", daten
     if lieferbar != "InStock":
+        if lieferbar in ENTFALL_LIEFERBAR and verk:   # R3-05
+            daten["entfall"] = "ausverkauft"
         return False, f"nicht lieferbar ({lieferbar or 'keine Angabe'})", daten
-    erlaubt = {_name_norm(n) for n in quelle.get("verkaeufer", [])}
     if not verk:
         return False, "Verkäufer fehlt oder nicht belegt", daten
-    if "versand_seite" not in daten and _name_norm(verk) not in erlaubt:  # Seitenzustand-Nachweis ersetzt den Namen
-        return False, f"Verkäufer {verk} (Marktplatz?)", daten
     lo, hi = modell["korridor"]
     if not lo <= preis <= hi:
         return False, f"Preis {preis} außerhalb Korridor {lo}–{hi}", daten
@@ -414,7 +632,7 @@ def pruefe_angebot(o, modell, quelle, text="", sku=None):
 def auswerten_seite(text, modell, quelle, link, zeit):
     """Alle Angebote der Seite prüfen. Rückgabe: (gültige Angebote, Protokoll aller geprüften Angebote)."""
     ziel = {norm_ean(e) for e in modell["eans"]} - {""}
-    gueltig, protokoll = [], []
+    gueltig, protokoll, unklar = [], [], 0
     prods = [p for b in jsonld_bloecke(text) for p in produkte(b)]
     if not prods:
         protokoll.append({"grund": "kein Product im JSON-LD"})
@@ -428,6 +646,8 @@ def auswerten_seite(text, modell, quelle, link, zeit):
             ok, grund, d = pruefe_angebot(o, modell, quelle, text, p.get("sku"))
             protokoll.append(dict(d, grund=grund))
             if not ok:
+                if not d.get("entfall"):
+                    unklar += 1
                 continue
             v = versand_von(o)
             herkunft = "json-ld"
@@ -439,6 +659,9 @@ def auswerten_seite(text, modell, quelle, link, zeit):
                             "preis": round(d["preis"], 2), "versand": None if v is None else round(v, 2),
                             "versand_herkunft": herkunft,
                             "gesamt": None if v is None else round(d["preis"] + v, 2), "link": link, "zeit": zeit})
+    if gueltig and unklar:   # N1-03a: wie Erneuerer (D36-04) – ungeklärtes Angebot passender EAN → kein Preis
+        protokoll.append({"grund": f"mehrdeutig: {unklar} ungeklärte(s) Angebot(e) neben gültigem Preis"})
+        return [], protokoll
     return gueltig, protokoll
 
 
@@ -499,6 +722,7 @@ class _Seitenteile(html.parser.HTMLParser):
         self._unsichtbar = 0
         self._in = None  # "skript" (ausführbares Inline-Skript) oder "stumm" (Stil, Daten-Skript, Skript mit src)
         self._skript = self._titel = None
+        self.next_daten, self.next_fremd, self._next = [], False, None   # Galaxus-Seitenzustand (R2, D34-01)
 
     def handle_starttag(self, tag, attrs):
         if tag in self.UNSICHTBAR:
@@ -515,6 +739,11 @@ class _Seitenteile(html.parser.HTMLParser):
             # D7-R8-05: nur der vollständige JSON-LD-Medientyp, kein Teilstring
             if tag == "script" and (a.get("type") or "").strip().lower() == "application/ld+json":
                 self.jsonld = True
+            if tag == "script" and any("__NEXT_DATA__" in (v or "") for _, v in attrs):
+                if a.get("id") == "__NEXT_DATA__" and (a.get("type") or "").strip().lower() == "application/json":
+                    self._next = []
+                else:
+                    self.next_fremd = True
             aktiv = tag == "script" and (a.get("type") or "").strip().lower() in JS_TYPEN and "src" not in a
             self._in = "skript" if aktiv else "stumm"
             self._skript = [] if aktiv else None
@@ -534,6 +763,9 @@ class _Seitenteile(html.parser.HTMLParser):
             self._unsichtbar = max(0, self._unsichtbar - 1)
         elif tag in ("script", "style"):
             self._skript_ende()
+            if self._next is not None and tag == "script":
+                self.next_daten.append("".join(self._next))
+                self._next = None
             self._in = None
         elif tag == "title" and self._titel is not None:
             self.titel.append(re.sub(r"\s+", " ", "".join(self._titel)))  # D7-R7-04: Umbrüche wie Leerzeichen
@@ -550,6 +782,8 @@ class _Seitenteile(html.parser.HTMLParser):
     def handle_data(self, data):
         if self._unsichtbar:
             return
+        if self._next is not None:
+            self._next.append(data)
         if self._in == "skript":
             self._skript.append(data)
         elif self._in is None:
@@ -604,7 +838,29 @@ class _KeineWeiterleitung(urllib.request.HTTPRedirectHandler):
 
 
 class UnklarerRahmen(http.client.HTTPException):
-    """Antwortende nicht eindeutig belegt (D7-02/D7-16)."""
+    """Antwortende nicht eindeutig belegt (D7-02/D7-16). status: HTTP-Status der Antwort (D36-02: eine Sperrantwort
+    wie 429 mit unklarem Rahmen bleibt eine Sperre)."""
+
+    def __init__(self, meldung, status=None):
+        super().__init__(meldung)
+        self.status = status
+
+
+SPERR_STATUS = (401, 403, 429, 503)   # nie umgehen: Quelle bzw. Domain für den Lauf gesperrt
+
+
+class _ZeilenMerker:
+    """N1-01: reicht readline durch und merkt die zuletzt gelesene Zeile; alles andere geht an die Quelle."""
+
+    def __init__(self, fp):
+        self._fp, self.letzte = fp, None
+
+    def readline(self, *a):
+        self.letzte = self._fp.readline(*a)
+        return self.letzte
+
+    def __getattr__(self, name):
+        return getattr(self._fp, name)
 
 
 class _StrengeAntwort(http.client.HTTPResponse):
@@ -617,15 +873,33 @@ class _StrengeAntwort(http.client.HTTPResponse):
     `test_d7_02_gekuerzte_200_antwort` sichert das Verhalten ab, falls sich die Interna ändern."""
 
     def begin(self):
-        super().begin()
+        roh_fp = self.fp
+        self.fp = _ZeilenMerker(roh_fp)   # N1-01: letzte Kopfzeile merken (http.client meldet EOF vor Kopfende nicht)
+        try:
+            super().begin()
+            if self.fp.letzte not in (b"\r\n", b"\n"):
+                raise http.client.IncompleteRead(b"")   # Kopf ohne abschließende Leerzeile
+        except Exception as e:
+            # R3-01: Ist der Status schon gelesen und ein Sperr- oder Serverstatus, wird jeder weitere Lesefehler
+            # (Headerparser, Zeitüberschreitung, Verbindungsabbau) zur Sperre mit diesem Status, ohne Wiederholung.
+            st = self.status if isinstance(self.status, int) else None
+            if st is not None and (st in SPERR_STATUS or st >= 500):
+                raise UnklarerRahmen(f"Kopf nach HTTP {st} nicht lesbar ({type(e).__name__})", st) from e
+            if isinstance(e, http.client.HTTPException) and st is not None \
+                    and not isinstance(getattr(e, "status", None), int):
+                e.status = st   # R2 (D36-02): gelesenen Status weitergeben
+            raise
+        finally:
+            self.fp = roh_fp
         werte = self.headers.get_all("Transfer-Encoding") or []
         laenge = self.headers.get_all("Content-Length") or []
         if werte:
             if len(werte) != 1 or werte[0].strip().lower() != "chunked" or laenge:
-                raise UnklarerRahmen(f"Transfer-Encoding {werte!r}, Content-Length {laenge!r}")
+                raise UnklarerRahmen(f"Transfer-Encoding {werte!r}, Content-Length {laenge!r}", self.status)
             self.chunked, self.chunk_left, self.length = True, None, None
-        elif self.status == 200 and (len(laenge) != 1 or not LAENGE.fullmatch(laenge[0].strip(" \t"))):
-            raise UnklarerRahmen(f"weder chunked noch eindeutige Content-Length ({laenge!r})")
+        elif (self.status == 200 or laenge) and (len(laenge) != 1 or not LAENGE.fullmatch(laenge[0].strip(" \t"))):
+            # N1-01: vorhandene Längenangaben bei jedem Status prüfen (Sperr-/5xx-Status bleibt in abrufen() Sperre)
+            raise UnklarerRahmen(f"weder chunked noch eindeutige Content-Length ({laenge!r})", self.status)
 
     def _zeile(self):
         z = self.fp.readline(http.client._MAXLINE + 1)
@@ -680,11 +954,15 @@ class _HTTPSHandler(urllib.request.HTTPSHandler):
 _OPENER = urllib.request.build_opener(_KeineWeiterleitung, _HTTPHandler, _HTTPSHandler)
 
 
-def abrufen(url):
-    """GET mit ehrlichem User-Agent, ohne Weiterleitungen. 403/429/503/Challenge -> NichtAbrufbar (nie umgehen)."""
+def abrufen(url, vor_versuch=None):
+    """GET mit ehrlichem User-Agent, ohne Weiterleitungen. 403/429/503/Challenge -> NichtAbrufbar (nie umgehen).
+    vor_versuch(): wird vor jedem einzelnen Request aufgerufen, auch vor der Wiederholung (D36-01: Abrufbudget je
+    Request); eine Ausnahme daraus bricht ohne Request ab."""
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "de-DE,de;q=0.9",
                                                "Accept": "text/html,application/xhtml+xml"})
     for versuch in (1, 2):
+        if vor_versuch is not None:
+            vor_versuch()
         try:
             with _OPENER.open(req, timeout=TIMEOUT) as r:
                 roh = r.read(MAX_BYTES + 1)
@@ -702,15 +980,17 @@ def abrufen(url):
                 if r.geturl() != url:  # zweite Sicherung, falls doch eine Weiterleitung verfolgt wurde
                     raise Weitergeleitet(f"Weiterleitung auf {r.geturl()[:120]}")
         except http.client.HTTPException as e:  # D7-02/D7-16: vorzeitiges Ende oder unklarer Rahmen
+            st = getattr(e, "status", None)
+            if isinstance(st, int) and (st in SPERR_STATUS or st >= 500):   # D36-02: Sperrstatus nicht verlieren
+                raise NichtAbrufbar(f"HTTP {st} (Rahmen unklar)")
             raise NichtAbrufbar(f"Antwort unvollständig oder Rahmen unklar ({type(e).__name__})")
         except urllib.error.HTTPError as e:
             if 300 <= e.code < 400:
                 raise Weitergeleitet(f"Weiterleitung (HTTP {e.code}) auf {str(e.headers.get('Location') or '?')[:120]}")
-            if e.code in (401, 403, 429, 503):
+            if e.code in SPERR_STATUS:
                 raise NichtAbrufbar(f"HTTP {e.code}")
-            if e.code >= 500 and versuch == 1:
-                time.sleep(PAUSE)
-                continue
+            # Codex n3 (Besitzer 06.12.2026, „Paket neu schneiden“): 5xx nie wiederholen – der Inhalt einer
+            # Fehlerantwort wird nicht gelesen, ihr Rahmen ist also nie belegt; jeder 5xx sperrt (nur_seite False)
             raise NichtAbrufbar(f"HTTP {e.code}")
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             if versuch == 1:
@@ -749,8 +1029,10 @@ def url_erlaubt(url, quelle, rp):
     t = urllib.parse.urlsplit(url)
     if t.scheme != "https" or t.hostname != quelle["domain"]:
         return False, "URL nicht auf der Domain der Quelle"
-    if t.query:
+    if t.query or "?" in url:   # D36-06: auch leeres Query („…html?“)
         return False, "URL mit Query (nicht erlaubt)"
+    if t.fragment or "#" in url:   # R2 (D36-06): auch leeres Fragment („…html#“)
+        return False, "URL mit Fragment (nicht erlaubt)"
     for pfad in quelle.get("gesperrte_pfade", []):
         if t.path.startswith(pfad):
             return False, f"Pfad {pfad} laut robots.txt gesperrt"
