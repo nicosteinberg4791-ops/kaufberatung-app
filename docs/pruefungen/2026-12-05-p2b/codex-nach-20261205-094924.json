@@ -1,0 +1,45 @@
+{
+  "urteil": "nicht_bestanden",
+  "zusammenfassung": "P2b-02 und P2b-03 bleiben offen. Der Abdeckungsfaktor stammt jetzt aus der Bewertungslogik, aber die Methodik enthält weiterhin feste Rechenwerte und rundet gültige Regelwerte. Die Modellnoten bleiben gegenüber ef3ed1f unverändert.",
+  "befunde": [
+    {
+      "id": "P2b-02",
+      "schwere": "schwer",
+      "titel": "Die Methodik enthält weiterhin fest eingetragene Rechengrenzen",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 61,
+      "beleg": "Das Fertigkriterium lautet „Methodikseite: keine Zahl fest im Text, Regelwerte ohne Rundung; Noten aller Modelle unverändert.“ Zeile 61 schreibt „Die Note bleibt zwischen 0 und 100“ als Textliteral. Die tatsächliche Begrenzung steht separat in bewertung.js:119. Auch Zeile 53 nennt die Teilpunkteskala als fest eingetragenen Bereich.",
+      "auswirkung": "Ändern sich die Rechengrenzen, kann die Methodik weiterhin die bisherigen Grenzen anzeigen. Der Abdeckungsfaktor selbst ist jetzt gemeinsam angebunden, die Fehlerklasse bleibt offen.",
+      "vorschlag": "Die Skalen- und Notengrenzen aus der Bewertungslogik über methodik() beziehen oder die Skala ohne fest eingetragene Zahlen beschreiben.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-03",
+      "schwere": "schwer",
+      "titel": "Die Methodik rundet weiterhin gültige Regelwerte",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 13,
+      "beleg": "Das Fertigkriterium lautet „Methodikseite: keine Zahl fest im Text, Regelwerte ohne Rundung; Noten aller Modelle unverändert.“ In der DOM-Probe akzeptiert datenPruefen den Faktor 0,8540004 und die Mindestabdeckung 0,704000004. zahl() zeigt 0,854 und prozent() zeigt 70,4 %. Exakt wären 0,8540004 und 70,4000004 %. In derselben Probe liefert datenblattNote bei 70,4 % keine Note und an der tatsächlichen Grenze eine Note. Auch die akzeptierten Mischungsanteile 0,605000004 und 0,394999996 erscheinen gerundet als 60,5 % und 39,5 %.",
+      "auswirkung": "Die angezeigte Mindestabdeckung erklärt das tatsächliche Verhalten an der Grenze falsch. Die Formel und die Testmischung verlieren ebenfalls zulässige Nachkommastellen.",
+      "vorschlag": "Regelwerte anhand ihrer kürzesten dezimalen Darstellung lokalisieren und für Prozentwerte das Dezimalkomma um zwei Stellen verschieben. Den DOM-Test um Werte jenseits der bisherigen Anzeigegrenze und einen Vergleich mit datenblattNote ergänzen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "P2b-03a",
+      "schwere": "mittel",
+      "titel": "Angezeigte Grundgewichte können zusammen 101 Prozent ergeben",
+      "datei": "app/finder/ansichten/methodik.js",
+      "zeile": 30,
+      "beleg": "In der DOM-Probe wurde im Fernseher-Testdatensatz nur das Bildtechnik-Grundgewicht von 30 auf 31 gesetzt. datenPruefen akzeptiert den Datensatz und methodik() liefert dafür 30,693069306930692 %. anteilText() rundet in grundlage.js:178–180 einzeln auf ganze Prozente. Die Zeile zeigt 31 % und die Summe aller sichtbaren Anteile beträgt 101 %, während Zeile 33 „Summe 100 %“ angibt.",
+      "auswirkung": "Die sichtbare Gewichtstabelle kann ihrer eigenen Summenangabe widersprechen.",
+      "vorschlag": "Die Gewichte mit Nachkommastellen anzeigen und verbleibende Anzeigerundung als solche kennzeichnen. Die Probe auf eine nicht ganzzahlige Gewichtsnormierung in den DOM-Test übernehmen.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "P2b-01: Alle Schreibzugriffe des Finder-Routers laufen über adresseSchreiben() und aktualisieren den Leistenlink. Initialisierung, popstate und hashchange aktualisieren ihn beim Zeichnen. Der DOM-Test bestätigt Budget, Schnellwahl, Regler, Rückweg und Reset.",
+    "P2b-04: Beide Zusätze beziehen sich auf die Antwortkombination. Das stimmt mit der Auswertung in bewertung.js:357–366 überein, unabhängig davon, aus welcher Antwort die Anforderung stammt.",
+    "P2b-05: Die Einordnung als Fehlalarm trägt für die gebaute App mit ResizeObserver. finder-app.js:163–168 setzt die gemessene Leistenhöhe und finder.css:58 und :502 verwenden sie für Scroll-Abstand und Vergleichskopf."
+  ],
+  "pruefgrenzen": "Geprüft wurde Commit c409bd861fd9706c04ec07479fd2f03ace126f73. Finder-DOM 77/77 grün. Bewertung 63/68 grün. Fünf Tests, darunter alle drei zu P2a-2 (37), stoppten mit EPERM beim Anlegen temporärer Verzeichnisse. P2a-2 (37) ist im Diff unverändert. Ein Quelltextvergleich bestätigt die unveränderte Notenberechnung nach Einsetzen des Konstantenwerts 20 und Entfernen des zusätzlichen Methodik-Exportfelds. P2b-05 wurde am Code und anhand des vorgelegten Chromium-Gegenbelegs beurteilt. Ein eigener Browserlauf und ein Android-Gerätetest waren nicht Teil der Prüfung. Ohne ResizeObserver greift der feste CSS-Ersatzwert."
+}

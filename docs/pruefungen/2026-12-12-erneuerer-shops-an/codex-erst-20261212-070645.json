@@ -1,0 +1,19 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "Im geprüften Code führt jeder neu ausgegebene Preis der drei Shops über `pruefe_angebot` mit dem abgerufenen Seitentext und dem Nachweis aus `zustand_browser`. Fehlender Nachweis erzeugt auch keinen `entfaellt`-Eintrag. Zähler, Bericht und Workflow haben keine Sonderbehandlung für den früheren Status `ausgesetzt`. Offen bleibt die durchgehende Testabdeckung.",
+  "befunde": [
+    {
+      "id": "EA-01",
+      "schwere": "mittel",
+      "titel": "Verkäufernachweis fehlt im vollständigen Testlauf bis zur Ausgabeschranke",
+      "datei": "tests/test_preis_erneuern.py",
+      "zeile": 583,
+      "beleg": "`test_seitenzustand_shops_wieder_abgefragt` prüft für Galaxus und MediaMarkt nur die Kandidatenliste. `test_seitenzustand_shop_im_lauf` prüft ausschließlich Saturn bis `ausgabe`. `test_ausgabe_besteht_schranke` filtert in Zeile 866 auf Alternate. Bestehende Einzeltests decken die Galaxus-Bewertung und das MediaMarkt-Präfix in der Shopabfrage ab.",
+      "auswirkung": "Ein Fehler beim Zusammenspiel von Quellenkonfiguration, Abruf und Ausgabe für Galaxus oder MediaMarkt kann trotz grüner Einzeltests unentdeckt bleiben. Für Saturn bleibt ungeprüft, ob der erzeugte Eintrag die Ausgabeschranke passiert.",
+      "vorschlag": "Den Lauftest auf alle drei Shops parametrisieren und die serialisierte Ausgabe mit `db.preise_datei_fehler` prüfen. Pro Shop einen gültigen Nachweis und einen fehlenden oder ungültigen Nachweis testen. Im Negativfall auch mit `OutOfStock` eine leere Ausgabe erwarten.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [],
+  "pruefgrenzen": "Statische Erstprüfung von Commit `bcc519de897da3c6d641ef1a3423836abe4c5cce`. Die beiden geforderten Testläufe wurden nicht unabhängig wiederholt. Der Sammellauf schreibt ein Laufprotokoll, die Einzeltests verwenden temporäre Verzeichnisse, und Python war in der Prüfumgebung nicht verfügbar. Im geprüften Datenbestand gibt es keine Basispreis-URL für Galaxus oder MediaMarkt, daher würde ein regulärer Lauf für diese beiden Shops derzeit keine Produktseite abrufen. Kein Liveabruf. SZ-N01 und SZ-N02 waren ausgenommen."
+}

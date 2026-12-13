@@ -1,0 +1,32 @@
+{
+  "urteil": "bestanden_mit_hinweisen",
+  "zusammenfassung": "V-01 ist geschlossen. Der beanstandete Pfad ist ersetzt, und die Suche in allen zehn Commits von main bis f9ebb278 ergab keine weiteren konkreten lokalen Pfade in den Prüfprotokollen. V-02 bleibt offen. Der Sprunglink erhält nach dem Laden den Fokus und den Routing-Hash, kann den Zustand aber während des Ladens weiterhin verwerfen. Die Korrektur führt außerdem bei einem Direkteinstieg über #inhalt zu einem Fehler beim Zurücknavigieren.",
+  "befunde": [
+    {
+      "id": "V-02",
+      "schwere": "mittel",
+      "titel": "Sprunglink verwirft während des Ladens die Finder-Adresse",
+      "datei": "app/finder/finder.js",
+      "zeile": 216,
+      "beleg": "Der Klick-Handler wird erst nach den asynchronen Datenabrufen und nach ausAdresse() registriert. Eine DOM-Probe hielt den Preisabruf offen und aktivierte den Link auf #k=fernseher&s=methodik&b=900&a=zweck.spiele. Zu diesem Zeitpunkt war kein Handler registriert. Nach dem simulierten Standardsprung zu #inhalt und Abschluss des Abrufs erschien „Was suchst du?“. Erwartet war „So bewerten wir“ mit unveränderter Adresse.",
+      "auswirkung": "Wer den Sprunglink bei langsamem Laden aktiviert, verliert den aufgerufenen Schirm sowie Kategorie, Budget und Antwort aus der Adresse.",
+      "vorschlag": "Den Klick-Handler vor den asynchronen Abrufen registrieren. Die Regression mit offengehaltenem Datenabruf und einer Methodikadresse samt Budget und Antwort testen.",
+      "im_pruefumfang": true
+    },
+    {
+      "id": "V-03",
+      "schwere": "mittel",
+      "titel": "Browser-Zurück überschreibt nach Direkteinstieg über #inhalt den Startseiteneintrag",
+      "datei": "app/finder/finder.js",
+      "zeile": 209,
+      "beleg": "DOM-Vergleich zwischen b956db8 und f9ebb278. Nach Direkteinstieg über #inhalt, Wahl von „Fernseher“ und popstate für den Startseiteneintrag zeigte b956db8 wieder „Was suchst du?“. In f9ebb278 bleibt „Wie viel möchtest du höchstens ausgeben?“ stehen. Der Handler ersetzt den gerade erreichten Eintrag durch #k=fernseher&s=budget, weil er dafür den Zustand des verlassenen Schirms verwendet.",
+      "auswirkung": "Bei diesem Einstieg bleibt Browser-Zurück auf dem Budgetschirm und der ursprüngliche Startseiteneintrag wird überschrieben.",
+      "vorschlag": "Einen initialen #inhalt-Eintrag beim Start zur Startseitenadresse normalisieren oder seinen eigenen Zustand beim Zurücknavigieren wiederherstellen. Den Ablauf Direkteinstieg → Kategorie → Browser-Zurück als zusammenhängende Probe abdecken.",
+      "im_pruefumfang": true
+    }
+  ],
+  "geschlossen": [
+    "V-01"
+  ],
+  "pruefgrenzen": "Lesende Nachprüfung von b956db8 bis f9ebb278 sowie der Veröffentlichungshistorie für V-01. Für beide früheren Befunde war eine Fehlerklasse angegeben. Es gab keine weiteren früheren mittleren oder geringen Befunde ohne Korrekturzuordnung. Drei gezielte Node-DOM-Tests bestanden. Die beiden Befunde wurden mit ergänzenden DOM-Proben im Speicher überprüft, die Standardnavigation und popstate nachbilden. Andere manuell gesetzte Nicht-Router-Fragmente können weiterhin zur Startseite führen. Im geprüften Finder wurde kein weiterer Sprunglink gefunden, der solche Fragmente erzeugt. Fokus im echten Browser, Tastaturbedienung mit Screenreader und Android blieben ungeprüft. Gesamtsuite und App-Bau wurden für diese Nachprüfung nicht erneut ausgeführt."
+}

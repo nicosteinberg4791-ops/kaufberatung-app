@@ -893,7 +893,10 @@ test("P2a-1 (31): methodik übernimmt Abschlagswerte aus den Regeln, nicht aus K
   const kat = mitModell(AFKAT(), afModell("m"));
   kat.gewichte_version = { nummer: 2, stand: "2026-11-25" };
   const me = B.methodik({ regeln, kategorien: [kat, KAT] });
-  assert.deepEqual(me.abschlag, { anker: 41, faktor: 0.9, abzug: 2, abdeckung_mindest: 0.6, spanne_plus_minus: 7 });
+  assert.deepEqual(me.abschlag, { anker: 41, faktor: 0.9, abzug: 2, abdeckung_mindest: 0.6, spanne_plus_minus: 7, abdeckung_punkte: 20 });
+  // Codex P2b-02: der ausgegebene Abdeckungsfaktor ist der, mit dem datenblattNote rechnet (zwei Abdeckungen)
+  for (const abd of [0.75, 0.6]) nah(B.datenblattNote(70, abd, regeln.datenblatt_abschlag),
+    41 + (70 - 41) * 0.9 - 2 - (1 - abd) * me.abschlag.abdeckung_punkte);
   assert.equal(me.kategorien.length, 2);
   assert.deepEqual(me.kategorien[0].fassung, { nummer: 2, stand: "2026-11-25" });
   assert.equal(me.kategorien[1].fassung, null); assert.equal(me.kategorien[1].testquelle, null);

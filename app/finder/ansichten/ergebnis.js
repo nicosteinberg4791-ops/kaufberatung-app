@@ -3,7 +3,7 @@
   "use strict";
   const S = F.s;
   const { B, GROESSEN, PFEIL_ZURUECK, PRIO_NAMEN, PRIO_NORMAL, PRIO_OFFEN, alleKnoten, anhaengen, anteilText, antwortenWirksam, bereicheOeffnen, filterWirksam, findeFokus, fokusFreilegen, h, leeren, modellName, note, offeneBereiche, prioFaktoren, stufeText, symbol, titel } = F;
-  const alsAdresse = F.ruf("alsAdresse");
+  const adresseSchreiben = F.ruf("adresseSchreiben");
   const budgetChips = F.ruf("budgetChips");
   const budgetFeld = F.ruf("budgetFeld");
   const empfehlungsKarte = F.ruf("empfehlungsKarte");
@@ -77,7 +77,7 @@
       rest.length ? h("details", { class: "regler-mehr" }, [h("summary", { "data-fokus": "mehr-regler" }, ["Alle Merkmale (" + felder.length + ")"]), h("div", { class: "regler-liste" }, rest.map(zeile))]) : null,
       reglerZurueck = h("button", { type: "button", id: "prio-zurueck", class: "knopf neben", "data-fokus": "prio-zurueck", on: { click: () => {
         S.zustand = Object.assign({}, S.zustand, { p: {} });
-        try { history.replaceState(null, "", alsAdresse(S.zustand)); } catch (e) { /* ohne Verlauf */ }
+        adresseSchreiben(false);   // Codex P2b-01: Adresse und Leistenlink
         reglerAnzeigen(kat);
         fuelleErgebnis(kat, document.getElementById("ergebnis-koerper"), true);
         const erster = reglerTeile[0] && reglerTeile[0].eingabe;
@@ -106,7 +106,7 @@
     const p = Object.assign({}, S.zustand.p);
     if (s === PRIO_NORMAL) delete p[fid]; else p[fid] = Math.round(s);
     S.zustand = Object.assign({}, S.zustand, { p });
-    try { history.replaceState(null, "", alsAdresse(S.zustand)); } catch (e) { /* ohne Verlauf */ }
+    adresseSchreiben(false);   // Codex P2b-01: Adresse und Leistenlink
     reglerAnzeigen(kat);
     fuelleErgebnis(kat, document.getElementById("ergebnis-koerper"), true);
   }

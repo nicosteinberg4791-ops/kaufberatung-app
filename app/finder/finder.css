@@ -358,22 +358,33 @@ button { cursor: pointer; }
 .hz.fehlt .hz-name { color: var(--muted); font-weight: 500; }
 .hz-mehr summary, .regler-mehr summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: .92rem; cursor: pointer; width: fit-content; }
 .hz-mehr[open] .hz-liste { margin-top: .3rem; }
+/* P2b Notenblatt (D30): Ebene 3 Quelle je Merkmal, „Bei anderer Antwort“, Fassung und Methodiklink */
+.hz-erklaerung { max-width: 36rem; }
+.hz-quelle { color: var(--muted); font-size: .84rem; overflow-wrap: anywhere; }
+.hz-quelle .textlink { min-height: 32px; display: inline; font-size: inherit; }
+.anders { display: grid; grid-template-columns: minmax(0, 1fr); gap: .4rem; margin-top: .4rem; }
+.anders-titel { font-size: .9rem; font-weight: 600; color: var(--muted); }
+.anders-liste { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .45rem; font-size: .9rem; }
+.anders-frage { color: var(--muted); }
+.anders-frage::after { content: ":"; }
+.hz-methodik { color: var(--muted); font-size: .84rem; }
+.hz-methodik .textlink { min-height: 44px; }
 /* D29 (b): Auf/Zu-Marke für alle Aufklappbereiche. Winkel direkt rechts vom Titel, gezeichnet wie .sym (runde Enden);
    zu zeigt er nach unten, offen nach oben. Das Browser-Dreieck ist aus (display: flex bzw. -webkit-details-marker). */
-.note-herkunft summary, .hz-mehr summary, .regler-mehr summary, .methode summary { list-style: none; gap: .4rem; }
+.note-herkunft summary, .hz-mehr summary, .regler-mehr summary, .gewichte-mehr summary { list-style: none; gap: .4rem; }
 .note-herkunft summary::-webkit-details-marker, .hz-mehr summary::-webkit-details-marker,
-.regler-mehr summary::-webkit-details-marker, .methode summary::-webkit-details-marker { display: none; }
-.note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after {
+.regler-mehr summary::-webkit-details-marker, .gewichte-mehr summary::-webkit-details-marker { display: none; }
+.note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .gewichte-mehr summary::after {
   content: ""; flex: none; width: 16px; height: 16px; color: var(--muted); background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
   transition: transform var(--t-swap) var(--ease-out);
 }
-.note-herkunft[open] > summary::after, .hz-mehr[open] > summary::after, .regler-mehr[open] > summary::after, .methode[open] > summary::after { transform: rotate(180deg); }
-.note-herkunft summary:hover::after, .hz-mehr summary:hover::after, .regler-mehr summary:hover::after, .methode summary:hover::after { color: var(--ink); }
+.note-herkunft[open] > summary::after, .hz-mehr[open] > summary::after, .regler-mehr[open] > summary::after, .gewichte-mehr[open] > summary::after { transform: rotate(180deg); }
+.note-herkunft summary:hover::after, .hz-mehr summary:hover::after, .regler-mehr summary:hover::after, .gewichte-mehr summary:hover::after { color: var(--ink); }
 /* D29-04: Im Kontrastmodus ersetzt der Browser Hintergrundfarben; ohne diese Regel würde der maskierte Winkel zur Fläche. */
 @media (forced-colors: active) {
-  .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after { forced-color-adjust: none; background: CanvasText; }
+  .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .gewichte-mehr summary::after { forced-color-adjust: none; background: CanvasText; }
   /* Gewählte Wahlkachel der Fragen (Look-Angleichung 01.12.2026): sonst wäre die Wahl ohne Radiokreis unsichtbar */
   .option:has(input:checked) { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
 }
@@ -636,10 +647,22 @@ button { cursor: pointer; }
 .app-hinweis-reihe { display: flex; gap: 8px; flex-wrap: wrap; }
 .app-hinweis .knopf { min-height: 44px; width: auto; flex: 1 1 0; }
 
+/* ---------- P2b Methodikseite (s=methodik, D30) ---------- */
+.methodik-teil { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; margin-top: 14px; }
+.methodik-titel { font-size: 1.05rem; font-weight: 650; letter-spacing: -.01em; }
+.methodik-teil p { max-width: 38rem; }
+.formel { font-variant-numeric: tabular-nums; font-weight: 600; overflow-wrap: anywhere; }
+.gewichte-mehr { border-top: 1px solid var(--line); }
+.gewichte-mehr summary { display: flex; align-items: center; flex-wrap: wrap; min-height: 44px; font-weight: 600; cursor: pointer; }
+.gewichte-fassung { color: var(--muted); font-weight: 500; font-size: .84rem; }
+.gewichte-mehr[open] { padding-bottom: .5rem; }
+.gewichte-liste { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .2rem; margin: .3rem 0 .4rem; font-size: .9rem; }
+.gewichte-liste li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+.gewichte-anteil { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.leiste-nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+
 /* ---------- Fuß ---------- */
 .fuss { display: grid; gap: .75rem; padding-top: 2rem; padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
-.methode summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.methode p { margin-top: .5rem; max-width: 38rem; }
 .fuss a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Desktop wie der Ratgeber: breitere Bühne, großer Titel */
@@ -699,7 +722,7 @@ button { cursor: pointer; }
   /* Stufe 2: kein Heben, kein Druck, kein Wachsen; der Schein unter der Kachel bleibt als Rückmeldung */
   .kachel:active, .kacheln > li:hover > .kachel:not(.leer) .kachel-sym { scale: none; }
   .kacheln > li:hover > .kachel:not(.leer) { translate: none; }
-  .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .methode summary::after { transition: none; }
+  .note-herkunft summary::after, .hz-mehr summary::after, .regler-mehr summary::after, .gewichte-mehr summary::after { transition: none; }
   .glas-hin::after { animation: none; transform: none; left: -10%; width: 60%; opacity: .35; }
   @starting-style { .ablage { opacity: 0; transform: translateX(-50%); } }
 }
