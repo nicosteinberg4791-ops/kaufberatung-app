@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-15T03:15:45+01:00",
+ "zeit": "2026-12-15T06:23:01+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -1632,13 +1632,13 @@
     "haendler": "technikkenner-wolfen-bobbau",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 3-8 Werktage",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "roh": {
     "artikel": 1439.0,
     "haendler": "Alternate",
     "sterne": "4,6 (3.691)",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -1780,6 +1780,11 @@
      "d": "2026-12-14",
      "g": 1508.98,
      "h": "technikkenner-wolfen-bobbau"
+    },
+    {
+     "d": "2026-12-15",
+     "g": 1508.98,
+     "h": "technikkenner-wolfen-bobbau"
     }
    ]
   },
@@ -1793,13 +1798,13 @@
     "haendler": "Best of Electronic",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "roh": {
     "artikel": 1999.0,
     "haendler": "Alternate",
     "sterne": "4,6 (3.691)",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -1936,6 +1941,11 @@
      "d": "2026-12-14",
      "g": 2038.9,
      "h": "Best of Electronic"
+    },
+    {
+     "d": "2026-12-15",
+     "g": 2038.9,
+     "h": "Best of Electronic"
     }
    ]
   },
@@ -1949,13 +1959,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -2092,6 +2102,11 @@
      "d": "2026-12-14",
      "g": 949.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-15",
+     "g": 949.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2105,13 +2120,13 @@
     "haendler": "ALTERNATE",
     "sterne": "keine Bewertung",
     "lieferung": "6-7 Werktage",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "roh": {
     "artikel": 1129.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -2248,6 +2263,11 @@
      "d": "2026-12-14",
      "g": 1368.99,
      "h": "ALTERNATE"
+    },
+    {
+     "d": "2026-12-15",
+     "g": 1368.99,
+     "h": "ALTERNATE"
     }
    ]
   },
@@ -2261,13 +2281,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "2-5 Werktage",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "roh": {
     "artikel": 1499.0,
     "haendler": "Mediamarkt.de",
     "sterne": "2,4 (1.016)",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -2402,6 +2422,11 @@
     },
     {
      "d": "2026-12-14",
+     "g": 1899.0,
+     "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-15",
      "g": 1899.0,
      "h": "Gamingoase"
     }
@@ -2592,7 +2617,7 @@
     "haendler": "medionshop-deutschland",
     "sterne": "2,5 (9)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 71.39,
@@ -2754,6 +2779,11 @@
      "d": "2026-12-14",
      "g": 74.9,
      "h": "medionshop-deutschland"
+    },
+    {
+     "d": "2026-12-15",
+     "g": 74.9,
+     "h": "medionshop-deutschland"
     }
    ]
   },
@@ -2767,7 +2797,7 @@
     "haendler": "Amazon.de",
     "sterne": "2,3 (3.095)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-14T23:52:34+01:00"
+    "zeit": "2026-12-15T06:23:01+01:00"
    },
    "tief": {
     "gesamt": 99.0,
@@ -2927,6 +2957,11 @@
     },
     {
      "d": "2026-12-14",
+     "g": 99.0,
+     "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-15",
      "g": 99.0,
      "h": "Amazon.de"
     }
@@ -4218,9 +4253,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-15T03:15:45+01:00",
+  "letzter": "2026-12-15T06:23:01+01:00",
   "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901.",
+  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-15T03:15:45+01:00",
@@ -4238,14 +4273,14 @@
    "lg_c6elb_65": "2026-12-15T03:15:45+01:00",
    "lg_c6elb_77": "2026-12-15T03:15:45+01:00",
    "sam_s90h_55": "2026-12-15T03:15:45+01:00",
-   "sam_s90h_65": "2026-12-14T23:52:34+01:00",
-   "sam_s90h_77": "2026-12-14T23:52:34+01:00",
-   "tcl_c8l_55": "2026-12-14T23:52:34+01:00",
-   "tcl_c8l_65": "2026-12-14T23:52:34+01:00",
-   "tcl_c8l_77": "2026-12-14T23:52:34+01:00",
-   "af_cosori_tt": "2026-12-14T23:52:34+01:00",
-   "af_medion_p20": "2026-12-14T23:52:34+01:00",
-   "af_cosori_r901": "2026-12-14T23:52:34+01:00",
+   "sam_s90h_65": "2026-12-15T06:23:01+01:00",
+   "sam_s90h_77": "2026-12-15T06:23:01+01:00",
+   "tcl_c8l_55": "2026-12-15T06:23:01+01:00",
+   "tcl_c8l_65": "2026-12-15T06:23:01+01:00",
+   "tcl_c8l_77": "2026-12-15T06:23:01+01:00",
+   "af_cosori_tt": "2026-12-15T06:23:01+01:00",
+   "af_medion_p20": "2026-12-15T06:23:01+01:00",
+   "af_cosori_r901": "2026-12-15T06:23:01+01:00",
    "af_caso_3186": "2026-12-15T03:15:45+01:00"
   }
  }
