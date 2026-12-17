@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-17T14:31:19+01:00",
+ "zeit": "2026-12-17T16:13:23+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -2575,8 +2575,8 @@
     "versand": 0.0,
     "haendler": "Mediamarkt.de",
     "sterne": "2,4 (1.016)",
-    "lieferung": "Lieferung in 1-2 Werktagen",
-    "zeit": "2026-12-16T03:29:17+01:00"
+    "lieferung": "Lieferung in 1-3 Werktagen",
+    "zeit": "2026-12-17T16:13:23+01:00"
    },
    "tief": {
     "gesamt": 199.0,
@@ -2741,6 +2741,11 @@
     },
     {
      "d": "2026-12-16",
+     "g": 222.0,
+     "h": "Mediamarkt.de"
+    },
+    {
+     "d": "2026-12-17",
      "g": 222.0,
      "h": "Mediamarkt.de"
     }
@@ -4470,9 +4475,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-17T14:31:19+01:00",
-  "status": "teilweise",
-  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower. Treffer: Medion P20 XXL 68,75 € neuer Tiefstpreis.",
+  "letzter": "2026-12-17T16:13:23+01:00",
+  "status": "ok",
+  "meldung": "Alle 24 Preise gelesen.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-17T12:44:59+01:00",
@@ -4495,7 +4500,7 @@
    "tcl_c8l_55": "2026-12-17T14:31:19+01:00",
    "tcl_c8l_65": "2026-12-17T14:31:19+01:00",
    "tcl_c8l_77": "2026-12-17T14:31:19+01:00",
-   "af_cosori_tt": "2026-12-17T14:31:19+01:00",
+   "af_cosori_tt": "2026-12-17T16:13:23+01:00",
    "af_medion_p20": "2026-12-17T14:31:19+01:00",
    "af_cosori_r901": "2026-12-17T14:31:19+01:00",
    "af_caso_3186": "2026-12-17T12:44:59+01:00"
