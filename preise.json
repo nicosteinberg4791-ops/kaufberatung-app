@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-21T16:50:46+01:00",
+ "zeit": "2026-12-21T18:59:33+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -1896,19 +1896,19 @@
    "name": "Samsung GQ65S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq6s90h-a3805608.html",
    "aktuell": {
-    "gesamt": 1599.0,
-    "artikel": 1599.0,
+    "gesamt": 1589.0,
+    "artikel": 1589.0,
     "versand": 0.0,
-    "haendler": "technikkenner-wolfen-bobbau",
-    "sterne": "keine Bewertung",
-    "lieferung": "Lieferzeit 3-9 Werktage",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "haendler": "Amazon.de",
+    "sterne": "2,3 (3.096)",
+    "lieferung": "Gewöhnlich versandfertig in 1 bis 4 Monaten",
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "roh": {
-    "artikel": 1589.0,
-    "haendler": "Alternate",
-    "sterne": "4,7 (3.692)",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "artikel": 1375.89,
+    "haendler": "computeruniverse.net",
+    "sterne": "2,3 (5.081)",
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -2080,6 +2080,11 @@
      "d": "2026-12-20",
      "g": 1599.0,
      "h": "technikkenner-wolfen-bobbau"
+    },
+    {
+     "d": "2026-12-21",
+     "g": 1589.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -2091,9 +2096,9 @@
     "artikel": 1999.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
-    "sterne": "2,3 (3.095)",
+    "sterne": "2,3 (3.096)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -2260,6 +2265,11 @@
      "d": "2026-12-20",
      "g": 1999.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-21",
+     "g": 1999.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -2273,13 +2283,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -2446,6 +2456,11 @@
      "d": "2026-12-20",
      "g": 949.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-21",
+     "g": 949.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2459,13 +2474,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "roh": {
     "artikel": 1129.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -2632,6 +2647,11 @@
      "d": "2026-12-20",
      "g": 1245.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-21",
+     "g": 1245.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2645,13 +2665,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "2-5 Werktage",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "roh": {
     "artikel": 1499.0,
     "haendler": "Mediamarkt.de",
     "sterne": "2,4 (1.016)",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -2816,6 +2836,11 @@
     },
     {
      "d": "2026-12-20",
+     "g": 1899.0,
+     "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-21",
      "g": 1899.0,
      "h": "Gamingoase"
     }
@@ -3015,13 +3040,13 @@
    "name": "Medion P20 XXL Twin",
    "heiseUrl": "https://preisvergleich.heise.de/medion-md-11760-xxl-twin-50079506-a3787540.html",
    "aktuell": {
-    "gesamt": 74.9,
-    "artikel": 74.9,
+    "gesamt": 70.16,
+    "artikel": 70.16,
     "versand": 0.0,
-    "haendler": "medionshop-deutschland",
-    "sterne": "2,5 (9)",
+    "haendler": "UEBilliger",
+    "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 68.75,
@@ -3213,6 +3238,11 @@
      "d": "2026-12-20",
      "g": 74.9,
      "h": "medionshop-deutschland"
+    },
+    {
+     "d": "2026-12-21",
+     "g": 70.16,
+     "h": "UEBilliger"
     }
    ]
   },
@@ -3220,13 +3250,19 @@
    "name": "Cosori Dual Basket R901",
    "heiseUrl": "https://preisvergleich.heise.de/cosori-doppel-heissluftfritteuse-schwarz-caf-r901-aeu-a3146998.html",
    "aktuell": {
-    "gesamt": 99.0,
-    "artikel": 99.0,
+    "gesamt": 119.99,
+    "artikel": 119.99,
     "versand": 0.0,
-    "haendler": "Amazon.de",
-    "sterne": "2,3 (3.095)",
-    "lieferung": "Auf Lager",
-    "zeit": "2026-12-20T11:54:22+01:00"
+    "haendler": "deltatecc-home",
+    "sterne": "3,0 (2)",
+    "lieferung": "Lieferzeit 1-4 Werktage",
+    "zeit": "2026-12-21T18:59:33+01:00"
+   },
+   "roh": {
+    "artikel": 116.35,
+    "haendler": "TechnikDirekt",
+    "sterne": "2,0 (647)",
+    "zeit": "2026-12-21T18:59:33+01:00"
    },
    "tief": {
     "gesamt": 99.0,
@@ -3418,6 +3454,11 @@
      "d": "2026-12-20",
      "g": 99.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-21",
+     "g": 119.99,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -4923,9 +4964,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-21T16:50:46+01:00",
+  "letzter": "2026-12-21T18:59:33+01:00",
   "status": "teilweise",
-  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower. Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Medion P20 XXL, Cosori R901.",
+  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-21T16:50:46+01:00",
@@ -4943,14 +4984,14 @@
    "lg_c6elb_65": "2026-12-21T16:50:46+01:00",
    "lg_c6elb_77": "2026-12-21T16:50:46+01:00",
    "sam_s90h_55": "2026-12-21T16:50:46+01:00",
-   "sam_s90h_65": "2026-12-21T14:09:21+01:00",
-   "sam_s90h_77": "2026-12-21T14:09:21+01:00",
-   "tcl_c8l_55": "2026-12-21T14:09:21+01:00",
-   "tcl_c8l_65": "2026-12-21T14:09:21+01:00",
-   "tcl_c8l_77": "2026-12-21T14:09:21+01:00",
-   "af_cosori_tt": "2026-12-21T16:50:46+01:00",
-   "af_medion_p20": "2026-12-21T14:09:21+01:00",
-   "af_cosori_r901": "2026-12-21T14:09:21+01:00",
+   "sam_s90h_65": "2026-12-21T18:59:33+01:00",
+   "sam_s90h_77": "2026-12-21T18:59:33+01:00",
+   "tcl_c8l_55": "2026-12-21T18:59:33+01:00",
+   "tcl_c8l_65": "2026-12-21T18:59:33+01:00",
+   "tcl_c8l_77": "2026-12-21T18:59:33+01:00",
+   "af_cosori_tt": "2026-12-21T18:59:33+01:00",
+   "af_medion_p20": "2026-12-21T18:59:33+01:00",
+   "af_cosori_r901": "2026-12-21T18:59:33+01:00",
    "af_caso_3186": "2026-12-21T16:50:46+01:00"
   }
  }
