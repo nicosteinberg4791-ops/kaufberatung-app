@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-23T15:05:21+01:00",
+ "zeit": "2026-12-23T16:52:48+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -5188,7 +5188,7 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-23T15:05:21+01:00",
+  "letzter": "2026-12-23T16:52:48+01:00",
   "status": "teilweise",
   "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower.",
   "bis": "2027-12-31",
@@ -5213,7 +5213,7 @@
    "tcl_c8l_55": "2026-12-23T15:05:21+01:00",
    "tcl_c8l_65": "2026-12-23T15:05:21+01:00",
    "tcl_c8l_77": "2026-12-23T15:05:21+01:00",
-   "af_cosori_tt": "2026-12-23T15:05:21+01:00",
+   "af_cosori_tt": "2026-12-23T16:52:48+01:00",
    "af_medion_p20": "2026-12-23T15:05:21+01:00",
    "af_cosori_r901": "2026-12-23T15:05:21+01:00",
    "af_caso_3186": "2026-12-23T13:26:11+01:00"
