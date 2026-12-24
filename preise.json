@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-24T15:08:32+01:00",
+ "zeit": "2026-12-24T16:46:34+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -2242,13 +2242,13 @@
    "name": "Samsung GQ77S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq7790h-a3805616.html",
    "aktuell": {
-    "gesamt": 1879.0,
-    "artikel": 1879.0,
+    "gesamt": 1899.0,
+    "artikel": 1899.0,
     "versand": 0.0,
     "haendler": "Electronic_Lichtenau",
     "sterne": "keine Bewertung",
     "lieferung": "3-5 Werktage",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "tief": {
     "gesamt": 1879.0,
@@ -2430,6 +2430,11 @@
      "d": "2026-12-23",
      "g": 1879.0,
      "h": "Electronic_Lichtenau"
+    },
+    {
+     "d": "2026-12-24",
+     "g": 1899.0,
+     "h": "Electronic_Lichtenau"
     }
    ]
   },
@@ -2443,13 +2448,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -2631,6 +2636,11 @@
      "d": "2026-12-23",
      "g": 949.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-24",
+     "g": 949.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2644,13 +2654,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "roh": {
-    "artikel": 1129.0,
+    "artikel": 1149.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -2832,6 +2842,11 @@
      "d": "2026-12-23",
      "g": 1245.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-24",
+     "g": 1245.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2839,19 +2854,19 @@
    "name": "TCL 75C8L",
    "heiseUrl": "https://preisvergleich.heise.de/tcl-75c8l-a3810580.html",
    "aktuell": {
-    "gesamt": 1899.0,
-    "artikel": 1899.0,
+    "gesamt": 1858.93,
+    "artikel": 1858.93,
     "versand": 0.0,
-    "haendler": "Gamingoase",
-    "sterne": "keine Bewertung",
-    "lieferung": "2-5 Werktage",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "haendler": "gamingoase",
+    "sterne": "5,0 (1)",
+    "lieferung": "Auf Lager",
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "roh": {
     "artikel": 1599.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -3033,6 +3048,11 @@
      "d": "2026-12-23",
      "g": 1899.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-24",
+     "g": 1858.93,
+     "h": "gamingoase"
     }
    ]
   },
@@ -3230,13 +3250,13 @@
    "name": "Medion P20 XXL Twin",
    "heiseUrl": "https://preisvergleich.heise.de/medion-md-11760-xxl-twin-50079506-a3787540.html",
    "aktuell": {
-    "gesamt": 69.17,
-    "artikel": 69.17,
+    "gesamt": 87.14,
+    "artikel": 87.14,
     "versand": 0.0,
     "haendler": "UEBilliger",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "tief": {
     "gesamt": 68.75,
@@ -3443,6 +3463,11 @@
      "d": "2026-12-23",
      "g": 69.17,
      "h": "UEBilliger"
+    },
+    {
+     "d": "2026-12-24",
+     "g": 87.14,
+     "h": "UEBilliger"
     }
    ]
   },
@@ -3456,13 +3481,13 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 1-4 Werktage",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "roh": {
     "artikel": 116.35,
     "haendler": "TechnikDirekt",
     "sterne": "2,0 (647)",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T16:46:34+01:00"
    },
    "tief": {
     "gesamt": 99.0,
@@ -3667,6 +3692,11 @@
     },
     {
      "d": "2026-12-23",
+     "g": 116.99,
+     "h": "deltatecc-home"
+    },
+    {
+     "d": "2026-12-24",
      "g": 116.99,
      "h": "deltatecc-home"
     }
@@ -5279,9 +5309,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-24T15:08:32+01:00",
+  "letzter": "2026-12-24T16:46:34+01:00",
   "status": "teilweise",
-  "meldung": "Abruf fehlgeschlagen, alter Preis bleibt: Samsung S90H 77″ (HTTP 429), TCL C8L 55″ (HTTP 429), TCL C8L 65″ (HTTP 429), TCL C8L 75″ (HTTP 429), Cosori Turbo Tower (HTTP 429), Medion P20 XXL (HTTP 429), Cosori R901 (HTTP 429).",
+  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-24T13:34:57+01:00",
@@ -5300,13 +5330,13 @@
    "lg_c6elb_77": "2026-12-24T13:34:57+01:00",
    "sam_s90h_55": "2026-12-24T13:34:57+01:00",
    "sam_s90h_65": "2026-12-24T15:08:32+01:00",
-   "sam_s90h_77": "2026-12-24T15:08:32+01:00",
-   "tcl_c8l_55": "2026-12-24T15:08:32+01:00",
-   "tcl_c8l_65": "2026-12-24T15:08:32+01:00",
-   "tcl_c8l_77": "2026-12-24T15:08:32+01:00",
-   "af_cosori_tt": "2026-12-24T15:08:32+01:00",
-   "af_medion_p20": "2026-12-24T15:08:32+01:00",
-   "af_cosori_r901": "2026-12-24T15:08:32+01:00",
+   "sam_s90h_77": "2026-12-24T16:46:34+01:00",
+   "tcl_c8l_55": "2026-12-24T16:46:34+01:00",
+   "tcl_c8l_65": "2026-12-24T16:46:34+01:00",
+   "tcl_c8l_77": "2026-12-24T16:46:34+01:00",
+   "af_cosori_tt": "2026-12-24T16:46:34+01:00",
+   "af_medion_p20": "2026-12-24T16:46:34+01:00",
+   "af_cosori_r901": "2026-12-24T16:46:34+01:00",
    "af_caso_3186": "2026-12-24T13:34:57+01:00"
   }
  }
