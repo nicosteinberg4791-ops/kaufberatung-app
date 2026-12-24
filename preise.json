@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-24T13:34:57+01:00",
+ "zeit": "2026-12-24T15:08:32+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -2037,7 +2037,13 @@
     "haendler": "Amazon.de",
     "sterne": "2,3 (3.096)",
     "lieferung": "Gewöhnlich versandfertig in 1 bis 4 Monaten",
-    "zeit": "2026-12-23T15:05:21+01:00"
+    "zeit": "2026-12-24T15:08:32+01:00"
+   },
+   "roh": {
+    "artikel": 1494.0,
+    "haendler": "Alternate",
+    "sterne": "4,7 (3.691)",
+    "zeit": "2026-12-24T15:08:32+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -2222,6 +2228,11 @@
     },
     {
      "d": "2026-12-23",
+     "g": 1589.0,
+     "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-24",
      "g": 1589.0,
      "h": "Amazon.de"
     }
@@ -5268,9 +5279,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-24T13:34:57+01:00",
+  "letzter": "2026-12-24T15:08:32+01:00",
   "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901. Treffer: Caso DuoChef 129,99 € neuer Tiefstpreis.",
+  "meldung": "Abruf fehlgeschlagen, alter Preis bleibt: Samsung S90H 77″ (HTTP 429), TCL C8L 55″ (HTTP 429), TCL C8L 65″ (HTTP 429), TCL C8L 75″ (HTTP 429), Cosori Turbo Tower (HTTP 429), Medion P20 XXL (HTTP 429), Cosori R901 (HTTP 429).",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-24T13:34:57+01:00",
@@ -5288,14 +5299,14 @@
    "lg_c6elb_65": "2026-12-24T13:34:57+01:00",
    "lg_c6elb_77": "2026-12-24T13:34:57+01:00",
    "sam_s90h_55": "2026-12-24T13:34:57+01:00",
-   "sam_s90h_65": "2026-12-23T15:05:21+01:00",
-   "sam_s90h_77": "2026-12-23T15:05:21+01:00",
-   "tcl_c8l_55": "2026-12-23T15:05:21+01:00",
-   "tcl_c8l_65": "2026-12-23T15:05:21+01:00",
-   "tcl_c8l_77": "2026-12-23T15:05:21+01:00",
-   "af_cosori_tt": "2026-12-23T16:52:48+01:00",
-   "af_medion_p20": "2026-12-23T15:05:21+01:00",
-   "af_cosori_r901": "2026-12-23T15:05:21+01:00",
+   "sam_s90h_65": "2026-12-24T15:08:32+01:00",
+   "sam_s90h_77": "2026-12-24T15:08:32+01:00",
+   "tcl_c8l_55": "2026-12-24T15:08:32+01:00",
+   "tcl_c8l_65": "2026-12-24T15:08:32+01:00",
+   "tcl_c8l_77": "2026-12-24T15:08:32+01:00",
+   "af_cosori_tt": "2026-12-24T15:08:32+01:00",
+   "af_medion_p20": "2026-12-24T15:08:32+01:00",
+   "af_cosori_r901": "2026-12-24T15:08:32+01:00",
    "af_caso_3186": "2026-12-24T13:34:57+01:00"
   }
  }
