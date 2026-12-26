@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-25T16:50:54+01:00",
+ "zeit": "2026-12-26T12:45:36+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -13,13 +13,13 @@
     "haendler": "galaxus",
     "sterne": "4,0 (856)",
     "lieferung": "Auf Lager, 6 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 2799.0,
     "haendler": "Alternate",
     "sterne": "4,7 (3.691)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 2779.0,
@@ -251,6 +251,11 @@
      "d": "2026-12-25",
      "g": 3013.87,
      "h": "galaxus"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 3013.87,
+     "h": "galaxus"
     }
    ]
   },
@@ -258,19 +263,13 @@
    "name": "LG OLED83C69LB",
    "heiseUrl": "https://preisvergleich.heise.de/lg-oled-evo-ai-c6-oled83c69lb-a3773534.html",
    "aktuell": {
-    "gesamt": 2799.0,
-    "artikel": 2799.0,
-    "versand": 0.0,
-    "haendler": "TechnikDirekt",
-    "sterne": "2,0 (647)",
-    "lieferung": "Auf Lager, Lieferung in 3-5 Werktagen",
-    "zeit": "2026-12-25T13:20:54+01:00"
-   },
-   "roh": {
+    "gesamt": 2679.0,
     "artikel": 2679.0,
+    "versand": 0.0,
     "haendler": "expert.de",
     "sterne": "1,9 (144)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "lieferung": "Lieferzeit 7 - 10 Werktage",
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 2497.0,
@@ -497,6 +496,11 @@
      "d": "2026-12-25",
      "g": 2799.0,
      "h": "TechnikDirekt"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 2679.0,
+     "h": "expert.de"
     }
    ]
   },
@@ -510,7 +514,7 @@
     "haendler": "Best of Electronic",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 2489.0,
@@ -737,6 +741,11 @@
      "d": "2026-12-25",
      "g": 3099.0,
      "h": "Best of Electronic"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 3099.0,
+     "h": "Best of Electronic"
     }
    ]
   },
@@ -750,7 +759,7 @@
     "haendler": "alza.de",
     "sterne": "4,1 (134)",
     "lieferung": "Lagernd, Lieferzeit 1-3 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 1999.0,
@@ -977,6 +986,11 @@
      "d": "2026-12-25",
      "g": 2699.0,
      "h": "alza.de"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 2699.0,
+     "h": "alza.de"
     }
    ]
   },
@@ -990,7 +1004,7 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 2999.0,
@@ -1217,6 +1231,11 @@
      "d": "2026-12-25",
      "g": 4499.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 4499.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1230,7 +1249,7 @@
     "haendler": "sanda-elektronik",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 1079.0,
@@ -1427,6 +1446,11 @@
      "d": "2026-12-25",
      "g": 1220.0,
      "h": "sanda-elektronik"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 1220.0,
+     "h": "sanda-elektronik"
     }
    ]
   },
@@ -1440,13 +1464,13 @@
     "haendler": "galaxus",
     "sterne": "4,0 (856)",
     "lieferung": "Auf Lager, 4 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 1499.0,
     "haendler": "electronic4you.de",
     "sterne": "4,9 (4.047)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 1349.0,
@@ -1643,6 +1667,11 @@
      "d": "2026-12-25",
      "g": 1914.19,
      "h": "galaxus"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 1914.19,
+     "h": "galaxus"
     }
    ]
   },
@@ -1656,13 +1685,13 @@
     "haendler": "galaxus",
     "sterne": "4,0 (856)",
     "lieferung": "Auf Lager, 6 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 2199.0,
     "haendler": "Alternate",
     "sterne": "4,7 (3.691)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -1859,6 +1888,11 @@
      "d": "2026-12-25",
      "g": 2459.27,
      "h": "galaxus"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 2459.27,
+     "h": "galaxus"
     }
    ]
   },
@@ -1872,13 +1906,13 @@
     "haendler": "golden-media",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 1031.99,
     "haendler": "computeruniverse.net",
     "sterne": "2,3 (5.081)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 999.0,
@@ -2073,6 +2107,11 @@
     },
     {
      "d": "2026-12-25",
+     "g": 1153.95,
+     "h": "golden-media"
+    },
+    {
+     "d": "2026-12-26",
      "g": 1153.95,
      "h": "golden-media"
     }
@@ -3798,7 +3837,7 @@
     "haendler": "Electronic Lichtenau",
     "sterne": "3,0 (4)",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 129.99,
@@ -4015,6 +4054,11 @@
      "d": "2026-12-25",
      "g": 129.99,
      "h": "Electronic Lichtenau"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 129.99,
+     "h": "Electronic Lichtenau"
     }
    ]
   },
@@ -4028,13 +4072,13 @@
     "haendler": "www-kuechen-centrum-de",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 4-9 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 168.99,
     "haendler": "QVC.de",
     "sterne": "2,1 (41)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 125.95,
@@ -4251,6 +4295,11 @@
      "d": "2026-12-25",
      "g": 170.0,
      "h": "www-kuechen-centrum-de"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 170.0,
+     "h": "www-kuechen-centrum-de"
     }
    ]
   },
@@ -4258,19 +4307,19 @@
    "name": "Russell Hobbs SatisFry Dual 27680-56",
    "heiseUrl": "https://preisvergleich.heise.de/russell-hobbs-satisfry-dual-basket-9l-27680-56-a3487630.html",
    "aktuell": {
-    "gesamt": 128.99,
-    "artikel": 128.99,
+    "gesamt": 130.99,
+    "artikel": 130.99,
     "versand": 0.0,
     "haendler": "expert_ecommerce",
     "sterne": "5,0 (1)",
     "lieferung": "Lieferzeit 2-4 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
-    "artikel": 124.0,
+    "artikel": 120.85,
     "haendler": "expert.de",
     "sterne": "1,9 (144)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 124.3,
@@ -4487,6 +4536,11 @@
      "d": "2026-12-25",
      "g": 128.99,
      "h": "expert_ecommerce"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 130.99,
+     "h": "expert_ecommerce"
     }
    ]
   },
@@ -4500,13 +4554,13 @@
     "haendler": "Jacob Elektronik direkt",
     "sterne": "4,0 (4.149)",
     "lieferung": "Sofort lieferbar",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 150.42,
     "haendler": "playox.de",
     "sterne": "2,2 (127)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 134.34,
@@ -4723,6 +4777,11 @@
      "d": "2026-12-25",
      "g": 153.99,
      "h": "Jacob Elektronik direkt"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 153.99,
+     "h": "Jacob Elektronik direkt"
     }
    ]
   },
@@ -4730,19 +4789,19 @@
    "name": "Tefal Easy Fry Dual XXL EY942",
    "heiseUrl": "https://preisvergleich.heise.de/tefal-ey942b-dual-easy-fry-ey942be0-a3535540.html",
    "aktuell": {
-    "gesamt": 119.9,
-    "artikel": 119.9,
+    "gesamt": 122.5,
+    "artikel": 122.5,
     "versand": 0.0,
     "haendler": "price-guard",
     "sterne": "2,6 (7)",
     "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
-    "artikel": 119.0,
+    "artikel": 107.99,
     "haendler": "Cosse",
     "sterne": "3,3 (30)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 111.0,
@@ -4959,6 +5018,11 @@
      "d": "2026-12-25",
      "g": 119.9,
      "h": "price-guard"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 122.5,
+     "h": "price-guard"
     }
    ]
   },
@@ -4969,10 +5033,10 @@
     "gesamt": 109.0,
     "artikel": 109.0,
     "versand": 0.0,
-    "haendler": "expert.de",
-    "sterne": "1,9 (144)",
-    "lieferung": "Lieferzeit 4 - 7 Werktage",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "haendler": "galaxus",
+    "sterne": "4,0 (856)",
+    "lieferung": "Lager Lieferant: Sofort lieferbar, 2-4 Werktage",
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 99.99,
@@ -5189,6 +5253,11 @@
      "d": "2026-12-25",
      "g": 109.0,
      "h": "expert.de"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 109.0,
+     "h": "galaxus"
     }
    ]
   },
@@ -5196,19 +5265,19 @@
    "name": "Ninja FlexDrawer AF500EU",
    "heiseUrl": "https://preisvergleich.heise.de/ninja-af500eu-foodi-flexdrawer-a3337334.html",
    "aktuell": {
-    "gesamt": 209.94,
-    "artikel": 208.9,
-    "versand": 1.04,
-    "haendler": "e-tec.at",
-    "sterne": "4,8 (9.895)",
-    "lieferung": "Versandlager: ca. 2-3 Werktagen versandbereit, Lieferzeit 3-",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "gesamt": 212.86,
+    "artikel": 212.86,
+    "versand": 0.0,
+    "haendler": "galaxus",
+    "sterne": "4,0 (856)",
+    "lieferung": "7-11 Werktage",
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "roh": {
     "artikel": 172.44,
     "haendler": "Proshop.de",
     "sterne": "4,1 (1.088)",
-    "zeit": "2026-12-25T13:20:54+01:00"
+    "zeit": "2026-12-26T12:45:36+01:00"
    },
    "tief": {
     "gesamt": 164.0,
@@ -5425,31 +5494,36 @@
      "d": "2026-12-25",
      "g": 209.94,
      "h": "e-tec.at"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 212.86,
+     "h": "galaxus"
     }
    ]
   }
  },
  "lauf": {
-  "letzter": "2026-12-25T16:50:54+01:00",
+  "letzter": "2026-12-26T12:45:36+01:00",
   "status": "teilweise",
-  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower.",
+  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901.",
   "bis": "2027-12-31",
   "versuche": {
-   "af_aeg_aafd11b": "2026-12-25T13:20:54+01:00",
-   "af_rh_27680": "2026-12-25T13:20:54+01:00",
-   "af_ninja_dz400": "2026-12-25T13:20:54+01:00",
-   "af_tefal_ey942": "2026-12-25T13:20:54+01:00",
-   "af_gastroback_42586": "2026-12-25T13:20:54+01:00",
-   "af_ninja_af500": "2026-12-25T13:20:54+01:00",
-   "lg_c6elb": "2026-12-25T13:20:54+01:00",
-   "lg_c69lb": "2026-12-25T13:20:54+01:00",
-   "sam_s90h": "2026-12-25T13:20:54+01:00",
-   "tcl_c8l": "2026-12-25T13:20:54+01:00",
-   "sam_qn90f": "2026-12-25T13:20:54+01:00",
-   "lg_c6elb_55": "2026-12-25T13:20:54+01:00",
-   "lg_c6elb_65": "2026-12-25T13:20:54+01:00",
-   "lg_c6elb_77": "2026-12-25T13:20:54+01:00",
-   "sam_s90h_55": "2026-12-25T13:20:54+01:00",
+   "af_aeg_aafd11b": "2026-12-26T12:45:36+01:00",
+   "af_rh_27680": "2026-12-26T12:45:36+01:00",
+   "af_ninja_dz400": "2026-12-26T12:45:36+01:00",
+   "af_tefal_ey942": "2026-12-26T12:45:36+01:00",
+   "af_gastroback_42586": "2026-12-26T12:45:36+01:00",
+   "af_ninja_af500": "2026-12-26T12:45:36+01:00",
+   "lg_c6elb": "2026-12-26T12:45:36+01:00",
+   "lg_c69lb": "2026-12-26T12:45:36+01:00",
+   "sam_s90h": "2026-12-26T12:45:36+01:00",
+   "tcl_c8l": "2026-12-26T12:45:36+01:00",
+   "sam_qn90f": "2026-12-26T12:45:36+01:00",
+   "lg_c6elb_55": "2026-12-26T12:45:36+01:00",
+   "lg_c6elb_65": "2026-12-26T12:45:36+01:00",
+   "lg_c6elb_77": "2026-12-26T12:45:36+01:00",
+   "sam_s90h_55": "2026-12-26T12:45:36+01:00",
    "sam_s90h_65": "2026-12-25T15:05:50+01:00",
    "sam_s90h_77": "2026-12-25T15:05:50+01:00",
    "tcl_c8l_55": "2026-12-25T15:05:50+01:00",
@@ -5458,7 +5532,7 @@
    "af_cosori_tt": "2026-12-25T16:50:54+01:00",
    "af_medion_p20": "2026-12-25T15:05:50+01:00",
    "af_cosori_r901": "2026-12-25T15:05:50+01:00",
-   "af_caso_3186": "2026-12-25T13:20:54+01:00"
+   "af_caso_3186": "2026-12-26T12:45:36+01:00"
   }
  }
 }
