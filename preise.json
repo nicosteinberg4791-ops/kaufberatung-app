@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-26T12:45:36+01:00",
+ "zeit": "2026-12-26T14:29:15+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -2121,19 +2121,19 @@
    "name": "Samsung GQ65S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq6s90h-a3805608.html",
    "aktuell": {
-    "gesamt": 1543.99,
-    "artikel": 1543.99,
+    "gesamt": 1589.0,
+    "artikel": 1589.0,
     "versand": 0.0,
     "haendler": "Amazon.de",
     "sterne": "2,3 (3.096)",
     "lieferung": "Gewöhnlich versandfertig in 1 bis 3 Monaten",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "roh": {
     "artikel": 1472.0,
     "haendler": "Alternate",
     "sterne": "4,7 (3.691)",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -2330,6 +2330,11 @@
      "d": "2026-12-25",
      "g": 1543.99,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 1589.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -2343,7 +2348,7 @@
     "haendler": "Edeltech",
     "sterne": "keine Bewertung",
     "lieferung": "5-6 Werktage",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 1879.0,
@@ -2535,6 +2540,11 @@
      "d": "2026-12-25",
      "g": 1899.0,
      "h": "Edeltech"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 1899.0,
+     "h": "Edeltech"
     }
    ]
   },
@@ -2548,13 +2558,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -2746,6 +2756,11 @@
      "d": "2026-12-25",
      "g": 949.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 949.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2759,13 +2774,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "roh": {
     "artikel": 1149.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 1199.0,
@@ -2957,6 +2972,11 @@
      "d": "2026-12-25",
      "g": 1245.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 1245.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -2970,13 +2990,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "2-5 Werktage",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "roh": {
     "artikel": 1599.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -3166,6 +3186,11 @@
     },
     {
      "d": "2026-12-25",
+     "g": 1899.0,
+     "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-26",
      "g": 1899.0,
      "h": "Gamingoase"
     }
@@ -3371,7 +3396,7 @@
     "haendler": "UEBilliger",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 68.75,
@@ -3588,6 +3613,11 @@
      "d": "2026-12-25",
      "g": 87.14,
      "h": "UEBilliger"
+    },
+    {
+     "d": "2026-12-26",
+     "g": 87.14,
+     "h": "UEBilliger"
     }
    ]
   },
@@ -3601,13 +3631,13 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 1-4 Werktage",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "roh": {
-    "artikel": 116.99,
-    "haendler": "computeruniverse.net",
-    "sterne": "2,3 (5.081)",
-    "zeit": "2026-12-25T15:05:50+01:00"
+    "artikel": 99.0,
+    "haendler": "expert.de",
+    "sterne": "1,9 (144)",
+    "zeit": "2026-12-26T14:29:15+01:00"
    },
    "tief": {
     "gesamt": 99.0,
@@ -3822,6 +3852,11 @@
     },
     {
      "d": "2026-12-25",
+     "g": 119.99,
+     "h": "deltatecc-home"
+    },
+    {
+     "d": "2026-12-26",
      "g": 119.99,
      "h": "deltatecc-home"
     }
@@ -5504,9 +5539,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-26T12:45:36+01:00",
+  "letzter": "2026-12-26T14:29:15+01:00",
   "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: Samsung S90H 65″, Samsung S90H 77″, TCL C8L 55″, TCL C8L 65″, TCL C8L 75″, Cosori Turbo Tower, Medion P20 XXL, Cosori R901.",
+  "meldung": "Kein Angebot mit belegtem Versand: Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-26T12:45:36+01:00",
@@ -5524,14 +5559,14 @@
    "lg_c6elb_65": "2026-12-26T12:45:36+01:00",
    "lg_c6elb_77": "2026-12-26T12:45:36+01:00",
    "sam_s90h_55": "2026-12-26T12:45:36+01:00",
-   "sam_s90h_65": "2026-12-25T15:05:50+01:00",
-   "sam_s90h_77": "2026-12-25T15:05:50+01:00",
-   "tcl_c8l_55": "2026-12-25T15:05:50+01:00",
-   "tcl_c8l_65": "2026-12-25T15:05:50+01:00",
-   "tcl_c8l_77": "2026-12-25T15:05:50+01:00",
-   "af_cosori_tt": "2026-12-25T16:50:54+01:00",
-   "af_medion_p20": "2026-12-25T15:05:50+01:00",
-   "af_cosori_r901": "2026-12-25T15:05:50+01:00",
+   "sam_s90h_65": "2026-12-26T14:29:15+01:00",
+   "sam_s90h_77": "2026-12-26T14:29:15+01:00",
+   "tcl_c8l_55": "2026-12-26T14:29:15+01:00",
+   "tcl_c8l_65": "2026-12-26T14:29:15+01:00",
+   "tcl_c8l_77": "2026-12-26T14:29:15+01:00",
+   "af_cosori_tt": "2026-12-26T14:29:15+01:00",
+   "af_medion_p20": "2026-12-26T14:29:15+01:00",
+   "af_cosori_r901": "2026-12-26T14:29:15+01:00",
    "af_caso_3186": "2026-12-26T12:45:36+01:00"
   }
  }
