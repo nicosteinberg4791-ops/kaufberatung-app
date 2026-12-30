@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-30T13:55:32+01:00",
+ "zeit": "2026-12-30T15:33:32+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -554,7 +554,7 @@
     "haendler": "Best of Electronic",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-29T16:15:04+01:00"
+    "zeit": "2026-12-30T15:33:32+01:00"
    },
    "tief": {
     "gesamt": 2489.0,
@@ -799,6 +799,11 @@
     },
     {
      "d": "2026-12-29",
+     "g": 3099.0,
+     "h": "Best of Electronic"
+    },
+    {
+     "d": "2026-12-30",
      "g": 3099.0,
      "h": "Best of Electronic"
     }
@@ -5969,9 +5974,9 @@
   }
  },
  "lauf": {
-  "letzter": "2026-12-30T13:55:32+01:00",
+  "letzter": "2026-12-30T15:33:32+01:00",
   "status": "teilweise",
-  "meldung": "Kein Angebot mit belegtem Versand: TCL C8L 65″. Folgt im nächsten Lauf: Samsung S90H, TCL C8L, Samsung QN90F, LG C6 55″, LG C6 65″, LG C6 77″, Samsung S90H 55″, Cosori Turbo Tower.",
+  "meldung": "Abruf fehlgeschlagen, alter Preis bleibt: TCL C8L (HTTP 429), Samsung QN90F (HTTP 429), LG C6 55″ (HTTP 429), LG C6 65″ (HTTP 429), LG C6 77″ (HTTP 429), Samsung S90H 55″ (HTTP 429), TCL C8L 65″ (HTTP 429), Cosori Turbo Tower (HTTP 429).",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2026-12-30T13:55:32+01:00",
@@ -5982,19 +5987,19 @@
    "af_ninja_af500": "2026-12-30T13:55:32+01:00",
    "lg_c6elb": "2026-12-30T13:55:32+01:00",
    "lg_c69lb": "2026-12-30T13:55:32+01:00",
-   "sam_s90h": "2026-12-29T16:15:04+01:00",
-   "tcl_c8l": "2026-12-29T16:15:04+01:00",
-   "sam_qn90f": "2026-12-29T16:15:04+01:00",
-   "lg_c6elb_55": "2026-12-29T16:15:04+01:00",
-   "lg_c6elb_65": "2026-12-29T16:15:04+01:00",
-   "lg_c6elb_77": "2026-12-29T16:15:04+01:00",
-   "sam_s90h_55": "2026-12-29T16:15:04+01:00",
+   "sam_s90h": "2026-12-30T15:33:32+01:00",
+   "tcl_c8l": "2026-12-30T15:33:32+01:00",
+   "sam_qn90f": "2026-12-30T15:33:32+01:00",
+   "lg_c6elb_55": "2026-12-30T15:33:32+01:00",
+   "lg_c6elb_65": "2026-12-30T15:33:32+01:00",
+   "lg_c6elb_77": "2026-12-30T15:33:32+01:00",
+   "sam_s90h_55": "2026-12-30T15:33:32+01:00",
    "sam_s90h_65": "2026-12-30T13:55:32+01:00",
    "sam_s90h_77": "2026-12-30T13:55:32+01:00",
    "tcl_c8l_55": "2026-12-30T13:55:32+01:00",
-   "tcl_c8l_65": "2026-12-30T13:55:32+01:00",
+   "tcl_c8l_65": "2026-12-30T15:33:32+01:00",
    "tcl_c8l_77": "2026-12-30T13:55:32+01:00",
-   "af_cosori_tt": "2026-12-29T16:15:04+01:00",
+   "af_cosori_tt": "2026-12-30T15:33:32+01:00",
    "af_medion_p20": "2026-12-30T13:55:32+01:00",
    "af_cosori_r901": "2026-12-30T13:55:32+01:00",
    "af_caso_3186": "2026-12-30T13:55:32+01:00"
