@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2026-12-30T17:58:37+01:00",
+ "zeit": "2026-12-31T14:13:52+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -13,13 +13,13 @@
     "haendler": "galaxus",
     "sterne": "4,0 (856)",
     "lieferung": "Auf Lager, 6 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 2799.0,
     "haendler": "electronic4you.de",
     "sterne": "4,9 (4.047)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 2779.0,
@@ -276,6 +276,11 @@
      "d": "2026-12-30",
      "g": 3013.87,
      "h": "galaxus"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 3013.87,
+     "h": "galaxus"
     }
    ]
   },
@@ -283,13 +288,13 @@
    "name": "LG OLED83C69LB",
    "heiseUrl": "https://preisvergleich.heise.de/lg-oled-evo-ai-c6-oled83c69lb-a3773534.html",
    "aktuell": {
-    "gesamt": 2699.0,
-    "artikel": 2699.0,
+    "gesamt": 2599.0,
+    "artikel": 2599.0,
     "versand": 0.0,
-    "haendler": "expert.de",
-    "sterne": "1,9 (144)",
-    "lieferung": "Lieferzeit 4 - 7 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "haendler": "TechnikDirekt",
+    "sterne": "2,0 (647)",
+    "lieferung": "Auf Lager, Lieferung in 3-5 Werktagen",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 2497.0,
@@ -541,6 +546,11 @@
      "d": "2026-12-30",
      "g": 2699.0,
      "h": "expert.de"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 2599.0,
+     "h": "TechnikDirekt"
     }
    ]
   },
@@ -554,7 +564,7 @@
     "haendler": "Best of Electronic",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-30T15:33:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 2489.0,
@@ -804,6 +814,11 @@
     },
     {
      "d": "2026-12-30",
+     "g": 3099.0,
+     "h": "Best of Electronic"
+    },
+    {
+     "d": "2026-12-31",
      "g": 3099.0,
      "h": "Best of Electronic"
     }
@@ -2282,19 +2297,19 @@
    "name": "Samsung GQ65S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq6s90h-a3805608.html",
    "aktuell": {
-    "gesamt": 1589.0,
-    "artikel": 1589.0,
+    "gesamt": 1529.0,
+    "artikel": 1529.0,
     "versand": 0.0,
-    "haendler": "Amazon.de",
-    "sterne": "2,3 (3.097)",
-    "lieferung": "Gewöhnlich versandfertig in 1 bis 3 Monaten",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "haendler": "samsung-deutschland",
+    "sterne": "keine Bewertung",
+    "lieferung": "Lieferzeit 5-9 Werktage",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 1472.0,
     "haendler": "Alternate",
     "sterne": "4,7 (3.692)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -2516,6 +2531,11 @@
      "d": "2026-12-30",
      "g": 1589.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 1529.0,
+     "h": "samsung-deutschland"
     }
    ]
   },
@@ -2523,13 +2543,13 @@
    "name": "Samsung GQ77S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq7790h-a3805616.html",
    "aktuell": {
-    "gesamt": 1899.0,
-    "artikel": 1899.0,
+    "gesamt": 1999.0,
+    "artikel": 1999.0,
     "versand": 0.0,
-    "haendler": "Edeltech",
-    "sterne": "keine Bewertung",
-    "lieferung": "5-6 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "haendler": "Amazon.de",
+    "sterne": "2,3 (3.097)",
+    "lieferung": "Auf Lager",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 1879.0,
@@ -2746,6 +2766,11 @@
      "d": "2026-12-30",
      "g": 1899.0,
      "h": "Edeltech"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 1999.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -2759,13 +2784,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -2980,6 +3005,11 @@
     },
     {
      "d": "2026-12-30",
+     "g": 949.0,
+     "h": "Gamingoase"
+    },
+    {
+     "d": "2026-12-31",
      "g": 949.0,
      "h": "Gamingoase"
     }
@@ -3226,13 +3256,13 @@
     "haendler": "Amazon.de",
     "sterne": "2,3 (3.097)",
     "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 1599.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -3449,6 +3479,11 @@
      "d": "2026-12-30",
      "g": 1778.9,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 1778.9,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -3662,7 +3697,7 @@
     "haendler": "UEBilliger",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 68.75,
@@ -3904,6 +3939,11 @@
      "d": "2026-12-30",
      "g": 69.17,
      "h": "UEBilliger"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 69.17,
+     "h": "UEBilliger"
     }
    ]
   },
@@ -3911,19 +3951,13 @@
    "name": "Cosori Dual Basket R901",
    "heiseUrl": "https://preisvergleich.heise.de/cosori-doppel-heissluftfritteuse-schwarz-caf-r901-aeu-a3146998.html",
    "aktuell": {
-    "gesamt": 119.99,
-    "artikel": 119.99,
+    "gesamt": 116.97,
+    "artikel": 116.97,
     "versand": 0.0,
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 1-4 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
-   },
-   "roh": {
-    "artikel": 116.99,
-    "haendler": "computeruniverse.net",
-    "sterne": "2,3 (5.082)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 99.0,
@@ -4165,6 +4199,11 @@
      "d": "2026-12-30",
      "g": 119.99,
      "h": "deltatecc-home"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 116.97,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -4172,13 +4211,13 @@
    "name": "Caso AirFry DuoChef 3186",
    "heiseUrl": "https://preisvergleich.heise.de/caso-airfry-duochef-3186-a3417119.html",
    "aktuell": {
-    "gesamt": 137.12,
-    "artikel": 137.12,
+    "gesamt": 137.99,
+    "artikel": 137.99,
     "versand": 0.0,
-    "haendler": "expert_ecommerce",
-    "sterne": "5,0 (1)",
-    "lieferung": "lagernd",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "haendler": "Köck DE",
+    "sterne": "4,9 (82)",
+    "lieferung": "Lagernd, sofort lieferbar",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 129.99,
@@ -4420,6 +4459,11 @@
      "d": "2026-12-30",
      "g": 137.12,
      "h": "expert_ecommerce"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 137.99,
+     "h": "Köck DE"
     }
    ]
   },
@@ -4433,13 +4477,13 @@
     "haendler": "aeg-deutschland",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 1-4 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 168.99,
     "haendler": "QVC.de",
     "sterne": "2,1 (41)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 125.95,
@@ -4681,6 +4725,11 @@
      "d": "2026-12-30",
      "g": 169.15,
      "h": "aeg-deutschland"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 169.15,
+     "h": "aeg-deutschland"
     }
    ]
   },
@@ -4694,7 +4743,7 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 2-4 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 124.3,
@@ -4936,6 +4985,11 @@
      "d": "2026-12-30",
      "g": 128.46,
      "h": "deltatecc-home"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 128.46,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -4943,19 +4997,19 @@
    "name": "Ninja Dual Zone DZ400EU",
    "heiseUrl": "https://preisvergleich.heise.de/ninja-dz400eu-max-6-in-1-dual-zone-a3525190.html",
    "aktuell": {
-    "gesamt": 158.99,
-    "artikel": 158.99,
+    "gesamt": 156.99,
+    "artikel": 156.99,
     "versand": 0.0,
-    "haendler": "galaxus",
-    "sterne": "4,0 (856)",
-    "lieferung": "Auf Lager, 1-2 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "haendler": "3dshoppingstore",
+    "sterne": "keine Bewertung",
+    "lieferung": "Lieferzeit 2-6 Werktage",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
-    "artikel": 149.0,
-    "haendler": "euronics-xxl-muehlhausen-thuer-moschcau",
-    "sterne": "keine Bewertung",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "artikel": 150.42,
+    "haendler": "playox.de",
+    "sterne": "2,2 (127)",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 134.34,
@@ -5197,6 +5251,11 @@
      "d": "2026-12-30",
      "g": 158.99,
      "h": "galaxus"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 156.99,
+     "h": "3dshoppingstore"
     }
    ]
   },
@@ -5210,13 +5269,13 @@
     "haendler": "price-guard",
     "sterne": "2,6 (7)",
     "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 119.0,
     "haendler": "Cosse",
     "sterne": "3,3 (30)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 111.0,
@@ -5458,6 +5517,11 @@
      "d": "2026-12-30",
      "g": 122.5,
      "h": "price-guard"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 122.5,
+     "h": "price-guard"
     }
    ]
   },
@@ -5471,7 +5535,7 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 5-10 Werktage",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 99.99,
@@ -5713,6 +5777,11 @@
      "d": "2026-12-30",
      "g": 108.07,
      "h": "deltatecc-home"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 108.07,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -5724,15 +5793,15 @@
     "artikel": 207.9,
     "versand": 1.04,
     "haendler": "e-tec.at",
-    "sterne": "4,8 (9.898)",
+    "sterne": "4,8 (9.899)",
     "lieferung": "Versandlager: ca. 2-3 Werktagen versandbereit, Lieferzeit 3-",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "roh": {
     "artikel": 172.45,
     "haendler": "Proshop.de",
-    "sterne": "4,1 (1.086)",
-    "zeit": "2026-12-30T13:55:32+01:00"
+    "sterne": "4,1 (1.088)",
+    "zeit": "2026-12-31T14:13:52+01:00"
    },
    "tief": {
     "gesamt": 164.0,
@@ -5974,40 +6043,45 @@
      "d": "2026-12-30",
      "g": 208.94,
      "h": "e-tec.at"
+    },
+    {
+     "d": "2026-12-31",
+     "g": 208.94,
+     "h": "e-tec.at"
     }
    ]
   }
  },
  "lauf": {
-  "letzter": "2026-12-30T17:58:37+01:00",
+  "letzter": "2026-12-31T14:13:52+01:00",
   "status": "teilweise",
-  "meldung": "Abruf fehlgeschlagen, alter Preis bleibt: Samsung QN90F (HTTP 429), LG C6 55″ (HTTP 429), LG C6 65″ (HTTP 429), LG C6 77″ (HTTP 429), Samsung S90H 55″ (HTTP 429), TCL C8L 65″ (HTTP 429), Cosori Turbo Tower (HTTP 429).",
+  "meldung": "Folgt im nächsten Lauf: TCL C8L, Samsung QN90F, LG C6 55″, LG C6 65″, LG C6 77″, Samsung S90H 55″, TCL C8L 65″, Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
-   "af_aeg_aafd11b": "2026-12-30T13:55:32+01:00",
-   "af_rh_27680": "2026-12-30T13:55:32+01:00",
-   "af_ninja_dz400": "2026-12-30T13:55:32+01:00",
-   "af_tefal_ey942": "2026-12-30T13:55:32+01:00",
-   "af_gastroback_42586": "2026-12-30T13:55:32+01:00",
-   "af_ninja_af500": "2026-12-30T13:55:32+01:00",
-   "lg_c6elb": "2026-12-30T13:55:32+01:00",
-   "lg_c69lb": "2026-12-30T13:55:32+01:00",
-   "sam_s90h": "2026-12-30T15:33:32+01:00",
+   "af_aeg_aafd11b": "2026-12-31T14:13:52+01:00",
+   "af_rh_27680": "2026-12-31T14:13:52+01:00",
+   "af_ninja_dz400": "2026-12-31T14:13:52+01:00",
+   "af_tefal_ey942": "2026-12-31T14:13:52+01:00",
+   "af_gastroback_42586": "2026-12-31T14:13:52+01:00",
+   "af_ninja_af500": "2026-12-31T14:13:52+01:00",
+   "lg_c6elb": "2026-12-31T14:13:52+01:00",
+   "lg_c69lb": "2026-12-31T14:13:52+01:00",
+   "sam_s90h": "2026-12-31T14:13:52+01:00",
    "tcl_c8l": "2026-12-30T17:58:37+01:00",
    "sam_qn90f": "2026-12-30T17:58:37+01:00",
    "lg_c6elb_55": "2026-12-30T17:58:37+01:00",
    "lg_c6elb_65": "2026-12-30T17:58:37+01:00",
    "lg_c6elb_77": "2026-12-30T17:58:37+01:00",
    "sam_s90h_55": "2026-12-30T17:58:37+01:00",
-   "sam_s90h_65": "2026-12-30T13:55:32+01:00",
-   "sam_s90h_77": "2026-12-30T13:55:32+01:00",
-   "tcl_c8l_55": "2026-12-30T13:55:32+01:00",
+   "sam_s90h_65": "2026-12-31T14:13:52+01:00",
+   "sam_s90h_77": "2026-12-31T14:13:52+01:00",
+   "tcl_c8l_55": "2026-12-31T14:13:52+01:00",
    "tcl_c8l_65": "2026-12-30T17:58:37+01:00",
-   "tcl_c8l_77": "2026-12-30T13:55:32+01:00",
+   "tcl_c8l_77": "2026-12-31T14:13:52+01:00",
    "af_cosori_tt": "2026-12-30T17:58:37+01:00",
-   "af_medion_p20": "2026-12-30T13:55:32+01:00",
-   "af_cosori_r901": "2026-12-30T13:55:32+01:00",
-   "af_caso_3186": "2026-12-30T13:55:32+01:00"
+   "af_medion_p20": "2026-12-31T14:13:52+01:00",
+   "af_cosori_r901": "2026-12-31T14:13:52+01:00",
+   "af_caso_3186": "2026-12-31T14:13:52+01:00"
   }
  }
 }
