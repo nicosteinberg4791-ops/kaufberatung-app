@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2027-01-02T13:22:04+01:00",
+ "zeit": "2027-01-02T14:55:34+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -857,8 +857,8 @@
     "versand": 0.0,
     "haendler": "Amazon.de",
     "sterne": "2,3 (3.098)",
-    "lieferung": "Gewöhnlich versandfertig in 1 bis 3 Monaten",
-    "zeit": "2027-01-01T16:11:11+01:00"
+    "lieferung": "Gewöhnlich versandfertig in 1 bis 4 Monaten",
+    "zeit": "2027-01-02T14:55:34+01:00"
    },
    "tief": {
     "gesamt": 1999.0,
@@ -1120,6 +1120,11 @@
      "d": "2027-01-01",
      "g": 2499.0,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 2499.0,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -1133,7 +1138,7 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2027-01-01T16:11:11+01:00"
+    "zeit": "2027-01-02T14:55:34+01:00"
    },
    "tief": {
     "gesamt": 2999.0,
@@ -1390,6 +1395,11 @@
      "d": "2027-01-01",
      "g": 4499.0,
      "h": "Gamingoase"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 4499.0,
+     "h": "Gamingoase"
     }
    ]
   },
@@ -1401,9 +1411,9 @@
     "artikel": 1199.0,
     "versand": 0.0,
     "haendler": "galaxus",
-    "sterne": "4,0 (856)",
+    "sterne": "4,0 (855)",
     "lieferung": "Auf Lager, 4 Werktage",
-    "zeit": "2027-01-01T16:11:11+01:00"
+    "zeit": "2027-01-02T14:55:34+01:00"
    },
    "tief": {
     "gesamt": 1079.0,
@@ -1630,6 +1640,11 @@
      "d": "2027-01-01",
      "g": 1199.0,
      "h": "galaxus"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 1199.0,
+     "h": "galaxus"
     }
    ]
   },
@@ -1642,8 +1657,8 @@
     "versand": 0.0,
     "haendler": "electronic4you.de",
     "sterne": "4,9 (4.047)",
-    "lieferung": "lagernd: 5+Stand: 01.01.2027, 16:04",
-    "zeit": "2027-01-01T16:11:11+01:00"
+    "lieferung": "lagernd: 5+Stand: 02.01.2027, 14:46",
+    "zeit": "2027-01-02T14:55:34+01:00"
    },
    "tief": {
     "gesamt": 1349.0,
@@ -1870,6 +1885,11 @@
      "d": "2027-01-01",
      "g": 1499.0,
      "h": "electronic4you.de"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 1499.0,
+     "h": "electronic4you.de"
     }
    ]
   },
@@ -1881,9 +1901,9 @@
     "artikel": 1999.0,
     "versand": 0.0,
     "haendler": "galaxus",
-    "sterne": "4,0 (856)",
+    "sterne": "4,0 (855)",
     "lieferung": "Auf Lager, 6 Werktage",
-    "zeit": "2027-01-01T16:11:11+01:00"
+    "zeit": "2027-01-02T14:55:34+01:00"
    },
    "tief": {
     "gesamt": 1899.0,
@@ -2110,6 +2130,11 @@
      "d": "2027-01-01",
      "g": 1999.0,
      "h": "galaxus"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 1999.0,
+     "h": "galaxus"
     }
    ]
   },
@@ -2117,13 +2142,19 @@
    "name": "Samsung GQ55S90H",
    "heiseUrl": "https://preisvergleich.heise.de/samsung-gq5s90h-a3805570.html",
    "aktuell": {
-    "gesamt": 1153.95,
-    "artikel": 1153.95,
+    "gesamt": 1199.0,
+    "artikel": 1199.0,
     "versand": 0.0,
-    "haendler": "golden-media",
+    "haendler": "elektroboerse-97",
     "sterne": "keine Bewertung",
-    "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2027-01-01T16:11:11+01:00"
+    "lieferung": "Lieferzeit 5-9 Werktage",
+    "zeit": "2027-01-02T14:55:34+01:00"
+   },
+   "roh": {
+    "artikel": 1164.86,
+    "haendler": "computeruniverse.net",
+    "sterne": "2,3 (5.082)",
+    "zeit": "2027-01-02T14:55:34+01:00"
    },
    "tief": {
     "gesamt": 999.0,
@@ -2350,6 +2381,11 @@
      "d": "2027-01-01",
      "g": 1153.95,
      "h": "golden-media"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 1199.0,
+     "h": "elektroboerse-97"
     }
    ]
   },
@@ -6249,9 +6285,9 @@
   }
  },
  "lauf": {
-  "letzter": "2027-01-02T13:22:04+01:00",
+  "letzter": "2027-01-02T14:55:34+01:00",
   "status": "teilweise",
-  "meldung": "Folgt im nächsten Lauf: TCL C8L, Samsung QN90F, LG C6 55″, LG C6 65″, LG C6 77″, Samsung S90H 55″, TCL C8L 65″, Cosori Turbo Tower.",
+  "meldung": "Kein Angebot mit belegtem Versand: TCL C8L 65″, Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
    "af_aeg_aafd11b": "2027-01-02T13:22:04+01:00",
@@ -6263,18 +6299,18 @@
    "lg_c6elb": "2027-01-02T13:22:04+01:00",
    "lg_c69lb": "2027-01-02T13:22:04+01:00",
    "sam_s90h": "2027-01-02T13:22:04+01:00",
-   "tcl_c8l": "2027-01-01T16:11:11+01:00",
-   "sam_qn90f": "2027-01-01T16:11:11+01:00",
-   "lg_c6elb_55": "2027-01-01T16:11:11+01:00",
-   "lg_c6elb_65": "2027-01-01T16:11:11+01:00",
-   "lg_c6elb_77": "2027-01-01T16:11:11+01:00",
-   "sam_s90h_55": "2027-01-01T16:11:11+01:00",
+   "tcl_c8l": "2027-01-02T14:55:34+01:00",
+   "sam_qn90f": "2027-01-02T14:55:34+01:00",
+   "lg_c6elb_55": "2027-01-02T14:55:34+01:00",
+   "lg_c6elb_65": "2027-01-02T14:55:34+01:00",
+   "lg_c6elb_77": "2027-01-02T14:55:34+01:00",
+   "sam_s90h_55": "2027-01-02T14:55:34+01:00",
    "sam_s90h_65": "2027-01-02T13:22:04+01:00",
    "sam_s90h_77": "2027-01-02T13:22:04+01:00",
    "tcl_c8l_55": "2027-01-02T13:22:04+01:00",
-   "tcl_c8l_65": "2027-01-01T17:49:08+01:00",
+   "tcl_c8l_65": "2027-01-02T14:55:34+01:00",
    "tcl_c8l_77": "2027-01-02T13:22:04+01:00",
-   "af_cosori_tt": "2027-01-01T17:49:08+01:00",
+   "af_cosori_tt": "2027-01-02T14:55:34+01:00",
    "af_medion_p20": "2027-01-02T13:22:04+01:00",
    "af_cosori_r901": "2027-01-02T13:22:04+01:00",
    "af_caso_3186": "2027-01-02T13:22:04+01:00"
