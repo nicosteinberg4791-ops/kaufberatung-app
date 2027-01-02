@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2027-01-01T17:49:08+01:00",
+ "zeit": "2027-01-02T13:22:04+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -13,7 +13,7 @@
     "haendler": "galaxus",
     "sterne": "4,0 (856)",
     "lieferung": "Auf Lager, 6 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 2599.0,
@@ -280,6 +280,11 @@
      "d": "2027-01-01",
      "g": 2599.0,
      "h": "galaxus"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 2599.0,
+     "h": "galaxus"
     }
    ]
   },
@@ -293,7 +298,7 @@
     "haendler": "TechnikDirekt",
     "sterne": "2,0 (647)",
     "lieferung": "Auf Lager, Lieferung in 3-5 Werktagen",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 2497.0,
@@ -555,6 +560,11 @@
      "d": "2027-01-01",
      "g": 2599.0,
      "h": "TechnikDirekt"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 2599.0,
+     "h": "TechnikDirekt"
     }
    ]
   },
@@ -568,7 +578,7 @@
     "haendler": "Best of Electronic",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 2489.0,
@@ -828,6 +838,11 @@
     },
     {
      "d": "2027-01-01",
+     "g": 3099.0,
+     "h": "Best of Electronic"
+    },
+    {
+     "d": "2027-01-02",
      "g": 3099.0,
      "h": "Best of Electronic"
     }
@@ -2348,13 +2363,13 @@
     "haendler": "samsung-deutschland",
     "sterne": "keine Bewertung",
     "lieferung": "Lieferzeit 3-8 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 1424.0,
     "haendler": "Alternate",
-    "sterne": "4,7 (3.692)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "sterne": "4,6 (3.692)",
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 1399.0,
@@ -2586,6 +2601,11 @@
      "d": "2027-01-01",
      "g": 1529.0,
      "h": "samsung-deutschland"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 1529.0,
+     "h": "samsung-deutschland"
     }
    ]
   },
@@ -2599,13 +2619,13 @@
     "haendler": "Best of Electronic",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 1999.0,
     "haendler": "Alternate",
-    "sterne": "4,7 (3.692)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "sterne": "4,6 (3.692)",
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 1879.0,
@@ -2832,6 +2852,11 @@
      "d": "2027-01-01",
      "g": 2179.0,
      "h": "Best of Electronic"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 2179.0,
+     "h": "Best of Electronic"
     }
    ]
   },
@@ -2845,13 +2870,13 @@
     "haendler": "Gamingoase",
     "sterne": "keine Bewertung",
     "lieferung": "1-4 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 799.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 899.0,
@@ -3076,6 +3101,11 @@
     },
     {
      "d": "2027-01-01",
+     "g": 949.0,
+     "h": "Gamingoase"
+    },
+    {
+     "d": "2027-01-02",
      "g": 949.0,
      "h": "Gamingoase"
     }
@@ -3322,13 +3352,13 @@
     "haendler": "Amazon.de",
     "sterne": "2,3 (3.098)",
     "lieferung": "Gewöhnlich versandfertig in 1 bis 2 Monaten",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 1599.0,
     "haendler": "Gamingoase.de",
     "sterne": "4,5 (454)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 1499.0,
@@ -3555,6 +3585,11 @@
      "d": "2027-01-01",
      "g": 1778.9,
      "h": "Amazon.de"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 1778.9,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -3768,7 +3803,7 @@
     "haendler": "UEBilliger",
     "sterne": "keine Bewertung",
     "lieferung": "Auf Lager",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 68.75,
@@ -4020,6 +4055,11 @@
      "d": "2027-01-01",
      "g": 87.14,
      "h": "UEBilliger"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 87.14,
+     "h": "UEBilliger"
     }
    ]
   },
@@ -4033,13 +4073,13 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 1-4 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 116.99,
     "haendler": "computeruniverse.net",
     "sterne": "2,3 (5.082)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 99.0,
@@ -4291,6 +4331,11 @@
      "d": "2027-01-01",
      "g": 119.99,
      "h": "deltatecc-home"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 119.99,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -4304,7 +4349,7 @@
     "haendler": "Köck DE",
     "sterne": "4,9 (82)",
     "lieferung": "Lagernd, sofort lieferbar",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 129.99,
@@ -4556,6 +4601,11 @@
      "d": "2027-01-01",
      "g": 137.99,
      "h": "Köck DE"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 137.99,
+     "h": "Köck DE"
     }
    ]
   },
@@ -4563,19 +4613,13 @@
    "name": "AEG AAFD11B",
    "heiseUrl": "https://preisvergleich.heise.de/aeg-8000-aafd11b-910-004-063-a3916554.html",
    "aktuell": {
-    "gesamt": 170.0,
-    "artikel": 170.0,
+    "gesamt": 139.95,
+    "artikel": 139.95,
     "versand": 0.0,
-    "haendler": "www-kuechen-centrum-de",
-    "sterne": "keine Bewertung",
-    "lieferung": "Lieferzeit 4-9 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
-   },
-   "roh": {
-    "artikel": 168.99,
-    "haendler": "QVC.de",
-    "sterne": "2,1 (41)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "haendler": "Amazon.de",
+    "sterne": "2,3 (3.098)",
+    "lieferung": "Gewöhnlich versandfertig in 1 bis 3 Monaten",
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 125.95,
@@ -4827,6 +4871,11 @@
      "d": "2027-01-01",
      "g": 170.0,
      "h": "www-kuechen-centrum-de"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 139.95,
+     "h": "Amazon.de"
     }
    ]
   },
@@ -4840,7 +4889,7 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 2-4 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 124.3,
@@ -5092,6 +5141,11 @@
      "d": "2027-01-01",
      "g": 128.46,
      "h": "deltatecc-home"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 128.46,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -5099,19 +5153,19 @@
    "name": "Ninja Dual Zone DZ400EU",
    "heiseUrl": "https://preisvergleich.heise.de/ninja-dz400eu-max-6-in-1-dual-zone-a3525190.html",
    "aktuell": {
-    "gesamt": 156.99,
-    "artikel": 156.99,
+    "gesamt": 155.0,
+    "artikel": 155.0,
     "versand": 0.0,
-    "haendler": "3dshoppingstore",
-    "sterne": "keine Bewertung",
-    "lieferung": "Lieferzeit 2-6 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "haendler": "Jacob Elektronik direkt",
+    "sterne": "4,1 (4.150)",
+    "lieferung": "Sofort lieferbar",
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 150.42,
     "haendler": "playox.de",
     "sterne": "2,2 (127)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 134.34,
@@ -5363,6 +5417,11 @@
      "d": "2027-01-01",
      "g": 156.99,
      "h": "3dshoppingstore"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 155.0,
+     "h": "Jacob Elektronik direkt"
     }
    ]
   },
@@ -5376,13 +5435,13 @@
     "haendler": "price-guard",
     "sterne": "2,6 (7)",
     "lieferung": "Lieferzeit 3-7 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
-    "artikel": 119.0,
+    "artikel": 107.99,
     "haendler": "Cosse",
     "sterne": "3,3 (30)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 111.0,
@@ -5634,6 +5693,11 @@
      "d": "2027-01-01",
      "g": 122.5,
      "h": "price-guard"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 122.5,
+     "h": "price-guard"
     }
    ]
   },
@@ -5647,7 +5711,7 @@
     "haendler": "deltatecc-home",
     "sterne": "3,0 (2)",
     "lieferung": "Lieferzeit 5-10 Werktage",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 99.99,
@@ -5899,6 +5963,11 @@
      "d": "2027-01-01",
      "g": 108.07,
      "h": "deltatecc-home"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 108.07,
+     "h": "deltatecc-home"
     }
    ]
   },
@@ -5910,15 +5979,15 @@
     "artikel": 208.9,
     "versand": 1.04,
     "haendler": "e-tec.at",
-    "sterne": "4,8 (9.899)",
+    "sterne": "4,8 (9.900)",
     "lieferung": "Versandlager: ca. 2-3 Werktagen versandbereit, Lieferzeit 3-",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "roh": {
     "artikel": 172.45,
     "haendler": "Proshop.de",
     "sterne": "4,1 (1.087)",
-    "zeit": "2027-01-01T14:45:19+01:00"
+    "zeit": "2027-01-02T13:22:04+01:00"
    },
    "tief": {
     "gesamt": 164.0,
@@ -6170,40 +6239,45 @@
      "d": "2027-01-01",
      "g": 209.94,
      "h": "e-tec.at"
+    },
+    {
+     "d": "2027-01-02",
+     "g": 209.94,
+     "h": "e-tec.at"
     }
    ]
   }
  },
  "lauf": {
-  "letzter": "2027-01-01T17:49:08+01:00",
+  "letzter": "2027-01-02T13:22:04+01:00",
   "status": "teilweise",
-  "meldung": "Kein Angebot mit belegtem Versand: TCL C8L 65″, Cosori Turbo Tower.",
+  "meldung": "Folgt im nächsten Lauf: TCL C8L, Samsung QN90F, LG C6 55″, LG C6 65″, LG C6 77″, Samsung S90H 55″, TCL C8L 65″, Cosori Turbo Tower.",
   "bis": "2027-12-31",
   "versuche": {
-   "af_aeg_aafd11b": "2027-01-01T14:45:19+01:00",
-   "af_rh_27680": "2027-01-01T14:45:19+01:00",
-   "af_ninja_dz400": "2027-01-01T14:45:19+01:00",
-   "af_tefal_ey942": "2027-01-01T14:45:19+01:00",
-   "af_gastroback_42586": "2027-01-01T14:45:19+01:00",
-   "af_ninja_af500": "2027-01-01T14:45:19+01:00",
-   "lg_c6elb": "2027-01-01T14:45:19+01:00",
-   "lg_c69lb": "2027-01-01T14:45:19+01:00",
-   "sam_s90h": "2027-01-01T14:45:19+01:00",
+   "af_aeg_aafd11b": "2027-01-02T13:22:04+01:00",
+   "af_rh_27680": "2027-01-02T13:22:04+01:00",
+   "af_ninja_dz400": "2027-01-02T13:22:04+01:00",
+   "af_tefal_ey942": "2027-01-02T13:22:04+01:00",
+   "af_gastroback_42586": "2027-01-02T13:22:04+01:00",
+   "af_ninja_af500": "2027-01-02T13:22:04+01:00",
+   "lg_c6elb": "2027-01-02T13:22:04+01:00",
+   "lg_c69lb": "2027-01-02T13:22:04+01:00",
+   "sam_s90h": "2027-01-02T13:22:04+01:00",
    "tcl_c8l": "2027-01-01T16:11:11+01:00",
    "sam_qn90f": "2027-01-01T16:11:11+01:00",
    "lg_c6elb_55": "2027-01-01T16:11:11+01:00",
    "lg_c6elb_65": "2027-01-01T16:11:11+01:00",
    "lg_c6elb_77": "2027-01-01T16:11:11+01:00",
    "sam_s90h_55": "2027-01-01T16:11:11+01:00",
-   "sam_s90h_65": "2027-01-01T14:45:19+01:00",
-   "sam_s90h_77": "2027-01-01T14:45:19+01:00",
-   "tcl_c8l_55": "2027-01-01T14:45:19+01:00",
+   "sam_s90h_65": "2027-01-02T13:22:04+01:00",
+   "sam_s90h_77": "2027-01-02T13:22:04+01:00",
+   "tcl_c8l_55": "2027-01-02T13:22:04+01:00",
    "tcl_c8l_65": "2027-01-01T17:49:08+01:00",
-   "tcl_c8l_77": "2027-01-01T14:45:19+01:00",
+   "tcl_c8l_77": "2027-01-02T13:22:04+01:00",
    "af_cosori_tt": "2027-01-01T17:49:08+01:00",
-   "af_medion_p20": "2027-01-01T14:45:19+01:00",
-   "af_cosori_r901": "2027-01-01T14:45:19+01:00",
-   "af_caso_3186": "2027-01-01T14:45:19+01:00"
+   "af_medion_p20": "2027-01-02T13:22:04+01:00",
+   "af_cosori_r901": "2027-01-02T13:22:04+01:00",
+   "af_caso_3186": "2027-01-02T13:22:04+01:00"
   }
  }
 }
