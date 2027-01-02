@@ -1,6 +1,6 @@
 {
  "format": 1,
- "zeit": "2027-01-02T14:55:34+01:00",
+ "zeit": "2027-01-02T16:32:52+01:00",
  "quelle": "heise-Preisvergleich, günstigster Gesamtpreis mit belegtem Versand",
  "preise": {
   "lg_c6elb": {
@@ -6285,7 +6285,7 @@
   }
  },
  "lauf": {
-  "letzter": "2027-01-02T14:55:34+01:00",
+  "letzter": "2027-01-02T16:32:52+01:00",
   "status": "teilweise",
   "meldung": "Kein Angebot mit belegtem Versand: TCL C8L 65″, Cosori Turbo Tower.",
   "bis": "2027-12-31",
@@ -6308,9 +6308,9 @@
    "sam_s90h_65": "2027-01-02T13:22:04+01:00",
    "sam_s90h_77": "2027-01-02T13:22:04+01:00",
    "tcl_c8l_55": "2027-01-02T13:22:04+01:00",
-   "tcl_c8l_65": "2027-01-02T14:55:34+01:00",
+   "tcl_c8l_65": "2027-01-02T16:32:52+01:00",
    "tcl_c8l_77": "2027-01-02T13:22:04+01:00",
-   "af_cosori_tt": "2027-01-02T14:55:34+01:00",
+   "af_cosori_tt": "2027-01-02T16:32:52+01:00",
    "af_medion_p20": "2027-01-02T13:22:04+01:00",
    "af_cosori_r901": "2027-01-02T13:22:04+01:00",
    "af_caso_3186": "2027-01-02T13:22:04+01:00"
